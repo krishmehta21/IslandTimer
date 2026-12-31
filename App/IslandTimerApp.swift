@@ -1224,56 +1224,6 @@ struct CustomPinTabView: View {
                 }
                 .padding()
                 .background(Color(white: 0.11), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-
-                // Badges Shelf
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("BADGES")
-                        .font(.caption.bold())
-                        .foregroundStyle(.secondary)
-                    HStack(spacing: 8) {
-                        ForEach(pet.unlockedBadges, id: \.title) { badge in
-                            VStack(spacing: 4) {
-                                Image(systemName: badge.icon)
-                                    .font(.title3)
-                                    .foregroundStyle(badge.unlocked ? .yellow : .secondary.opacity(0.35))
-                                Text(badge.title)
-                                    .font(.system(size: 10, weight: .bold))
-                                    .foregroundStyle(badge.unlocked ? .white : .secondary.opacity(0.5))
-                            }
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 8)
-                            .background(Color(white: 0.14), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                        }
-                    }
-                }
-                .padding()
-                .background(Color(white: 0.11), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-
-                // Pet Diary Card
-                VStack(alignment: .leading, spacing: 8) {
-                    HStack {
-                        Label("Pet Diary", systemImage: "book.closed.fill")
-                            .font(.caption.bold())
-                            .foregroundStyle(pet.theme.color)
-                        Spacer()
-                        Text("\(pet.totalActions) moments")
-                            .font(.caption2)
-                            .foregroundStyle(.secondary)
-                    }
-                    ForEach(pet.diary.prefix(4), id: \.self) { entry in
-                        HStack(spacing: 8) {
-                            Circle()
-                                .fill(pet.theme.color.opacity(0.7))
-                                .frame(width: 5, height: 5)
-                            Text(entry)
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
-                    }
-                }
-                .padding()
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Color(white: 0.11), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
             }
             .padding()
         }

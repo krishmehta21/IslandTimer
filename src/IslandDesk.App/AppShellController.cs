@@ -274,11 +274,11 @@ public sealed class AppShellController
                         _settingsWindow = null;
                     }
                 };
-                _settingsWindow.Activate();
+                _settingsWindow.BringToFront();
             }
             else
             {
-                _settingsWindow.Activate();
+                _settingsWindow.BringToFront();
             }
         });
     }

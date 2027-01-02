@@ -53,12 +53,12 @@ public sealed partial class SettingsWindow : Window
 
         _windowInterop.ConfigureOverlayWindow(
             _hwnd,
-            alwaysOnTop: false,
+            alwaysOnTop: true,
             toolWindow: false,
             noActivate: false,
             excludeFromCapture: settings.General.ExcludeFromCapture);
 
-        CenterOnPrimaryMonitor(540, 640);
+        CenterOnPrimaryMonitor(840, 660);
 
         eventBus.Subscribe<ThemeChangedEvent>(evt => DispatcherQueue.TryEnqueue(() =>
         {
@@ -69,6 +69,18 @@ public sealed partial class SettingsWindow : Window
 
         ApplyElementTheme(settings.Theme.ThemeId);
         LoadFromSettings();
+    }
+
+    public void BringToFront()
+    {
+        _windowInterop.ConfigureOverlayWindow(
+            _hwnd,
+            alwaysOnTop: true,
+            toolWindow: false,
+            noActivate: false,
+            excludeFromCapture: _settingsService.Current.General.ExcludeFromCapture);
+        _appWindow.Show();
+        Activate();
     }
 
     private void ApplyElementTheme(string? themeId)

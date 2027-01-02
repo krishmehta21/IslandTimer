@@ -74,6 +74,7 @@ public sealed partial class DesktopCanvasWindow : Window
     private bool _isPlaying;
     private bool _updatingVolumeSlider;
     private string _activeQuickCardSection = "now-playing";
+    private int _quickCardAnimGen;
     private double _islandLeftDip;
     private double _islandTopDip;
     private double _pillWidthDip = 260;
@@ -151,6 +152,20 @@ public sealed partial class DesktopCanvasWindow : Window
 
         RootCanvas.SizeChanged += (_, _) => UpdateIslandLayout();
         PillBorder.SizeChanged += (_, _) => UpdateIslandLayout();
+        PillBorder.PointerEntered += (_, _) =>
+        {
+            if (!_isQuickCardOpen && !_isFullscreenHidden && !_islandManualHidden)
+            {
+                WindowHelper.AnimatePillSpringScale(PillBorder, EffectiveMotion(), 1.035f, 1.06f);
+            }
+        };
+        PillBorder.PointerExited += (_, _) =>
+        {
+            if (!_isQuickCardOpen)
+            {
+                WindowHelper.AnimatePillSpringScale(PillBorder, EffectiveMotion(), 1f, 1f);
+            }
+        };
         QuickCardBorder.SizeChanged += (_, _) => UpdateHitTestRegion();
 
         _fgSubscription = _windowInterop.SubscribeForegroundChanged(_ => DispatcherQueue.TryEnqueue(OnForegroundChanged));
@@ -297,7 +312,7 @@ public sealed partial class DesktopCanvasWindow : Window
 
         if (hidden)
         {
-            if (_isQuickCardOpen) SetQuickCardOpen(false);
+            if (_isQuickCardOpen) SetQuickCardOpen(false, instant: true);
             IslandContainer.Visibility = Visibility.Collapsed;
             WidgetsCanvas.Visibility = Visibility.Collapsed;
             _eqTimer.Stop();
@@ -883,9 +898,17 @@ public sealed partial class DesktopCanvasWindow : Window
         WindowHelper.ApplyCombinedRgn(_hwnd, rects);
     }
 
-    private void SetQuickCardOpen(bool open)
+    private MotionLevel EffectiveMotion() =>
+        _themeService.CurrentTokens.FastMotion == TimeSpan.Zero
+            ? MotionLevel.Off
+            : _settingsService.Current.Theme.Motion;
+
+    private void SetQuickCardOpen(bool open, bool instant = false)
     {
+        var gen = ++_quickCardAnimGen;
         _isQuickCardOpen = open;
+        var motion = instant ? MotionLevel.Off : EffectiveMotion();
+
         if (open)
         {
             var (vol, muted) = _audioService.GetMasterVolume();
@@ -895,19 +918,29 @@ public sealed partial class DesktopCanvasWindow : Window
             QuickCardBorder.UpdateLayout();
             UpdateIslandLayout();
             _outsideClickWatcher.Start(IsPointInsideQuickCardOrPill);
-            var motion = _themeService.CurrentTokens.FastMotion == TimeSpan.Zero
-                ? MotionLevel.Off
-                : _settingsService.Current.Theme.Motion;
-            WindowHelper.AnimateEntrance(QuickCardBorder, motion, fromScale: 0.96f, fromOffsetY: 4f);
+            WindowHelper.AnimatePillSpringPulse(PillBorder, motion, 1.04f, 1.07f);
+            WindowHelper.AnimateSpringMorphIn(QuickCardBorder, motion, _pillHeightDip);
             return;
         }
-        else
+
+        _outsideClickWatcher.Stop();
+        WindowHelper.AnimatePillSpringScale(PillBorder, motion, 1f, 1f);
+
+        if (QuickCardBorder.Visibility != Visibility.Visible)
         {
-            _outsideClickWatcher.Stop();
-            QuickCardBorder.Visibility = Visibility.Collapsed;
+            UpdateIslandLayout();
+            return;
         }
 
-        UpdateIslandLayout();
+        WindowHelper.AnimateSpringMorphOut(QuickCardBorder, motion, _pillHeightDip, () =>
+        {
+            DispatcherQueue.TryEnqueue(() =>
+            {
+                if (gen != _quickCardAnimGen) return;
+                QuickCardBorder.Visibility = Visibility.Collapsed;
+                UpdateIslandLayout();
+            });
+        });
     }
 
     private bool IsPointInsideQuickCardOrPill(int screenX, int screenY)
@@ -1069,6 +1102,10 @@ public sealed partial class DesktopCanvasWindow : Window
         TaskAlertText.Text = label;
         TaskAlertBadge.Visibility = Visibility.Visible;
         UpdateIslandLayout();
+
+        var motion = EffectiveMotion();
+        WindowHelper.AnimatePillSpringPulse(PillBorder, motion, 1.045f, 1.07f);
+        WindowHelper.AnimateContentCrossFade(TaskAlertBadge, motion);
 
         _toastHideTimer.Stop();
         _toastHideTimer.Interval = evt.Duration > TimeSpan.Zero ? evt.Duration : TimeSpan.FromMilliseconds(2500);

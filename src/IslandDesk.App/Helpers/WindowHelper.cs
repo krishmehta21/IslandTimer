@@ -114,6 +114,191 @@ public static class WindowHelper
     public static int ScaleDip(IntPtr hwnd, double dip) =>
         (int)Math.Ceiling(dip * GetDpiScale(hwnd));
 
+    private static (float Damping, TimeSpan Period, int FadeMs) GetSpringParams(MotionLevel motion) =>
+        motion switch
+        {
+            MotionLevel.Calm => (0.80f, TimeSpan.FromMilliseconds(56), 220),
+            MotionLevel.Lively => (0.64f, TimeSpan.FromMilliseconds(34), 130),
+            _ => (0.72f, TimeSpan.FromMilliseconds(42), 160) // Normal: crisp iOS Dynamic Island overshoot + settle
+        };
+
+    public static void AnimateSpringMorphIn(UIElement element, MotionLevel motion, double anchorHeightDip = 40)
+    {
+        ElementCompositionPreview.SetIsTranslationEnabled(element, true);
+        var visual = ElementCompositionPreview.GetElementVisual(element);
+
+        if (motion == MotionLevel.Off)
+        {
+            visual.StopAnimation(nameof(visual.Opacity));
+            visual.StopAnimation(nameof(visual.Scale));
+            visual.StopAnimation("Translation");
+            visual.Opacity = 1f;
+            visual.Scale = Vector3.One;
+            visual.Properties.InsertVector3("Translation", Vector3.Zero);
+            return;
+        }
+
+        var (damping, period, fadeMs) = GetSpringParams(motion);
+        var compositor = visual.Compositor;
+
+        var width = element.RenderSize.Width > 10 ? element.RenderSize.Width : 352.0;
+        // Top-center anchor so card physically grows OUT of the Island pill above it.
+        visual.CenterPoint = new Vector3((float)(width / 2.0), 0f, 0f);
+
+        var startY = -(float)Math.Max(16.0, anchorHeightDip * 0.65);
+
+        visual.Scale = new Vector3(0.58f, 0.22f, 1f);
+        visual.Properties.InsertVector3("Translation", new Vector3(0f, startY, 0f));
+
+        var scaleSpring = compositor.CreateSpringVector3Animation();
+        scaleSpring.DampingRatio = damping;
+        scaleSpring.Period = period;
+        scaleSpring.FinalValue = Vector3.One;
+
+        var transSpring = compositor.CreateSpringVector3Animation();
+        transSpring.DampingRatio = damping;
+        transSpring.Period = period;
+        transSpring.FinalValue = Vector3.Zero;
+
+        var fade = compositor.CreateScalarKeyFrameAnimation();
+        fade.InsertKeyFrame(0f, 0f);
+        fade.InsertKeyFrame(1f, 1f, compositor.CreateCubicBezierEasingFunction(new Vector2(0.16f, 1f), new Vector2(0.3f, 1f)));
+        fade.Duration = TimeSpan.FromMilliseconds(fadeMs);
+
+        visual.StartAnimation(nameof(visual.Scale), scaleSpring);
+        visual.StartAnimation("Translation", transSpring);
+        visual.StartAnimation(nameof(visual.Opacity), fade);
+    }
+
+    public static void AnimateSpringMorphOut(UIElement element, MotionLevel motion, double anchorHeightDip, Action onComplete)
+    {
+        ElementCompositionPreview.SetIsTranslationEnabled(element, true);
+        var visual = ElementCompositionPreview.GetElementVisual(element);
+
+        if (motion == MotionLevel.Off)
+        {
+            visual.StopAnimation(nameof(visual.Opacity));
+            visual.StopAnimation(nameof(visual.Scale));
+            visual.StopAnimation("Translation");
+            visual.Opacity = 0f;
+            visual.Scale = Vector3.One;
+            visual.Properties.InsertVector3("Translation", Vector3.Zero);
+            onComplete();
+            return;
+        }
+
+        var (damping, period, fadeMs) = GetSpringParams(motion);
+        var compositor = visual.Compositor;
+
+        var width = element.RenderSize.Width > 10 ? element.RenderSize.Width : 352.0;
+        visual.CenterPoint = new Vector3((float)(width / 2.0), 0f, 0f);
+
+        var targetY = -(float)Math.Max(16.0, anchorHeightDip * 0.65);
+
+        var batch = compositor.CreateScopedBatch(Microsoft.UI.Composition.CompositionBatchTypes.Animation);
+
+        var scaleAnim = compositor.CreateVector3KeyFrameAnimation();
+        scaleAnim.InsertKeyFrame(1f, new Vector3(0.58f, 0.22f, 1f),
+            compositor.CreateCubicBezierEasingFunction(new Vector2(0.4f, 0f), new Vector2(0.9f, 0.3f)));
+        scaleAnim.Duration = TimeSpan.FromMilliseconds(Math.Max(120, fadeMs));
+
+        var transAnim = compositor.CreateVector3KeyFrameAnimation();
+        transAnim.InsertKeyFrame(1f, new Vector3(0f, targetY, 0f),
+            compositor.CreateCubicBezierEasingFunction(new Vector2(0.4f, 0f), new Vector2(0.9f, 0.3f)));
+        transAnim.Duration = TimeSpan.FromMilliseconds(Math.Max(120, fadeMs));
+
+        var fade = compositor.CreateScalarKeyFrameAnimation();
+        fade.InsertKeyFrame(1f, 0f,
+            compositor.CreateCubicBezierEasingFunction(new Vector2(0.4f, 0f), new Vector2(1f, 1f)));
+        fade.Duration = TimeSpan.FromMilliseconds(Math.Max(100, (int)(fadeMs * 0.85)));
+
+        // Keep unused spring params referenced cleanly if tweaked later.
+        _ = damping;
+        _ = period;
+
+        visual.StartAnimation(nameof(visual.Scale), scaleAnim);
+        visual.StartAnimation("Translation", transAnim);
+        visual.StartAnimation(nameof(visual.Opacity), fade);
+
+        batch.Completed += (_, _) => onComplete();
+        batch.End();
+    }
+
+    public static void AnimatePillSpringScale(UIElement pill, MotionLevel motion, float targetScaleX, float targetScaleY)
+    {
+        var visual = ElementCompositionPreview.GetElementVisual(pill);
+        var size = pill.RenderSize;
+        if (size.Width > 0 && size.Height > 0)
+        {
+            visual.CenterPoint = new Vector3((float)(size.Width / 2.0), (float)(size.Height / 2.0), 0f);
+        }
+
+        if (motion == MotionLevel.Off)
+        {
+            visual.StopAnimation(nameof(visual.Scale));
+            visual.Scale = new Vector3(targetScaleX, targetScaleY, 1f);
+            return;
+        }
+
+        var (damping, period, _) = GetSpringParams(motion);
+        var spring = visual.Compositor.CreateSpringVector3Animation();
+        spring.DampingRatio = damping;
+        spring.Period = period;
+        spring.FinalValue = new Vector3(targetScaleX, targetScaleY, 1f);
+        visual.StartAnimation(nameof(visual.Scale), spring);
+    }
+
+    public static void AnimatePillSpringPulse(UIElement pill, MotionLevel motion, float kickScaleX = 1.045f, float kickScaleY = 1.08f)
+    {
+        if (motion == MotionLevel.Off) return;
+        var visual = ElementCompositionPreview.GetElementVisual(pill);
+        var size = pill.RenderSize;
+        if (size.Width > 0 && size.Height > 0)
+        {
+            visual.CenterPoint = new Vector3((float)(size.Width / 2.0), (float)(size.Height / 2.0), 0f);
+        }
+
+        var (damping, period, _) = GetSpringParams(motion);
+        visual.Scale = new Vector3(kickScaleX, kickScaleY, 1f);
+        var spring = visual.Compositor.CreateSpringVector3Animation();
+        spring.DampingRatio = damping;
+        spring.Period = period;
+        spring.FinalValue = Vector3.One;
+        visual.StartAnimation(nameof(visual.Scale), spring);
+    }
+
+    public static void AnimateContentCrossFade(UIElement content, MotionLevel motion)
+    {
+        ElementCompositionPreview.SetIsTranslationEnabled(content, true);
+        var visual = ElementCompositionPreview.GetElementVisual(content);
+
+        if (motion == MotionLevel.Off)
+        {
+            visual.StopAnimation(nameof(visual.Opacity));
+            visual.StopAnimation("Translation");
+            visual.Opacity = 1f;
+            visual.Properties.InsertVector3("Translation", Vector3.Zero);
+            return;
+        }
+
+        var compositor = visual.Compositor;
+        var easing = compositor.CreateCubicBezierEasingFunction(new Vector2(0.16f, 1f), new Vector2(0.3f, 1f));
+        var duration = TimeSpan.FromMilliseconds(motion == MotionLevel.Calm ? 200 : (motion == MotionLevel.Lively ? 105 : 140));
+
+        var fade = compositor.CreateScalarKeyFrameAnimation();
+        fade.InsertKeyFrame(0f, 0f);
+        fade.InsertKeyFrame(1f, 1f, easing);
+        fade.Duration = duration;
+
+        var trans = compositor.CreateVector3KeyFrameAnimation();
+        trans.InsertKeyFrame(0f, new Vector3(0f, 5f, 0f));
+        trans.InsertKeyFrame(1f, Vector3.Zero, easing);
+        trans.Duration = duration;
+
+        visual.StartAnimation(nameof(visual.Opacity), fade);
+        visual.StartAnimation("Translation", trans);
+    }
+
     public static void AnimateEntrance(UIElement element, MotionLevel motion, float fromScale = 0.96f, float fromOffsetY = -6f)
     {
         if (motion == MotionLevel.Off) return;

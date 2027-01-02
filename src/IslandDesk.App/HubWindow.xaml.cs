@@ -29,6 +29,7 @@ public sealed partial class HubWindow : Window
     private readonly IntPtr _hwnd;
 
     private IWidget? _activeWidget;
+    private int _hubAnimGen;
     private bool _isDragging;
     private WindowHelper.PointInt32Native _dragStartCursor;
     private PointInt32 _dragStartWindowPos;
@@ -123,21 +124,30 @@ public sealed partial class HubWindow : Window
 
     public void ShowHub()
     {
+        ++_hubAnimGen;
         _appWindow.Show(true);
         WindowHelper.StripWin32Frame(_hwnd);
         WindowHelper.ApplyPillRegionFromWindowRect(_hwnd, 20);
         _activeWidget?.OnActivate();
         RefreshTopReadings();
         AttachOutsideClickWatcher();
-        WindowHelper.AnimateEntrance(HubRootBorder, _settingsService.Current.Theme.Motion, 0.96f, -8f);
+        WindowHelper.AnimateSpringMorphIn(HubRootBorder, _settingsService.Current.Theme.Motion, 40);
     }
 
     public void HideHub()
     {
+        var gen = ++_hubAnimGen;
         _outsideClickWatcher.Stop();
-        _activeWidget?.OnDeactivate();
-        _appWindow.Hide();
-        ProcessOptimizer.TrimWorkingSet();
+        WindowHelper.AnimateSpringMorphOut(HubRootBorder, _settingsService.Current.Theme.Motion, 40, () =>
+        {
+            DispatcherQueue.TryEnqueue(() =>
+            {
+                if (gen != _hubAnimGen) return;
+                _activeWidget?.OnDeactivate();
+                _appWindow.Hide();
+                ProcessOptimizer.TrimWorkingSet();
+            });
+        });
     }
 
     private void AttachOutsideClickWatcher()
@@ -207,7 +217,7 @@ public sealed partial class HubWindow : Window
             : next.Id;
         _activeWidget.OnActivate();
         RebuildWidgetRail(SearchBox.Text);
-        WindowHelper.AnimateEntrance(WidgetHostPresenter, _settingsService.Current.Theme.Motion, 0.98f, 4f);
+        WindowHelper.AnimateContentCrossFade(WidgetHostPresenter, _settingsService.Current.Theme.Motion);
     }
 
     private void CenterOnPrimaryMonitor(int widthDip, int heightDip)

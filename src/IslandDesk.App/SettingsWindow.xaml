@@ -172,6 +172,7 @@
                                     <ComboBoxItem Content="OLED Black" Tag="OledBlack" />
                                     <ComboBoxItem Content="Slate Gray" Tag="SolidGray" />
                                     <ComboBoxItem Content="Custom Image" Tag="CustomImage" />
+                                    <ComboBoxItem Content="Custom Video" Tag="CustomVideo" />
                                 </ComboBox>
                             </Grid>
 
@@ -226,6 +227,68 @@
                                     Foreground="{ThemeResource IslandTextPrimaryBrush}"
                                     AutomationProperties.Name="Browse wallpaper image" />
                             </Grid>
+
+                            <Grid x:Name="CustomVideoRow" ColumnSpacing="8" Visibility="Collapsed">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBox
+                                    x:Name="CustomVideoPathBox"
+                                    Grid.Column="0"
+                                    PlaceholderText="Video path (.mp4, .webm, .mov, .wmv)"
+                                    CornerRadius="8"
+                                    FontSize="13"
+                                    Background="{ThemeResource IslandSubtleBrush}"
+                                    BorderBrush="{ThemeResource IslandBorderBrush}"
+                                    BorderThickness="1"
+                                    AutomationProperties.Name="Custom video wallpaper path"
+                                    LostFocus="CustomVideoPathBox_LostFocus" />
+                                <Button
+                                    Grid.Column="1"
+                                    Content="Browse"
+                                    Click="BrowseVideoWallpaper_Click"
+                                    Padding="16,8"
+                                    CornerRadius="8"
+                                    FontSize="13"
+                                    Background="{ThemeResource IslandSubtleBrush}"
+                                    BorderBrush="{ThemeResource IslandBorderBrush}"
+                                    BorderThickness="1"
+                                    Foreground="{ThemeResource IslandTextPrimaryBrush}"
+                                    AutomationProperties.Name="Browse wallpaper video" />
+                            </Grid>
+
+                            <StackPanel Spacing="6">
+                                <Grid>
+                                    <TextBlock Text="Blur" FontSize="12" Foreground="{ThemeResource IslandTextSecondaryBrush}" />
+                                    <TextBlock x:Name="BlurValueText" Text="0%" FontSize="12" HorizontalAlignment="Right" Foreground="{ThemeResource IslandTextPrimaryBrush}" />
+                                </Grid>
+                                <Slider x:Name="BlurSlider" Minimum="0" Maximum="100" Value="0" StepFrequency="1" ValueChanged="BlurSlider_ValueChanged" AutomationProperties.Name="Wallpaper blur" />
+                            </StackPanel>
+
+                            <StackPanel Spacing="6">
+                                <Grid>
+                                    <TextBlock Text="Tint" FontSize="12" Foreground="{ThemeResource IslandTextSecondaryBrush}" />
+                                    <TextBlock x:Name="TintValueText" Text="25%" FontSize="12" HorizontalAlignment="Right" Foreground="{ThemeResource IslandTextPrimaryBrush}" />
+                                </Grid>
+                                <Slider x:Name="TintSlider" Minimum="0" Maximum="85" Value="25" StepFrequency="1" ValueChanged="TintSlider_ValueChanged" AutomationProperties.Name="Wallpaper tint" />
+                            </StackPanel>
+
+                            <StackPanel Spacing="6">
+                                <Grid>
+                                    <TextBlock Text="Ambient intensity" FontSize="12" Foreground="{ThemeResource IslandTextSecondaryBrush}" />
+                                    <TextBlock x:Name="AmbientValueText" Text="85%" FontSize="12" HorizontalAlignment="Right" Foreground="{ThemeResource IslandTextPrimaryBrush}" />
+                                </Grid>
+                                <Slider x:Name="AmbientSlider" Minimum="0" Maximum="100" Value="85" StepFrequency="1" ValueChanged="AmbientSlider_ValueChanged" AutomationProperties.Name="Wallpaper ambient intensity" />
+                            </StackPanel>
+
+                            <StackPanel Spacing="6">
+                                <Grid>
+                                    <TextBlock Text="Dim" FontSize="12" Foreground="{ThemeResource IslandTextSecondaryBrush}" />
+                                    <TextBlock x:Name="DimValueText" Text="0%" FontSize="12" HorizontalAlignment="Right" Foreground="{ThemeResource IslandTextPrimaryBrush}" />
+                                </Grid>
+                                <Slider x:Name="DimSlider" Minimum="0" Maximum="90" Value="0" StepFrequency="1" ValueChanged="DimSlider_ValueChanged" AutomationProperties.Name="Wallpaper dim" />
+                            </StackPanel>
 
                             <ToggleSwitch
                                 x:Name="PixelShiftToggle"

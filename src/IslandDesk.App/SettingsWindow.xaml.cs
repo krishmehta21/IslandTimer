@@ -110,6 +110,16 @@ public sealed partial class SettingsWindow : Window
         FullscreenToggle.IsOn = s.Island.StepAsideOnFullscreen;
         CustomWallpaperPathBox.Text = s.Wallpaper.CustomImagePath ?? string.Empty;
         CustomWallpaperRow.Visibility = s.Wallpaper.Mode == WallpaperMode.CustomImage ? Visibility.Visible : Visibility.Collapsed;
+        CustomVideoRow.Visibility = s.Wallpaper.Mode == WallpaperMode.CustomVideo ? Visibility.Visible : Visibility.Collapsed;
+        CustomVideoPathBox.Text = s.Wallpaper.CustomVideoPath ?? string.Empty;
+        BlurSlider.Value = Math.Round(Math.Clamp(s.Wallpaper.BlurAmount, 0.0, 1.0) * 100);
+        BlurValueText.Text = $"{(int)BlurSlider.Value}%";
+        TintSlider.Value = Math.Round(Math.Clamp(s.Wallpaper.TintStrength, 0.0, 0.85) * 100);
+        TintValueText.Text = $"{(int)TintSlider.Value}%";
+        AmbientSlider.Value = Math.Round(Math.Clamp(s.Wallpaper.AmbientIntensity, 0.0, 1.0) * 100);
+        AmbientValueText.Text = $"{(int)AmbientSlider.Value}%";
+        DimSlider.Value = Math.Round(Math.Clamp(s.Wallpaper.DimAmount, 0.0, 0.90) * 100);
+        DimValueText.Text = $"{(int)DimSlider.Value}%";
         PixelShiftToggle.IsOn = s.Wallpaper.EnablePixelShift;
         StartWithWindowsToggle.IsOn = _startupService.IsEnabled() || s.General.StartWithWindows;
         ExcludeCaptureToggle.IsOn = s.General.ExcludeFromCapture;
@@ -161,7 +171,14 @@ public sealed partial class SettingsWindow : Window
         if (Enum.TryParse<WallpaperMode>(item.Tag?.ToString(), out var mode))
         {
             CustomWallpaperRow.Visibility = mode == WallpaperMode.CustomImage ? Visibility.Visible : Visibility.Collapsed;
+            CustomVideoRow.Visibility = mode == WallpaperMode.CustomVideo ? Visibility.Visible : Visibility.Collapsed;
             await _settingsService.UpdateAsync(s => s.Wallpaper.Mode = mode);
+            if (mode == WallpaperMode.CustomVideo &&
+                (string.IsNullOrWhiteSpace(_settingsService.Current.Wallpaper.CustomVideoPath) ||
+                 !File.Exists(_settingsService.Current.Wallpaper.CustomVideoPath)))
+            {
+                ShowStatus("Video file missing — falling back to Aurora Silk until a valid video is selected.");
+            }
         }
     }
 
@@ -214,6 +231,73 @@ public sealed partial class SettingsWindow : Window
         if (_loading) return;
         var path = CustomWallpaperPathBox.Text?.Trim() ?? string.Empty;
         await _settingsService.UpdateAsync(s => s.Wallpaper.CustomImagePath = path);
+    }
+
+    private async void BrowseVideoWallpaper_Click(object sender, RoutedEventArgs e)
+    {
+        var picker = new FileOpenPicker
+        {
+            SuggestedStartLocation = PickerLocationId.VideosLibrary
+        };
+        picker.FileTypeFilter.Add(".mp4");
+        picker.FileTypeFilter.Add(".webm");
+        picker.FileTypeFilter.Add(".mov");
+        picker.FileTypeFilter.Add(".wmv");
+        WinRT.Interop.InitializeWithWindow.Initialize(picker, _hwnd);
+
+        var file = await picker.PickSingleFileAsync();
+        if (file is null) return;
+
+        CustomVideoPathBox.Text = file.Path;
+        await _settingsService.UpdateAsync(s =>
+        {
+            s.Wallpaper.Mode = WallpaperMode.CustomVideo;
+            s.Wallpaper.CustomVideoPath = file.Path;
+        });
+        ShowStatus($"Video wallpaper set to {file.Name}");
+    }
+
+    private async void CustomVideoPathBox_LostFocus(object sender, RoutedEventArgs e)
+    {
+        if (_loading) return;
+        var path = CustomVideoPathBox.Text?.Trim() ?? string.Empty;
+        await _settingsService.UpdateAsync(s => s.Wallpaper.CustomVideoPath = path);
+        if (!string.IsNullOrWhiteSpace(path) && !File.Exists(path))
+        {
+            ShowStatus("Video file not found — wallpaper will fall back to Aurora Silk.");
+        }
+    }
+
+    private async void BlurSlider_ValueChanged(object sender, Microsoft.UI.Xaml.Controls.Primitives.RangeBaseValueChangedEventArgs e)
+    {
+        if (_loading || BlurValueText is null) return;
+        var pct = (int)Math.Round(e.NewValue);
+        BlurValueText.Text = $"{pct}%";
+        await _settingsService.UpdateAsync(s => s.Wallpaper.BlurAmount = pct / 100.0);
+    }
+
+    private async void TintSlider_ValueChanged(object sender, Microsoft.UI.Xaml.Controls.Primitives.RangeBaseValueChangedEventArgs e)
+    {
+        if (_loading || TintValueText is null) return;
+        var pct = (int)Math.Round(e.NewValue);
+        TintValueText.Text = $"{pct}%";
+        await _settingsService.UpdateAsync(s => s.Wallpaper.TintStrength = pct / 100.0);
+    }
+
+    private async void AmbientSlider_ValueChanged(object sender, Microsoft.UI.Xaml.Controls.Primitives.RangeBaseValueChangedEventArgs e)
+    {
+        if (_loading || AmbientValueText is null) return;
+        var pct = (int)Math.Round(e.NewValue);
+        AmbientValueText.Text = $"{pct}%";
+        await _settingsService.UpdateAsync(s => s.Wallpaper.AmbientIntensity = pct / 100.0);
+    }
+
+    private async void DimSlider_ValueChanged(object sender, Microsoft.UI.Xaml.Controls.Primitives.RangeBaseValueChangedEventArgs e)
+    {
+        if (_loading || DimValueText is null) return;
+        var pct = (int)Math.Round(e.NewValue);
+        DimValueText.Text = $"{pct}%";
+        await _settingsService.UpdateAsync(s => s.Wallpaper.DimAmount = pct / 100.0);
     }
 
     private async void PixelShiftToggle_Toggled(object sender, RoutedEventArgs e)

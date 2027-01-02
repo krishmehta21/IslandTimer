@@ -2,337 +2,497 @@
     x:Class="IslandDesk.App.SettingsWindow"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    Title="IslandDesk Settings">
+    Title="Tessera Settings">
 
     <Border
         Background="{ThemeResource IslandSurfaceBrush}"
         BorderBrush="{ThemeResource IslandSpecularBorderBrush}"
         BorderThickness="1"
-        CornerRadius="{ThemeResource IslandHubCornerRadius}"
-        Padding="24">
+        CornerRadius="{ThemeResource IslandHubCornerRadius}">
 
-        <Grid RowSpacing="16">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="*" />
-            </Grid.RowDefinitions>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="216" />
+                <ColumnDefinition Width="1" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
 
-            <!-- Header -->
-            <Grid
-                Grid.Row="0"
-                MinHeight="32"
-                Background="Transparent"
-                PointerPressed="Header_PointerPressed"
-                PointerMoved="Header_PointerMoved"
-                PointerReleased="Header_PointerReleased">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
+            <!-- Left Navigation Rail -->
+            <Grid Grid.Column="0" Padding="16,20,16,16" RowSpacing="16" Background="#14FFFFFF">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
 
-                <TextBlock
-                    Grid.Column="0"
-                    Text="Settings"
-                    FontSize="20"
-                    FontWeight="SemiBold"
-                    Foreground="{ThemeResource IslandTextPrimaryBrush}"
-                    VerticalAlignment="Center" />
+                <!-- Brand Header -->
+                <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="10"
+                            Background="Transparent"
+                            PointerPressed="Header_PointerPressed"
+                            PointerMoved="Header_PointerMoved"
+                            PointerReleased="Header_PointerReleased">
+                    <Border Width="28" Height="28" CornerRadius="8"
+                            Background="{ThemeResource IslandAccentBrush}">
+                        <FontIcon Glyph="&#xE713;" FontSize="14" Foreground="#FFFFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Tessera" FontSize="14" FontWeight="SemiBold" Foreground="{ThemeResource IslandTextPrimaryBrush}" />
+                        <TextBlock Text="Settings" FontSize="11" Foreground="{ThemeResource IslandTextTertiaryBrush}" />
+                    </StackPanel>
+                </StackPanel>
 
-                <Button
-                    Grid.Column="1"
-                    Click="Close_Click"
-                    Width="32"
-                    Height="32"
-                    Padding="0"
-                    CornerRadius="8"
-                    Background="Transparent"
-                    BorderBrush="Transparent"
-                    BorderThickness="0"
-                    ToolTipService.ToolTip="Close Settings"
-                    AutomationProperties.Name="Close Settings">
-                    <FontIcon Glyph="&#xE711;" FontSize="14" Foreground="{ThemeResource IslandTextSecondaryBrush}" />
-                </Button>
+                <!-- Search Filter -->
+                <TextBox
+                    x:Name="SettingsSearchBox"
+                    Grid.Row="1"
+                    PlaceholderText="Search settings..."
+                    CornerRadius="10"
+                    FontSize="12"
+                    Padding="10,7"
+                    Background="{ThemeResource IslandSubtleBrush}"
+                    BorderBrush="{ThemeResource IslandBorderBrush}"
+                    BorderThickness="1"
+                    TextChanged="SettingsSearchBox_TextChanged"
+                    AutomationProperties.Name="Search settings" />
+
+                <!-- Categories -->
+                <StackPanel Grid.Row="2" Spacing="4">
+                    <Button x:Name="NavAllButton" Click="NavCategory_Click" Tag="All"
+                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                            Padding="10,9" CornerRadius="10"
+                            Background="{ThemeResource IslandCardBrush}"
+                            BorderBrush="{ThemeResource IslandBorderBrush}" BorderThickness="1">
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <FontIcon Glyph="&#xE80F;" FontSize="13" Foreground="{ThemeResource IslandAccentBrush}" />
+                            <TextBlock Text="All Settings" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource IslandTextPrimaryBrush}" />
+                        </StackPanel>
+                    </Button>
+
+                    <Button x:Name="NavIslandButton" Click="NavCategory_Click" Tag="Island"
+                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                            Padding="10,9" CornerRadius="10"
+                            Background="Transparent" BorderBrush="Transparent" BorderThickness="1">
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <FontIcon Glyph="&#xE74C;" FontSize="13" Foreground="{ThemeResource IslandTextSecondaryBrush}" />
+                            <TextBlock Text="Dynamic Island" FontSize="12" Foreground="{ThemeResource IslandTextPrimaryBrush}" />
+                        </StackPanel>
+                    </Button>
+
+                    <Button x:Name="NavAppearanceButton" Click="NavCategory_Click" Tag="Appearance"
+                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                            Padding="10,9" CornerRadius="10"
+                            Background="Transparent" BorderBrush="Transparent" BorderThickness="1">
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <FontIcon Glyph="&#xE790;" FontSize="13" Foreground="{ThemeResource IslandTextSecondaryBrush}" />
+                            <TextBlock Text="Appearance" FontSize="12" Foreground="{ThemeResource IslandTextPrimaryBrush}" />
+                        </StackPanel>
+                    </Button>
+
+                    <Button x:Name="NavWallpaperButton" Click="NavCategory_Click" Tag="Wallpaper"
+                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                            Padding="10,9" CornerRadius="10"
+                            Background="Transparent" BorderBrush="Transparent" BorderThickness="1">
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <FontIcon Glyph="&#xEB9F;" FontSize="13" Foreground="{ThemeResource IslandTextSecondaryBrush}" />
+                            <TextBlock Text="Live Wallpaper" FontSize="12" Foreground="{ThemeResource IslandTextPrimaryBrush}" />
+                        </StackPanel>
+                    </Button>
+
+                    <Button x:Name="NavGeneralButton" Click="NavCategory_Click" Tag="General"
+                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                            Padding="10,9" CornerRadius="10"
+                            Background="Transparent" BorderBrush="Transparent" BorderThickness="1">
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <FontIcon Glyph="&#xE713;" FontSize="13" Foreground="{ThemeResource IslandTextSecondaryBrush}" />
+                            <TextBlock Text="General &amp; Backup" FontSize="12" Foreground="{ThemeResource IslandTextPrimaryBrush}" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+
+                <!-- Footer Status Pill -->
+                <Border Grid.Row="3" CornerRadius="10" Padding="10,8"
+                        Background="{ThemeResource IslandSubtleBrush}"
+                        BorderBrush="{ThemeResource IslandBorderBrush}" BorderThickness="1">
+                    <TextBlock
+                        x:Name="StatusText"
+                        Text="Changes save automatically"
+                        FontSize="11"
+                        TextWrapping="Wrap"
+                        Foreground="{ThemeResource IslandTextSecondaryBrush}"
+                        Visibility="Visible" />
+                </Border>
             </Grid>
 
-            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-                <StackPanel Spacing="16" Padding="0,0,8,0">
+            <!-- Hairline Divider -->
+            <Rectangle Grid.Column="1" Fill="{ThemeResource IslandBorderBrush}" Opacity="0.7" />
 
-                    <!-- Island Section -->
-                    <Border Background="{ThemeResource IslandCardBrush}" BorderBrush="{ThemeResource IslandBorderBrush}" BorderThickness="1" CornerRadius="{ThemeResource IslandCardCornerRadius}" Padding="16">
-                        <StackPanel Spacing="12">
-                            <TextBlock Text="Island" FontSize="13" FontWeight="SemiBold" Foreground="{ThemeResource IslandTextSecondaryBrush}" />
+            <!-- Right Content Pane -->
+            <Grid Grid.Column="2" Padding="24,20,24,20" RowSpacing="16">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
 
-                            <Grid ColumnSpacing="16">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Text="Pill size" FontSize="13" VerticalAlignment="Center" Foreground="{ThemeResource IslandTextPrimaryBrush}" />
-                                <ComboBox x:Name="SizeCombo" Grid.Column="1" Width="152" CornerRadius="8" SelectionChanged="SizeCombo_SelectionChanged" AutomationProperties.Name="Pill size">
-                                    <ComboBoxItem Content="Compact" Tag="Compact" />
-                                    <ComboBoxItem Content="Normal" Tag="Normal" />
-                                    <ComboBoxItem Content="Large" Tag="Large" />
-                                </ComboBox>
-                            </Grid>
+                <!-- Draggable Header -->
+                <Grid
+                    Grid.Row="0"
+                    MinHeight="36"
+                    Background="Transparent"
+                    PointerPressed="Header_PointerPressed"
+                    PointerMoved="Header_PointerMoved"
+                    PointerReleased="Header_PointerReleased">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
 
-                            <Grid ColumnSpacing="16">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Text="Screen position" FontSize="13" VerticalAlignment="Center" Foreground="{ThemeResource IslandTextPrimaryBrush}" />
-                                <ComboBox x:Name="PositionCombo" Grid.Column="1" Width="152" CornerRadius="8" SelectionChanged="PositionCombo_SelectionChanged" AutomationProperties.Name="Screen position">
-                                    <ComboBoxItem Content="Top Center" Tag="TopCenter" />
-                                    <ComboBoxItem Content="Top Left" Tag="TopLeft" />
-                                    <ComboBoxItem Content="Top Right" Tag="TopRight" />
-                                    <ComboBoxItem Content="Bottom Center" Tag="BottomCenter" />
-                                    <ComboBoxItem Content="Left Side" Tag="LeftSide" />
-                                    <ComboBoxItem Content="Right Side" Tag="RightSide" />
-                                </ComboBox>
-                            </Grid>
+                    <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2">
+                        <TextBlock
+                            x:Name="SectionTitleText"
+                            Text="All Settings"
+                            FontSize="20"
+                            FontWeight="SemiBold"
+                            Foreground="{ThemeResource IslandTextPrimaryBrush}" />
+                        <TextBlock
+                            x:Name="SectionSubtitleText"
+                            Text="Customize your Dynamic Island, glass aesthetics, and live wallpaper."
+                            FontSize="12"
+                            Foreground="{ThemeResource IslandTextTertiaryBrush}" />
+                    </StackPanel>
 
-                            <ToggleSwitch
-                                x:Name="HideTaskbarToggle"
-                                Header="Hide Windows taskbar"
-                                FontSize="13"
-                                Foreground="{ThemeResource IslandTextPrimaryBrush}"
-                                Toggled="HideTaskbarToggle_Toggled" />
+                    <Button
+                        Grid.Column="1"
+                        Click="Close_Click"
+                        Width="32"
+                        Height="32"
+                        Padding="0"
+                        CornerRadius="8"
+                        Background="{ThemeResource IslandSubtleBrush}"
+                        BorderBrush="{ThemeResource IslandBorderBrush}"
+                        BorderThickness="1"
+                        ToolTipService.ToolTip="Close Settings"
+                        AutomationProperties.Name="Close Settings">
+                        <FontIcon Glyph="&#xE711;" FontSize="12" Foreground="{ThemeResource IslandTextSecondaryBrush}" />
+                    </Button>
+                </Grid>
 
-                            <ToggleSwitch
-                                x:Name="FullscreenToggle"
-                                Header="Step aside during fullscreen apps and games"
-                                FontSize="13"
-                                Foreground="{ThemeResource IslandTextPrimaryBrush}"
-                                Toggled="FullscreenToggle_Toggled" />
-                        </StackPanel>
-                    </Border>
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                    <StackPanel Spacing="16" Padding="0,0,8,8">
 
-                    <!-- Appearance Section -->
-                    <Border Background="{ThemeResource IslandCardBrush}" BorderBrush="{ThemeResource IslandBorderBrush}" BorderThickness="1" CornerRadius="{ThemeResource IslandCardCornerRadius}" Padding="16">
-                        <StackPanel Spacing="12">
-                            <TextBlock Text="Appearance" FontSize="13" FontWeight="SemiBold" Foreground="{ThemeResource IslandTextSecondaryBrush}" />
-
-                            <Grid ColumnSpacing="16">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Text="Theme" FontSize="13" VerticalAlignment="Center" Foreground="{ThemeResource IslandTextPrimaryBrush}" />
-                                <ComboBox x:Name="ThemeCombo" Grid.Column="1" Width="152" CornerRadius="8" SelectionChanged="ThemeCombo_SelectionChanged" AutomationProperties.Name="Theme">
-                                    <ComboBoxItem Content="Dark Glass" Tag="dark-glass" />
-                                    <ComboBoxItem Content="OLED Black" Tag="oled-black" />
-                                    <ComboBoxItem Content="Light Glass" Tag="light-glass" />
-                                </ComboBox>
-                            </Grid>
-
-                            <StackPanel Spacing="8">
-                                <TextBlock Text="Accent color" FontSize="13" Foreground="{ThemeResource IslandTextPrimaryBrush}" />
+                        <!-- Island Section -->
+                        <Border x:Name="IslandSection" Background="{ThemeResource IslandCardBrush}" BorderBrush="{ThemeResource IslandBorderBrush}" BorderThickness="1" CornerRadius="18" Padding="18">
+                            <StackPanel Spacing="14">
                                 <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <Button Click="AccentPreset_Click" Tag="#B89BE6" Width="28" Height="28" Padding="0" CornerRadius="14" Background="#FFB89BE6" BorderThickness="1" BorderBrush="{ThemeResource IslandSpecularBorderBrush}" ToolTipService.ToolTip="Aurora Lavender" AutomationProperties.Name="Accent Aurora Lavender" />
-                                    <Button Click="AccentPreset_Click" Tag="#8E86D8" Width="28" Height="28" Padding="0" CornerRadius="14" Background="#FF8E86D8" BorderThickness="1" BorderBrush="{ThemeResource IslandSpecularBorderBrush}" ToolTipService.ToolTip="Soft Indigo" AutomationProperties.Name="Accent Soft Indigo" />
-                                    <Button Click="AccentPreset_Click" Tag="#68B5AC" Width="28" Height="28" Padding="0" CornerRadius="14" Background="#FF68B5AC" BorderThickness="1" BorderBrush="{ThemeResource IslandSpecularBorderBrush}" ToolTipService.ToolTip="Seafoam" AutomationProperties.Name="Accent Seafoam" />
-                                    <Button Click="AccentPreset_Click" Tag="#D4A67C" Width="28" Height="28" Padding="0" CornerRadius="14" Background="#FFD4A67C" BorderThickness="1" BorderBrush="{ThemeResource IslandSpecularBorderBrush}" ToolTipService.ToolTip="Muted Amber" AutomationProperties.Name="Accent Muted Amber" />
-                                    <Button Click="AccentPreset_Click" Tag="#C87D87" Width="28" Height="28" Padding="0" CornerRadius="14" Background="#FFC87D87" BorderThickness="1" BorderBrush="{ThemeResource IslandSpecularBorderBrush}" ToolTipService.ToolTip="Dusty Rose" AutomationProperties.Name="Accent Dusty Rose" />
-                                    <Button Click="AccentPreset_Click" Tag="#78AED3" Width="28" Height="28" Padding="0" CornerRadius="14" Background="#FF78AED3" BorderThickness="1" BorderBrush="{ThemeResource IslandSpecularBorderBrush}" ToolTipService.ToolTip="Slate Sky" AutomationProperties.Name="Accent Slate Sky" />
+                                    <FontIcon Glyph="&#xE74C;" FontSize="14" Foreground="{ThemeResource IslandAccentBrush}" />
+                                    <TextBlock Text="Dynamic Island" FontSize="14" FontWeight="SemiBold" Foreground="{ThemeResource IslandTextPrimaryBrush}" />
+                                </StackPanel>
+
+                                <Rectangle Height="1" Fill="{ThemeResource IslandBorderBrush}" Opacity="0.5" />
+
+                                <Grid ColumnSpacing="16">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="Pill size" FontSize="13" Foreground="{ThemeResource IslandTextPrimaryBrush}" />
+                                        <TextBlock Text="Adjusts collapsed pill footprint and spacing" FontSize="11" Foreground="{ThemeResource IslandTextTertiaryBrush}" />
+                                    </StackPanel>
+                                    <ComboBox x:Name="SizeCombo" Grid.Column="1" Width="168" CornerRadius="8" SelectionChanged="SizeCombo_SelectionChanged" AutomationProperties.Name="Pill size">
+                                        <ComboBoxItem Content="Compact" Tag="Compact" />
+                                        <ComboBoxItem Content="Normal" Tag="Normal" />
+                                        <ComboBoxItem Content="Large" Tag="Large" />
+                                    </ComboBox>
+                                </Grid>
+
+                                <Grid ColumnSpacing="16">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="Screen position" FontSize="13" Foreground="{ThemeResource IslandTextPrimaryBrush}" />
+                                        <TextBlock Text="Dock edge for the floating Island pill" FontSize="11" Foreground="{ThemeResource IslandTextTertiaryBrush}" />
+                                    </StackPanel>
+                                    <ComboBox x:Name="PositionCombo" Grid.Column="1" Width="168" CornerRadius="8" SelectionChanged="PositionCombo_SelectionChanged" AutomationProperties.Name="Screen position">
+                                        <ComboBoxItem Content="Top Center" Tag="TopCenter" />
+                                        <ComboBoxItem Content="Top Left" Tag="TopLeft" />
+                                        <ComboBoxItem Content="Top Right" Tag="TopRight" />
+                                        <ComboBoxItem Content="Bottom Center" Tag="BottomCenter" />
+                                        <ComboBoxItem Content="Left Side" Tag="LeftSide" />
+                                        <ComboBoxItem Content="Right Side" Tag="RightSide" />
+                                    </ComboBox>
+                                </Grid>
+
+                                <ToggleSwitch
+                                    x:Name="HideTaskbarToggle"
+                                    Header="Hide Windows taskbar"
+                                    FontSize="13"
+                                    Foreground="{ThemeResource IslandTextPrimaryBrush}"
+                                    Toggled="HideTaskbarToggle_Toggled" />
+
+                                <ToggleSwitch
+                                    x:Name="FullscreenToggle"
+                                    Header="Step aside during fullscreen apps and games"
+                                    FontSize="13"
+                                    Foreground="{ThemeResource IslandTextPrimaryBrush}"
+                                    Toggled="FullscreenToggle_Toggled" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Appearance Section -->
+                        <Border x:Name="AppearanceSection" Background="{ThemeResource IslandCardBrush}" BorderBrush="{ThemeResource IslandBorderBrush}" BorderThickness="1" CornerRadius="18" Padding="18">
+                            <StackPanel Spacing="14">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <FontIcon Glyph="&#xE790;" FontSize="14" Foreground="{ThemeResource IslandAccentBrush}" />
+                                    <TextBlock Text="Appearance" FontSize="14" FontWeight="SemiBold" Foreground="{ThemeResource IslandTextPrimaryBrush}" />
+                                </StackPanel>
+
+                                <Rectangle Height="1" Fill="{ThemeResource IslandBorderBrush}" Opacity="0.5" />
+
+                                <Grid ColumnSpacing="16">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="Theme material" FontSize="13" Foreground="{ThemeResource IslandTextPrimaryBrush}" />
+                                        <TextBlock Text="Base surface contrast across widgets and panels" FontSize="11" Foreground="{ThemeResource IslandTextTertiaryBrush}" />
+                                    </StackPanel>
+                                    <ComboBox x:Name="ThemeCombo" Grid.Column="1" Width="168" CornerRadius="8" SelectionChanged="ThemeCombo_SelectionChanged" AutomationProperties.Name="Theme">
+                                        <ComboBoxItem Content="Dark Glass" Tag="dark-glass" />
+                                        <ComboBoxItem Content="OLED Black" Tag="oled-black" />
+                                        <ComboBoxItem Content="Light Glass" Tag="light-glass" />
+                                    </ComboBox>
+                                </Grid>
+
+                                <StackPanel Spacing="8">
+                                    <TextBlock Text="Accent color" FontSize="13" Foreground="{ThemeResource IslandTextPrimaryBrush}" />
+                                    <StackPanel Orientation="Horizontal" Spacing="10">
+                                        <Button Click="AccentPreset_Click" Tag="#B89BE6" Width="30" Height="30" Padding="0" CornerRadius="15" Background="#FFB89BE6" BorderThickness="1" BorderBrush="{ThemeResource IslandSpecularBorderBrush}" ToolTipService.ToolTip="Aurora Lavender" AutomationProperties.Name="Accent Aurora Lavender" />
+                                        <Button Click="AccentPreset_Click" Tag="#8E86D8" Width="30" Height="30" Padding="0" CornerRadius="15" Background="#FF8E86D8" BorderThickness="1" BorderBrush="{ThemeResource IslandSpecularBorderBrush}" ToolTipService.ToolTip="Soft Indigo" AutomationProperties.Name="Accent Soft Indigo" />
+                                        <Button Click="AccentPreset_Click" Tag="#68B5AC" Width="30" Height="30" Padding="0" CornerRadius="15" Background="#FF68B5AC" BorderThickness="1" BorderBrush="{ThemeResource IslandSpecularBorderBrush}" ToolTipService.ToolTip="Seafoam" AutomationProperties.Name="Accent Seafoam" />
+                                        <Button Click="AccentPreset_Click" Tag="#D4A67C" Width="30" Height="30" Padding="0" CornerRadius="15" Background="#FFD4A67C" BorderThickness="1" BorderBrush="{ThemeResource IslandSpecularBorderBrush}" ToolTipService.ToolTip="Muted Amber" AutomationProperties.Name="Accent Muted Amber" />
+                                        <Button Click="AccentPreset_Click" Tag="#C87D87" Width="30" Height="30" Padding="0" CornerRadius="15" Background="#FFC87D87" BorderThickness="1" BorderBrush="{ThemeResource IslandSpecularBorderBrush}" ToolTipService.ToolTip="Dusty Rose" AutomationProperties.Name="Accent Dusty Rose" />
+                                        <Button Click="AccentPreset_Click" Tag="#78AED3" Width="30" Height="30" Padding="0" CornerRadius="15" Background="#FF78AED3" BorderThickness="1" BorderBrush="{ThemeResource IslandSpecularBorderBrush}" ToolTipService.ToolTip="Slate Sky" AutomationProperties.Name="Accent Slate Sky" />
+                                    </StackPanel>
+                                </StackPanel>
+
+                                <Grid ColumnSpacing="16">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="Motion level" FontSize="13" Foreground="{ThemeResource IslandTextPrimaryBrush}" />
+                                        <TextBlock Text="Controls spring morphs and live wallpaper speed" FontSize="11" Foreground="{ThemeResource IslandTextTertiaryBrush}" />
+                                    </StackPanel>
+                                    <ComboBox x:Name="MotionCombo" Grid.Column="1" Width="168" CornerRadius="8" SelectionChanged="MotionCombo_SelectionChanged" AutomationProperties.Name="Motion level">
+                                        <ComboBoxItem Content="Off" Tag="Off" />
+                                        <ComboBoxItem Content="Calm" Tag="Calm" />
+                                        <ComboBoxItem Content="Normal" Tag="Normal" />
+                                        <ComboBoxItem Content="Lively" Tag="Lively" />
+                                    </ComboBox>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Wallpaper Section -->
+                        <Border x:Name="WallpaperSection" Background="{ThemeResource IslandCardBrush}" BorderBrush="{ThemeResource IslandBorderBrush}" BorderThickness="1" CornerRadius="18" Padding="18">
+                            <StackPanel Spacing="14">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <FontIcon Glyph="&#xEB9F;" FontSize="14" Foreground="{ThemeResource IslandAccentBrush}" />
+                                    <TextBlock Text="Live Wallpaper" FontSize="14" FontWeight="SemiBold" Foreground="{ThemeResource IslandTextPrimaryBrush}" />
+                                </StackPanel>
+
+                                <Rectangle Height="1" Fill="{ThemeResource IslandBorderBrush}" Opacity="0.5" />
+
+                                <Grid ColumnSpacing="16">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="Wallpaper mode" FontSize="13" Foreground="{ThemeResource IslandTextPrimaryBrush}" />
+                                        <TextBlock Text="Animated shaders, custom image, or looping video" FontSize="11" Foreground="{ThemeResource IslandTextTertiaryBrush}" />
+                                    </StackPanel>
+                                    <ComboBox x:Name="WallpaperModeCombo" Grid.Column="1" Width="168" CornerRadius="8" SelectionChanged="WallpaperModeCombo_SelectionChanged" AutomationProperties.Name="Wallpaper mode">
+                                        <ComboBoxItem Content="Aurora Silk" Tag="AuroraSilk" />
+                                        <ComboBoxItem Content="Cloud Drift" Tag="CloudDrift" />
+                                        <ComboBoxItem Content="Gradient Waves" Tag="GradientWaves" />
+                                        <ComboBoxItem Content="Star Particles" Tag="StarParticles" />
+                                        <ComboBoxItem Content="OLED Black" Tag="OledBlack" />
+                                        <ComboBoxItem Content="Slate Gray" Tag="SolidGray" />
+                                        <ComboBoxItem Content="Custom Image" Tag="CustomImage" />
+                                        <ComboBoxItem Content="Custom Video" Tag="CustomVideo" />
+                                    </ComboBox>
+                                </Grid>
+
+                                <Grid ColumnSpacing="16">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="One-click look" FontSize="13" Foreground="{ThemeResource IslandTextPrimaryBrush}" />
+                                        <TextBlock Text="Applies paired wallpaper, glass tint, and accent" FontSize="11" Foreground="{ThemeResource IslandTextTertiaryBrush}" />
+                                    </StackPanel>
+                                    <ComboBox x:Name="LookCombo" Grid.Column="1" Width="168" CornerRadius="8" PlaceholderText="Choose look" SelectionChanged="LookCombo_SelectionChanged" AutomationProperties.Name="One-click look">
+                                        <ComboBoxItem Content="Silk Plum" Tag="silk-plum" />
+                                        <ComboBoxItem Content="Liquid Glass" Tag="liquid-glass" />
+                                        <ComboBoxItem Content="Material Tonal" Tag="material-tonal" />
+                                        <ComboBoxItem Content="Mica Slate" Tag="mica-slate" />
+                                        <ComboBoxItem Content="Matte Charcoal" Tag="matte-charcoal" />
+                                        <ComboBoxItem Content="Red Forest" Tag="red-forest" />
+                                        <ComboBoxItem Content="Peach Fog" Tag="peach-fog" />
+                                        <ComboBoxItem Content="Pink Sunset" Tag="pink-sunset" />
+                                        <ComboBoxItem Content="Snow Walk" Tag="snow-walk" />
+                                        <ComboBoxItem Content="Violet Hour" Tag="violet-hour" />
+                                        <ComboBoxItem Content="Deep Space" Tag="deep-space" />
+                                        <ComboBoxItem Content="Rain Walk" Tag="rain-walk" />
+                                    </ComboBox>
+                                </Grid>
+
+                                <Grid x:Name="CustomWallpaperRow" ColumnSpacing="8" Visibility="Collapsed">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox
+                                        x:Name="CustomWallpaperPathBox"
+                                        Grid.Column="0"
+                                        PlaceholderText="Image path"
+                                        CornerRadius="8"
+                                        FontSize="13"
+                                        Background="{ThemeResource IslandSubtleBrush}"
+                                        BorderBrush="{ThemeResource IslandBorderBrush}"
+                                        BorderThickness="1"
+                                        AutomationProperties.Name="Custom wallpaper path"
+                                        LostFocus="CustomWallpaperPathBox_LostFocus" />
+                                    <Button
+                                        Grid.Column="1"
+                                        Content="Browse"
+                                        Click="BrowseWallpaper_Click"
+                                        Padding="16,8"
+                                        CornerRadius="8"
+                                        FontSize="13"
+                                        Background="{ThemeResource IslandSubtleBrush}"
+                                        BorderBrush="{ThemeResource IslandBorderBrush}"
+                                        BorderThickness="1"
+                                        Foreground="{ThemeResource IslandTextPrimaryBrush}"
+                                        AutomationProperties.Name="Browse wallpaper image" />
+                                </Grid>
+
+                                <Grid x:Name="CustomVideoRow" ColumnSpacing="8" Visibility="Collapsed">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox
+                                        x:Name="CustomVideoPathBox"
+                                        Grid.Column="0"
+                                        PlaceholderText="Video path (.mp4, .webm, .mov, .wmv)"
+                                        CornerRadius="8"
+                                        FontSize="13"
+                                        Background="{ThemeResource IslandSubtleBrush}"
+                                        BorderBrush="{ThemeResource IslandBorderBrush}"
+                                        BorderThickness="1"
+                                        AutomationProperties.Name="Custom video wallpaper path"
+                                        LostFocus="CustomVideoPathBox_LostFocus" />
+                                    <Button
+                                        Grid.Column="1"
+                                        Content="Browse"
+                                        Click="BrowseVideoWallpaper_Click"
+                                        Padding="16,8"
+                                        CornerRadius="8"
+                                        FontSize="13"
+                                        Background="{ThemeResource IslandSubtleBrush}"
+                                        BorderBrush="{ThemeResource IslandBorderBrush}"
+                                        BorderThickness="1"
+                                        Foreground="{ThemeResource IslandTextPrimaryBrush}"
+                                        AutomationProperties.Name="Browse wallpaper video" />
+                                </Grid>
+
+                                <Border Background="{ThemeResource IslandSubtleBrush}" BorderBrush="{ThemeResource IslandBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="14,12">
+                                    <StackPanel Spacing="12">
+                                        <StackPanel Spacing="4">
+                                            <Grid>
+                                                <TextBlock Text="Blur" FontSize="12" Foreground="{ThemeResource IslandTextSecondaryBrush}" />
+                                                <TextBlock x:Name="BlurValueText" Text="0%" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Right" Foreground="{ThemeResource IslandTextPrimaryBrush}" />
+                                            </Grid>
+                                            <Slider x:Name="BlurSlider" Minimum="0" Maximum="100" Value="0" StepFrequency="1" ValueChanged="BlurSlider_ValueChanged" AutomationProperties.Name="Wallpaper blur" />
+                                        </StackPanel>
+
+                                        <StackPanel Spacing="4">
+                                            <Grid>
+                                                <TextBlock Text="Tint" FontSize="12" Foreground="{ThemeResource IslandTextSecondaryBrush}" />
+                                                <TextBlock x:Name="TintValueText" Text="25%" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Right" Foreground="{ThemeResource IslandTextPrimaryBrush}" />
+                                            </Grid>
+                                            <Slider x:Name="TintSlider" Minimum="0" Maximum="85" Value="25" StepFrequency="1" ValueChanged="TintSlider_ValueChanged" AutomationProperties.Name="Wallpaper tint" />
+                                        </StackPanel>
+
+                                        <StackPanel Spacing="4">
+                                            <Grid>
+                                                <TextBlock Text="Ambient intensity" FontSize="12" Foreground="{ThemeResource IslandTextSecondaryBrush}" />
+                                                <TextBlock x:Name="AmbientValueText" Text="85%" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Right" Foreground="{ThemeResource IslandTextPrimaryBrush}" />
+                                            </Grid>
+                                            <Slider x:Name="AmbientSlider" Minimum="0" Maximum="100" Value="85" StepFrequency="1" ValueChanged="AmbientSlider_ValueChanged" AutomationProperties.Name="Wallpaper ambient intensity" />
+                                        </StackPanel>
+
+                                        <StackPanel Spacing="4">
+                                            <Grid>
+                                                <TextBlock Text="Dim" FontSize="12" Foreground="{ThemeResource IslandTextSecondaryBrush}" />
+                                                <TextBlock x:Name="DimValueText" Text="0%" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Right" Foreground="{ThemeResource IslandTextPrimaryBrush}" />
+                                            </Grid>
+                                            <Slider x:Name="DimSlider" Minimum="0" Maximum="90" Value="0" StepFrequency="1" ValueChanged="DimSlider_ValueChanged" AutomationProperties.Name="Wallpaper dim" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+
+                                <ToggleSwitch
+                                    x:Name="PixelShiftToggle"
+                                    Header="Subtle OLED pixel-shift"
+                                    FontSize="13"
+                                    Foreground="{ThemeResource IslandTextPrimaryBrush}"
+                                    Toggled="PixelShiftToggle_Toggled" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- General Section -->
+                        <Border x:Name="GeneralSection" Background="{ThemeResource IslandCardBrush}" BorderBrush="{ThemeResource IslandBorderBrush}" BorderThickness="1" CornerRadius="18" Padding="18">
+                            <StackPanel Spacing="14">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <FontIcon Glyph="&#xE713;" FontSize="14" Foreground="{ThemeResource IslandAccentBrush}" />
+                                    <TextBlock Text="General &amp; Backup" FontSize="14" FontWeight="SemiBold" Foreground="{ThemeResource IslandTextPrimaryBrush}" />
+                                </StackPanel>
+
+                                <Rectangle Height="1" Fill="{ThemeResource IslandBorderBrush}" Opacity="0.5" />
+
+                                <ToggleSwitch
+                                    x:Name="StartWithWindowsToggle"
+                                    Header="Start with Windows"
+                                    FontSize="13"
+                                    Foreground="{ThemeResource IslandTextPrimaryBrush}"
+                                    Toggled="StartWithWindowsToggle_Toggled" />
+
+                                <ToggleSwitch
+                                    x:Name="ExcludeCaptureToggle"
+                                    Header="Exclude overlays from screen capture"
+                                    FontSize="13"
+                                    Foreground="{ThemeResource IslandTextPrimaryBrush}"
+                                    Toggled="ExcludeCaptureToggle_Toggled" />
+
+                                <StackPanel Orientation="Horizontal" Spacing="10" Padding="0,4,0,0">
+                                    <Button Content="Export settings" Click="Export_Click" Padding="16,8" CornerRadius="8" FontSize="13" Background="{ThemeResource IslandSubtleBrush}" BorderBrush="{ThemeResource IslandBorderBrush}" BorderThickness="1" Foreground="{ThemeResource IslandTextPrimaryBrush}" AutomationProperties.Name="Export settings" />
+                                    <Button Content="Import settings" Click="Import_Click" Padding="16,8" CornerRadius="8" FontSize="13" Background="{ThemeResource IslandSubtleBrush}" BorderBrush="{ThemeResource IslandBorderBrush}" BorderThickness="1" Foreground="{ThemeResource IslandTextPrimaryBrush}" AutomationProperties.Name="Import settings" />
+                                    <Button Content="Reset defaults" Click="Reset_Click" Padding="16,8" CornerRadius="8" FontSize="13" Background="{ThemeResource IslandSubtleBrush}" BorderBrush="{ThemeResource IslandBorderBrush}" BorderThickness="1" Foreground="{ThemeResource IslandAccentBrush}" AutomationProperties.Name="Reset defaults" />
                                 </StackPanel>
                             </StackPanel>
-
-                            <Grid ColumnSpacing="16">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Text="Motion level" FontSize="13" VerticalAlignment="Center" Foreground="{ThemeResource IslandTextPrimaryBrush}" />
-                                <ComboBox x:Name="MotionCombo" Grid.Column="1" Width="152" CornerRadius="8" SelectionChanged="MotionCombo_SelectionChanged" AutomationProperties.Name="Motion level">
-                                    <ComboBoxItem Content="Off" Tag="Off" />
-                                    <ComboBoxItem Content="Calm" Tag="Calm" />
-                                    <ComboBoxItem Content="Normal" Tag="Normal" />
-                                    <ComboBoxItem Content="Lively" Tag="Lively" />
-                                </ComboBox>
-                            </Grid>
-                        </StackPanel>
-                    </Border>
-
-                    <!-- Wallpaper Section -->
-                    <Border Background="{ThemeResource IslandCardBrush}" BorderBrush="{ThemeResource IslandBorderBrush}" BorderThickness="1" CornerRadius="{ThemeResource IslandCardCornerRadius}" Padding="16">
-                        <StackPanel Spacing="12">
-                            <TextBlock Text="Wallpaper" FontSize="13" FontWeight="SemiBold" Foreground="{ThemeResource IslandTextSecondaryBrush}" />
-
-                            <Grid ColumnSpacing="16">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Text="Mode" FontSize="13" VerticalAlignment="Center" Foreground="{ThemeResource IslandTextPrimaryBrush}" />
-                                <ComboBox x:Name="WallpaperModeCombo" Grid.Column="1" Width="152" CornerRadius="8" SelectionChanged="WallpaperModeCombo_SelectionChanged" AutomationProperties.Name="Wallpaper mode">
-                                    <ComboBoxItem Content="Aurora Silk" Tag="AuroraSilk" />
-                                    <ComboBoxItem Content="Cloud Drift" Tag="CloudDrift" />
-                                    <ComboBoxItem Content="Gradient Waves" Tag="GradientWaves" />
-                                    <ComboBoxItem Content="Star Particles" Tag="StarParticles" />
-                                    <ComboBoxItem Content="OLED Black" Tag="OledBlack" />
-                                    <ComboBoxItem Content="Slate Gray" Tag="SolidGray" />
-                                    <ComboBoxItem Content="Custom Image" Tag="CustomImage" />
-                                    <ComboBoxItem Content="Custom Video" Tag="CustomVideo" />
-                                </ComboBox>
-                            </Grid>
-
-                            <Grid ColumnSpacing="16">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Text="One-click look" FontSize="13" VerticalAlignment="Center" Foreground="{ThemeResource IslandTextPrimaryBrush}" />
-                                <ComboBox x:Name="LookCombo" Grid.Column="1" Width="152" CornerRadius="8" PlaceholderText="Choose look" SelectionChanged="LookCombo_SelectionChanged" AutomationProperties.Name="One-click look">
-                                    <ComboBoxItem Content="Silk Plum" Tag="silk-plum" />
-                                    <ComboBoxItem Content="Liquid Glass" Tag="liquid-glass" />
-                                    <ComboBoxItem Content="Material Tonal" Tag="material-tonal" />
-                                    <ComboBoxItem Content="Mica Slate" Tag="mica-slate" />
-                                    <ComboBoxItem Content="Matte Charcoal" Tag="matte-charcoal" />
-                                    <ComboBoxItem Content="Red Forest" Tag="red-forest" />
-                                    <ComboBoxItem Content="Peach Fog" Tag="peach-fog" />
-                                    <ComboBoxItem Content="Pink Sunset" Tag="pink-sunset" />
-                                    <ComboBoxItem Content="Snow Walk" Tag="snow-walk" />
-                                    <ComboBoxItem Content="Violet Hour" Tag="violet-hour" />
-                                    <ComboBoxItem Content="Deep Space" Tag="deep-space" />
-                                    <ComboBoxItem Content="Rain Walk" Tag="rain-walk" />
-                                </ComboBox>
-                            </Grid>
-
-                            <Grid x:Name="CustomWallpaperRow" ColumnSpacing="8" Visibility="Collapsed">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <TextBox
-                                    x:Name="CustomWallpaperPathBox"
-                                    Grid.Column="0"
-                                    PlaceholderText="Image path"
-                                    CornerRadius="8"
-                                    FontSize="13"
-                                    Background="{ThemeResource IslandSubtleBrush}"
-                                    BorderBrush="{ThemeResource IslandBorderBrush}"
-                                    BorderThickness="1"
-                                    AutomationProperties.Name="Custom wallpaper path"
-                                    LostFocus="CustomWallpaperPathBox_LostFocus" />
-                                <Button
-                                    Grid.Column="1"
-                                    Content="Browse"
-                                    Click="BrowseWallpaper_Click"
-                                    Padding="16,8"
-                                    CornerRadius="8"
-                                    FontSize="13"
-                                    Background="{ThemeResource IslandSubtleBrush}"
-                                    BorderBrush="{ThemeResource IslandBorderBrush}"
-                                    BorderThickness="1"
-                                    Foreground="{ThemeResource IslandTextPrimaryBrush}"
-                                    AutomationProperties.Name="Browse wallpaper image" />
-                            </Grid>
-
-                            <Grid x:Name="CustomVideoRow" ColumnSpacing="8" Visibility="Collapsed">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <TextBox
-                                    x:Name="CustomVideoPathBox"
-                                    Grid.Column="0"
-                                    PlaceholderText="Video path (.mp4, .webm, .mov, .wmv)"
-                                    CornerRadius="8"
-                                    FontSize="13"
-                                    Background="{ThemeResource IslandSubtleBrush}"
-                                    BorderBrush="{ThemeResource IslandBorderBrush}"
-                                    BorderThickness="1"
-                                    AutomationProperties.Name="Custom video wallpaper path"
-                                    LostFocus="CustomVideoPathBox_LostFocus" />
-                                <Button
-                                    Grid.Column="1"
-                                    Content="Browse"
-                                    Click="BrowseVideoWallpaper_Click"
-                                    Padding="16,8"
-                                    CornerRadius="8"
-                                    FontSize="13"
-                                    Background="{ThemeResource IslandSubtleBrush}"
-                                    BorderBrush="{ThemeResource IslandBorderBrush}"
-                                    BorderThickness="1"
-                                    Foreground="{ThemeResource IslandTextPrimaryBrush}"
-                                    AutomationProperties.Name="Browse wallpaper video" />
-                            </Grid>
-
-                            <StackPanel Spacing="6">
-                                <Grid>
-                                    <TextBlock Text="Blur" FontSize="12" Foreground="{ThemeResource IslandTextSecondaryBrush}" />
-                                    <TextBlock x:Name="BlurValueText" Text="0%" FontSize="12" HorizontalAlignment="Right" Foreground="{ThemeResource IslandTextPrimaryBrush}" />
-                                </Grid>
-                                <Slider x:Name="BlurSlider" Minimum="0" Maximum="100" Value="0" StepFrequency="1" ValueChanged="BlurSlider_ValueChanged" AutomationProperties.Name="Wallpaper blur" />
-                            </StackPanel>
-
-                            <StackPanel Spacing="6">
-                                <Grid>
-                                    <TextBlock Text="Tint" FontSize="12" Foreground="{ThemeResource IslandTextSecondaryBrush}" />
-                                    <TextBlock x:Name="TintValueText" Text="25%" FontSize="12" HorizontalAlignment="Right" Foreground="{ThemeResource IslandTextPrimaryBrush}" />
-                                </Grid>
-                                <Slider x:Name="TintSlider" Minimum="0" Maximum="85" Value="25" StepFrequency="1" ValueChanged="TintSlider_ValueChanged" AutomationProperties.Name="Wallpaper tint" />
-                            </StackPanel>
-
-                            <StackPanel Spacing="6">
-                                <Grid>
-                                    <TextBlock Text="Ambient intensity" FontSize="12" Foreground="{ThemeResource IslandTextSecondaryBrush}" />
-                                    <TextBlock x:Name="AmbientValueText" Text="85%" FontSize="12" HorizontalAlignment="Right" Foreground="{ThemeResource IslandTextPrimaryBrush}" />
-                                </Grid>
-                                <Slider x:Name="AmbientSlider" Minimum="0" Maximum="100" Value="85" StepFrequency="1" ValueChanged="AmbientSlider_ValueChanged" AutomationProperties.Name="Wallpaper ambient intensity" />
-                            </StackPanel>
-
-                            <StackPanel Spacing="6">
-                                <Grid>
-                                    <TextBlock Text="Dim" FontSize="12" Foreground="{ThemeResource IslandTextSecondaryBrush}" />
-                                    <TextBlock x:Name="DimValueText" Text="0%" FontSize="12" HorizontalAlignment="Right" Foreground="{ThemeResource IslandTextPrimaryBrush}" />
-                                </Grid>
-                                <Slider x:Name="DimSlider" Minimum="0" Maximum="90" Value="0" StepFrequency="1" ValueChanged="DimSlider_ValueChanged" AutomationProperties.Name="Wallpaper dim" />
-                            </StackPanel>
-
-                            <ToggleSwitch
-                                x:Name="PixelShiftToggle"
-                                Header="Subtle OLED pixel-shift"
-                                FontSize="13"
-                                Foreground="{ThemeResource IslandTextPrimaryBrush}"
-                                Toggled="PixelShiftToggle_Toggled" />
-                        </StackPanel>
-                    </Border>
-
-                    <!-- General Section -->
-                    <Border Background="{ThemeResource IslandCardBrush}" BorderBrush="{ThemeResource IslandBorderBrush}" BorderThickness="1" CornerRadius="{ThemeResource IslandCardCornerRadius}" Padding="16">
-                        <StackPanel Spacing="12">
-                            <TextBlock Text="General" FontSize="13" FontWeight="SemiBold" Foreground="{ThemeResource IslandTextSecondaryBrush}" />
-
-                            <ToggleSwitch
-                                x:Name="StartWithWindowsToggle"
-                                Header="Start with Windows"
-                                FontSize="13"
-                                Foreground="{ThemeResource IslandTextPrimaryBrush}"
-                                Toggled="StartWithWindowsToggle_Toggled" />
-
-                            <ToggleSwitch
-                                x:Name="ExcludeCaptureToggle"
-                                Header="Exclude overlays from screen capture"
-                                FontSize="13"
-                                Foreground="{ThemeResource IslandTextPrimaryBrush}"
-                                Toggled="ExcludeCaptureToggle_Toggled" />
-
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <Button Content="Export" Click="Export_Click" Padding="16,8" CornerRadius="8" FontSize="13" Background="{ThemeResource IslandSubtleBrush}" BorderBrush="{ThemeResource IslandBorderBrush}" BorderThickness="1" Foreground="{ThemeResource IslandTextPrimaryBrush}" AutomationProperties.Name="Export settings" />
-                                <Button Content="Import" Click="Import_Click" Padding="16,8" CornerRadius="8" FontSize="13" Background="{ThemeResource IslandSubtleBrush}" BorderBrush="{ThemeResource IslandBorderBrush}" BorderThickness="1" Foreground="{ThemeResource IslandTextPrimaryBrush}" AutomationProperties.Name="Import settings" />
-                                <Button Content="Reset defaults" Click="Reset_Click" Padding="16,8" CornerRadius="8" FontSize="13" Background="{ThemeResource IslandSubtleBrush}" BorderBrush="{ThemeResource IslandBorderBrush}" BorderThickness="1" Foreground="{ThemeResource IslandAccentBrush}" AutomationProperties.Name="Reset defaults" />
-                            </StackPanel>
-
-                            <TextBlock
-                                x:Name="StatusText"
-                                FontSize="11"
-                                Foreground="{ThemeResource IslandTextTertiaryBrush}"
-                                Visibility="Collapsed" />
-                        </StackPanel>
-                    </Border>
-                </StackPanel>
-            </ScrollViewer>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
         </Grid>
     </Border>
 </Window>

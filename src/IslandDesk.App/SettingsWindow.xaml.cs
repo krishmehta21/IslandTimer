@@ -300,6 +300,54 @@ public sealed partial class SettingsWindow : Window
         await _settingsService.UpdateAsync(s => s.Wallpaper.DimAmount = pct / 100.0);
     }
 
+    private void NavCategory_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button btn || btn.Tag is not string category) return;
+
+        IslandSection.Visibility = category is "All" or "Island" ? Visibility.Visible : Visibility.Collapsed;
+        AppearanceSection.Visibility = category is "All" or "Appearance" ? Visibility.Visible : Visibility.Collapsed;
+        WallpaperSection.Visibility = category is "All" or "Wallpaper" ? Visibility.Visible : Visibility.Collapsed;
+        GeneralSection.Visibility = category is "All" or "General" ? Visibility.Visible : Visibility.Collapsed;
+
+        (SectionTitleText.Text, SectionSubtitleText.Text) = category switch
+        {
+            "Island" => ("Dynamic Island", "Pill size, screen placement, and fullscreen behavior."),
+            "Appearance" => ("Appearance", "Base glass material, accent color, and spring motion."),
+            "Wallpaper" => ("Live Wallpaper", "Animated shader modes, custom media, and overlays."),
+            "General" => ("General & Backup", "Startup behavior, capture privacy, and JSON backup."),
+            _ => ("All Settings", "Customize your Dynamic Island, glass aesthetics, and live wallpaper.")
+        };
+
+        var activeBg = Application.Current.Resources.TryGetValue("IslandCardBrush", out var cardObj) ? cardObj as Microsoft.UI.Xaml.Media.Brush : null;
+        var activeBorder = Application.Current.Resources.TryGetValue("IslandBorderBrush", out var borderObj) ? borderObj as Microsoft.UI.Xaml.Media.Brush : null;
+        var transparent = new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.Colors.Transparent);
+
+        foreach (var nav in new[] { NavAllButton, NavIslandButton, NavAppearanceButton, NavWallpaperButton, NavGeneralButton })
+        {
+            var isActive = string.Equals(nav.Tag?.ToString(), category, StringComparison.Ordinal);
+            nav.Background = isActive && activeBg is not null ? activeBg : transparent;
+            nav.BorderBrush = isActive && activeBorder is not null ? activeBorder : transparent;
+        }
+    }
+
+    private void SettingsSearchBox_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        var q = SettingsSearchBox.Text?.Trim().ToLowerInvariant() ?? string.Empty;
+        if (string.IsNullOrEmpty(q))
+        {
+            IslandSection.Visibility = Visibility.Visible;
+            AppearanceSection.Visibility = Visibility.Visible;
+            WallpaperSection.Visibility = Visibility.Visible;
+            GeneralSection.Visibility = Visibility.Visible;
+            return;
+        }
+
+        IslandSection.Visibility = "dynamic island pill size screen position taskbar fullscreen".Contains(q) ? Visibility.Visible : Visibility.Collapsed;
+        AppearanceSection.Visibility = "appearance theme material accent color motion spring".Contains(q) ? Visibility.Visible : Visibility.Collapsed;
+        WallpaperSection.Visibility = "live wallpaper aurora cloud wave star video image look blur tint ambient dim oled pixel".Contains(q) ? Visibility.Visible : Visibility.Collapsed;
+        GeneralSection.Visibility = "general backup startup windows screen capture export import reset".Contains(q) ? Visibility.Visible : Visibility.Collapsed;
+    }
+
     private async void PixelShiftToggle_Toggled(object sender, RoutedEventArgs e)
     {
         if (_loading) return;

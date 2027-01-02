@@ -1,0 +1,59 @@
+<Window
+    x:Class="IslandDesk.App.WallpaperWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="Tessera Wallpaper">
+
+    <Grid x:Name="WallpaperRoot" Background="#FF08070D">
+        <Grid x:Name="ShiftContainer">
+            <Grid.RenderTransform>
+                <TranslateTransform x:Name="PixelShiftTransform" />
+            </Grid.RenderTransform>
+
+            <!-- Aurora Silk Layer -->
+            <Canvas x:Name="AuroraCanvas">
+                <Ellipse x:Name="Blob1" Width="760" Height="760" Opacity="0.28">
+                    <Ellipse.RenderTransform>
+                        <TranslateTransform x:Name="Blob1Transform" X="120" Y="80" />
+                    </Ellipse.RenderTransform>
+                    <Ellipse.Fill>
+                        <RadialGradientBrush>
+                            <GradientStop Color="#FFFF7A59" Offset="0" />
+                            <GradientStop Color="#00FF7A59" Offset="1" />
+                        </RadialGradientBrush>
+                    </Ellipse.Fill>
+                </Ellipse>
+
+                <Ellipse x:Name="Blob2" Width="820" Height="820" Opacity="0.24">
+                    <Ellipse.RenderTransform>
+                        <TranslateTransform x:Name="Blob2Transform" X="860" Y="260" />
+                    </Ellipse.RenderTransform>
+                    <Ellipse.Fill>
+                        <RadialGradientBrush>
+                            <GradientStop Color="#FF7C6CF0" Offset="0" />
+                            <GradientStop Color="#007C6CF0" Offset="1" />
+                        </RadialGradientBrush>
+                    </Ellipse.Fill>
+                </Ellipse>
+
+                <Ellipse x:Name="Blob3" Width="680" Height="680" Opacity="0.20">
+                    <Ellipse.RenderTransform>
+                        <TranslateTransform x:Name="Blob3Transform" X="420" Y="440" />
+                    </Ellipse.RenderTransform>
+                    <Ellipse.Fill>
+                        <RadialGradientBrush>
+                            <GradientStop Color="#FF2EC4B6" Offset="0" />
+                            <GradientStop Color="#002EC4B6" Offset="1" />
+                        </RadialGradientBrush>
+                    </Ellipse.Fill>
+                </Ellipse>
+            </Canvas>
+
+            <!-- Custom Image Layer -->
+            <Image
+                x:Name="CustomWallpaperImage"
+                Stretch="UniformToFill"
+                Visibility="Collapsed" />
+        </Grid>
+    </Grid>
+</Window>

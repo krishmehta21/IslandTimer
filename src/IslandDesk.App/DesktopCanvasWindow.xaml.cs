@@ -1,0 +1,911 @@
+using IslandDesk.App.Helpers;
+using IslandDesk.Core.Events;
+using IslandDesk.Core.Readings;
+using IslandDesk.Core.Settings;
+using IslandDesk.Core.Theming;
+using IslandDesk.Core.Widgets;
+using IslandDesk.Platform.Windows;
+using Microsoft.UI.Windowing;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
+using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
+using Windows.Foundation;
+using Windows.Graphics;
+
+namespace IslandDesk.App;
+
+public sealed partial class DesktopCanvasWindow : Window
+{
+    private sealed class CardEntry
+    {
+        public required IWidget Widget { get; init; }
+        public required Border RootBorder { get; init; }
+        public required Grid ContentContainer { get; init; }
+        public required FontIcon CollapseIcon { get; init; }
+        public double X { get; set; }
+        public double Y { get; set; }
+        public double Width { get; set; }
+        public double ExpandedHeight { get; set; }
+        public bool IsCollapsed { get; set; }
+    }
+
+    private readonly IReadingScheduler _scheduler;
+    private readonly ISettingsService _settingsService;
+    private readonly IThemeService _themeService;
+    private readonly IEventBus _eventBus;
+    private readonly WindowInteropService _windowInterop;
+    private readonly MediaSessionService _mediaSessionService;
+    private readonly AudioService _audioService;
+    private readonly BatteryService _batteryService;
+    private readonly AppShellController _shell;
+    private readonly AppWindow _appWindow;
+    private readonly IntPtr _hwnd;
+    private readonly DispatcherTimer _eqTimer;
+    private readonly DispatcherTimer _fullscreenExitTimer;
+    private readonly IDisposable _fgSubscription;
+    private readonly Random _rng = new();
+    private readonly Dictionary<string, CardEntry> _cards = new(StringComparer.OrdinalIgnoreCase);
+
+    private MonitorBounds _primaryMonitor;
+    private bool _islandManualHidden;
+    private bool _isFullscreenHidden;
+    private bool _isSystemPaused;
+    private bool _isQuickCardOpen;
+    private bool _isPlaying;
+    private bool _updatingVolumeSlider;
+    private string _activeQuickCardSection = "now-playing";
+    private double _islandLeftDip;
+    private double _islandTopDip;
+    private double _pillWidthDip = 260;
+    private double _pillHeightDip = 38;
+
+    public DesktopCanvasWindow(
+        IReadingScheduler scheduler,
+        ISettingsService settingsService,
+        IThemeService themeService,
+        IEventBus eventBus,
+        WindowInteropService windowInterop,
+        MediaSessionService mediaSessionService,
+        AudioService audioService,
+        BatteryService batteryService,
+        AppShellController shell)
+    {
+        _scheduler = scheduler;
+        _settingsService = settingsService;
+        _themeService = themeService;
+        _eventBus = eventBus;
+        _windowInterop = windowInterop;
+        _mediaSessionService = mediaSessionService;
+        _audioService = audioService;
+        _batteryService = batteryService;
+        _shell = shell;
+
+        InitializeComponent();
+
+        _hwnd = WindowHelper.GetHwnd(this);
+        _appWindow = WindowHelper.GetAppWindow(this);
+        WindowHelper.ConfigureBorderless(_appWindow);
+        WindowHelper.ApplyDwmNoRoundCorners(_hwnd);
+
+        var monitors = _windowInterop.GetAllMonitors();
+        _primaryMonitor = monitors.Count > 0 ? monitors[0] : new MonitorBounds("DISPLAY1", 0, 0, 1920, 1080, 96);
+
+        _appWindow.MoveAndResize(new RectInt32(_primaryMonitor.Left, _primaryMonitor.Top, _primaryMonitor.Width, _primaryMonitor.Height));
+        _windowInterop.AttachToProgman(_hwnd);
+        _windowInterop.ConfigureOverlayWindow(
+            _hwnd,
+            alwaysOnTop: false,
+            toolWindow: true,
+            noActivate: true,
+            excludeFromCapture: _settingsService.Current.General.ExcludeFromCapture);
+
+        _eqTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(160) };
+        _eqTimer.Tick += OnEqualizerTick;
+
+        _fullscreenExitTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(350) };
+        _fullscreenExitTimer.Tick += (_, _) =>
+        {
+            _fullscreenExitTimer.Stop();
+            ApplyFullscreenHidden(false);
+        };
+
+        RootCanvas.SizeChanged += (_, _) => UpdateIslandLayout();
+        PillBorder.SizeChanged += (_, _) => UpdateIslandLayout();
+        QuickCardBorder.SizeChanged += (_, _) => UpdateHitTestRegion();
+
+        _fgSubscription = _windowInterop.SubscribeForegroundChanged(_ => DispatcherQueue.TryEnqueue(OnForegroundChanged));
+
+        Activated += (_, args) =>
+        {
+            if (args.WindowActivationState == WindowActivationState.Deactivated && _isQuickCardOpen)
+            {
+                SetQuickCardOpen(false);
+            }
+        };
+
+        _eventBus.Subscribe<ReadingUpdatedEvent>(_ => DispatcherQueue.TryEnqueue(RefreshReadings));
+        _eventBus.Subscribe<MediaChangedEvent>(evt => DispatcherQueue.TryEnqueue(() => ApplyMediaState(evt)));
+        _eventBus.Subscribe<VolumeChangedEvent>(evt => DispatcherQueue.TryEnqueue(() => ApplyVolumeState(evt)));
+        _eventBus.Subscribe<TaskDueEvent>(evt => DispatcherQueue.TryEnqueue(() => ShowTaskDueAlert(evt)));
+        _eventBus.Subscribe<SettingsChangedEvent>(_ => DispatcherQueue.TryEnqueue(ApplySettings));
+        _eventBus.Subscribe<FullscreenStateChangedEvent>(evt => DispatcherQueue.TryEnqueue(() => HandleFullscreenChanged(evt.IsFullscreen)));
+        _eventBus.Subscribe<ThemeChangedEvent>(evt => DispatcherQueue.TryEnqueue(() => ApplyElementTheme(evt.Theme.ThemeId)));
+
+        Closed += (_, _) =>
+        {
+            _eqTimer.Stop();
+            _fullscreenExitTimer.Stop();
+            _fgSubscription.Dispose();
+            foreach (var card in _cards.Values)
+            {
+                card.Widget.OnDeactivate();
+            }
+            _cards.Clear();
+        };
+
+        ApplyElementTheme(_settingsService.Current.Theme.ThemeId);
+        ApplySettings();
+        RefreshReadings();
+    }
+
+    private void ApplyElementTheme(string? themeId)
+    {
+        if (Content is FrameworkElement fe)
+        {
+            fe.RequestedTheme = string.Equals(themeId, "light-glass", StringComparison.OrdinalIgnoreCase)
+                ? ElementTheme.Light
+                : ElementTheme.Dark;
+        }
+    }
+
+    public void ToggleIslandVisibility()
+    {
+        _islandManualHidden = !_islandManualHidden;
+        IslandContainer.Visibility = (_islandManualHidden || _isFullscreenHidden) ? Visibility.Collapsed : Visibility.Visible;
+        if (_islandManualHidden) _isQuickCardOpen = false;
+        UpdateHitTestRegion();
+    }
+
+    public void HandleDisplayChanged()
+    {
+        var monitors = _windowInterop.GetAllMonitors();
+        _primaryMonitor = monitors.Count > 0 ? monitors[0] : new MonitorBounds("DISPLAY1", 0, 0, 1920, 1080, 96);
+        _appWindow.MoveAndResize(new RectInt32(_primaryMonitor.Left, _primaryMonitor.Top, _primaryMonitor.Width, _primaryMonitor.Height));
+
+        var scale = WindowHelper.GetDpiScale(_hwnd);
+        if (scale <= 0.1) scale = 1.0;
+        var monW = _primaryMonitor.Width / scale;
+        var monH = _primaryMonitor.Height / scale;
+
+        foreach (var card in _cards.Values)
+        {
+            var h = card.IsCollapsed ? 48 : card.ExpandedHeight;
+            card.X = Math.Clamp(card.X, 0, Math.Max(0, monW - card.Width));
+            card.Y = Math.Clamp(card.Y, 0, Math.Max(0, monH - h));
+            Canvas.SetLeft(card.RootBorder, card.X);
+            Canvas.SetTop(card.RootBorder, card.Y);
+        }
+
+        UpdateIslandLayout();
+    }
+
+    public void SetSystemPaused(bool paused)
+    {
+        _isSystemPaused = paused;
+        if (paused)
+        {
+            _eqTimer.Stop();
+        }
+        else
+        {
+            var motionOff = _themeService.CurrentTokens.FastMotion == TimeSpan.Zero;
+            if (_isPlaying && !motionOff && !_isFullscreenHidden && !_islandManualHidden)
+            {
+                if (!_eqTimer.IsEnabled) _eqTimer.Start();
+            }
+            RefreshReadings();
+        }
+    }
+
+    private void HandleFullscreenChanged(bool isFullscreen)
+    {
+        if (!_settingsService.Current.Island.StepAsideOnFullscreen)
+        {
+            _fullscreenExitTimer.Stop();
+            ApplyFullscreenHidden(false);
+            return;
+        }
+
+        if (isFullscreen)
+        {
+            _fullscreenExitTimer.Stop();
+            ApplyFullscreenHidden(true);
+        }
+        else if (_isFullscreenHidden)
+        {
+            _fullscreenExitTimer.Stop();
+            _fullscreenExitTimer.Start();
+        }
+    }
+
+    private void ApplyFullscreenHidden(bool hidden)
+    {
+        if (_isFullscreenHidden == hidden) return;
+        _isFullscreenHidden = hidden;
+
+        if (hidden)
+        {
+            if (_isQuickCardOpen) SetQuickCardOpen(false);
+            IslandContainer.Visibility = Visibility.Collapsed;
+            WidgetsCanvas.Visibility = Visibility.Collapsed;
+            _eqTimer.Stop();
+        }
+        else
+        {
+            IslandContainer.Visibility = _islandManualHidden ? Visibility.Collapsed : Visibility.Visible;
+            WidgetsCanvas.Visibility = Visibility.Visible;
+            var motionOff = _themeService.CurrentTokens.FastMotion == TimeSpan.Zero;
+            if (_isPlaying && !motionOff && !_isSystemPaused && !_islandManualHidden)
+            {
+                if (!_eqTimer.IsEnabled) _eqTimer.Start();
+            }
+        }
+
+        UpdateHitTestRegion();
+    }
+
+    public void AddOrFocusWidgetCard(IWidget widget, PinnedWindowState? saved)
+    {
+        if (_cards.ContainsKey(widget.Id))
+        {
+            return;
+        }
+
+        var scale = WindowHelper.GetDpiScale(_hwnd);
+        var monW = _primaryMonitor.Width / scale;
+        var monH = _primaryMonitor.Height / scale;
+
+        var w = saved is { Width: >= 240 } ? saved.Width : 360;
+        var h = saved is { Height: >= 200 } ? saved.Height : 420;
+        var x = saved is not null && saved.X > 0 ? Math.Clamp(saved.X, 8, Math.Max(8, monW - w - 8)) : Math.Max(16, monW - w - 24);
+        var y = saved is not null && saved.Y > 0 ? Math.Clamp(saved.Y, 8, Math.Max(8, monH - h - 8)) : 68;
+        var isCollapsed = saved?.IsCollapsed ?? false;
+
+        var cardBorder = new Border
+        {
+            Width = w,
+            Height = isCollapsed ? 48 : h,
+            CornerRadius = new CornerRadius(20),
+            Background = (Brush)Application.Current.Resources["IslandSurfaceBrush"],
+            BorderBrush = (Brush)Application.Current.Resources["IslandSpecularBorderBrush"],
+            BorderThickness = new Thickness(1),
+            Padding = new Thickness(12)
+        };
+
+        var rootGrid = new Grid { RowSpacing = 8 };
+        rootGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        rootGrid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+
+        // Header
+        var headerGrid = new Grid { Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent) };
+        headerGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        headerGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        headerGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+        var icon = new FontIcon
+        {
+            Glyph = widget.IconGlyph,
+            FontSize = 14,
+            Foreground = (Brush)Application.Current.Resources["IslandAccentBrush"],
+            Margin = new Thickness(2, 0, 8, 0),
+            VerticalAlignment = VerticalAlignment.Center
+        };
+        Grid.SetColumn(icon, 0);
+        headerGrid.Children.Add(icon);
+
+        var title = new TextBlock
+        {
+            Text = widget.Title,
+            FontSize = 13,
+            FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
+            Foreground = (Brush)Application.Current.Resources["IslandTextPrimaryBrush"],
+            VerticalAlignment = VerticalAlignment.Center,
+            TextTrimming = TextTrimming.CharacterEllipsis
+        };
+        Grid.SetColumn(title, 1);
+        headerGrid.Children.Add(title);
+
+        var btnPanel = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 2 };
+        var gearBtn = CreateHeaderButton("\uE713", "Settings");
+        gearBtn.Click += (_, _) => _shell.ShowSettings();
+
+        var collapseIcon = new FontIcon { Glyph = isCollapsed ? "\uE70D" : "\uE70E", FontSize = 12 };
+        var collapseBtn = new Button
+        {
+            Content = collapseIcon,
+            Padding = new Thickness(6, 4, 6, 4),
+            CornerRadius = new CornerRadius(8),
+            Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent),
+            BorderThickness = new Thickness(0)
+        };
+        ToolTipService.SetToolTip(collapseBtn, "Collapse / Expand");
+
+        var closeBtn = CreateHeaderButton("\uE711", "Unpin");
+
+        btnPanel.Children.Add(gearBtn);
+        btnPanel.Children.Add(collapseBtn);
+        btnPanel.Children.Add(closeBtn);
+        Grid.SetColumn(btnPanel, 2);
+        headerGrid.Children.Add(btnPanel);
+
+        Grid.SetRow(headerGrid, 0);
+        rootGrid.Children.Add(headerGrid);
+
+        // Content + Resize Grip
+        var contentGrid = new Grid
+        {
+            Visibility = isCollapsed ? Visibility.Collapsed : Visibility.Visible
+        };
+        object viewContent;
+        try
+        {
+            viewContent = widget.CreateView();
+        }
+        catch (Exception ex)
+        {
+            viewContent = new TextBlock
+            {
+                Text = $"Could not load {widget.Title}: {ex.Message}",
+                Foreground = (Brush)Application.Current.Resources["IslandTextSecondaryBrush"],
+                TextWrapping = TextWrapping.Wrap,
+                Margin = new Thickness(8)
+            };
+        }
+        var presenter = new ContentPresenter { Content = viewContent };
+        contentGrid.Children.Add(presenter);
+
+        var resizeGrip = new Border
+        {
+            Width = 16,
+            Height = 16,
+            HorizontalAlignment = HorizontalAlignment.Right,
+            VerticalAlignment = VerticalAlignment.Bottom,
+            Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent),
+            Child = new FontIcon
+            {
+                Glyph = "\uE740",
+                FontSize = 10,
+                Opacity = 0.45,
+                Foreground = (Brush)Application.Current.Resources["IslandTextSecondaryBrush"]
+            }
+        };
+        ToolTipService.SetToolTip(resizeGrip, "Drag to resize");
+        contentGrid.Children.Add(resizeGrip);
+
+        Grid.SetRow(contentGrid, 1);
+        rootGrid.Children.Add(contentGrid);
+
+        cardBorder.Child = rootGrid;
+        Canvas.SetLeft(cardBorder, x);
+        Canvas.SetTop(cardBorder, y);
+        WidgetsCanvas.Children.Add(cardBorder);
+
+        var entry = new CardEntry
+        {
+            Widget = widget,
+            RootBorder = cardBorder,
+            ContentContainer = contentGrid,
+            CollapseIcon = collapseIcon,
+            X = x,
+            Y = y,
+            Width = w,
+            ExpandedHeight = h,
+            IsCollapsed = isCollapsed
+        };
+        _cards[widget.Id] = entry;
+        widget.OnActivate();
+
+        WireCardInteractions(entry, headerGrid, resizeGrip, collapseBtn, closeBtn);
+        WindowHelper.AnimateEntrance(cardBorder, _settingsService.Current.Theme.Motion, fromScale: 0.94f, fromOffsetY: 8f);
+        UpdateHitTestRegion();
+        _ = PersistCardStateAsync(entry);
+    }
+
+    private void WireCardInteractions(CardEntry entry, Grid headerGrid, Border resizeGrip, Button collapseBtn, Button closeBtn)
+    {
+        var dragging = false;
+        var resizing = false;
+        WindowHelper.PointInt32Native startCursor = default;
+        double startX = 0, startY = 0, startW = 0, startH = 0;
+
+        headerGrid.PointerPressed += (_, e) =>
+        {
+            if (!WindowHelper.GetCursorPos(out var pt)) return;
+            dragging = true;
+            startCursor = pt;
+            startX = entry.X;
+            startY = entry.Y;
+            headerGrid.CapturePointer(e.Pointer);
+        };
+
+        headerGrid.PointerMoved += (_, _) =>
+        {
+            if (!dragging || !WindowHelper.GetCursorPos(out var pt)) return;
+            var scale = WindowHelper.GetDpiScale(_hwnd);
+            var monW = _primaryMonitor.Width / scale;
+            var monH = _primaryMonitor.Height / scale;
+            var h = entry.IsCollapsed ? 48 : entry.ExpandedHeight;
+
+            entry.X = Math.Clamp(startX + (pt.X - startCursor.X) / scale, 0, Math.Max(0, monW - entry.Width));
+            entry.Y = Math.Clamp(startY + (pt.Y - startCursor.Y) / scale, 0, Math.Max(0, monH - h));
+            Canvas.SetLeft(entry.RootBorder, entry.X);
+            Canvas.SetTop(entry.RootBorder, entry.Y);
+            UpdateHitTestRegion();
+        };
+
+        headerGrid.PointerReleased += (_, e) =>
+        {
+            if (!dragging) return;
+            dragging = false;
+            headerGrid.ReleasePointerCapture(e.Pointer);
+            UpdateHitTestRegion();
+            _ = PersistCardStateAsync(entry);
+        };
+
+        resizeGrip.PointerPressed += (_, e) =>
+        {
+            if (entry.IsCollapsed || !WindowHelper.GetCursorPos(out var pt)) return;
+            resizing = true;
+            startCursor = pt;
+            startW = entry.Width;
+            startH = entry.ExpandedHeight;
+            resizeGrip.CapturePointer(e.Pointer);
+        };
+
+        resizeGrip.PointerMoved += (_, _) =>
+        {
+            if (!resizing || !WindowHelper.GetCursorPos(out var pt)) return;
+            var scale = WindowHelper.GetDpiScale(_hwnd);
+            entry.Width = Math.Clamp(startW + (pt.X - startCursor.X) / scale, 260, 760);
+            entry.ExpandedHeight = Math.Clamp(startH + (pt.Y - startCursor.Y) / scale, 220, 820);
+            entry.RootBorder.Width = entry.Width;
+            entry.RootBorder.Height = entry.ExpandedHeight;
+            UpdateHitTestRegion();
+        };
+
+        resizeGrip.PointerReleased += (_, e) =>
+        {
+            if (!resizing) return;
+            resizing = false;
+            resizeGrip.ReleasePointerCapture(e.Pointer);
+            UpdateHitTestRegion();
+            _ = PersistCardStateAsync(entry);
+        };
+
+        collapseBtn.Click += (_, _) =>
+        {
+            entry.IsCollapsed = !entry.IsCollapsed;
+            entry.ContentContainer.Visibility = entry.IsCollapsed ? Visibility.Collapsed : Visibility.Visible;
+            entry.RootBorder.Height = entry.IsCollapsed ? 48 : entry.ExpandedHeight;
+            entry.CollapseIcon.Glyph = entry.IsCollapsed ? "\uE70D" : "\uE70E";
+            UpdateHitTestRegion();
+            _ = PersistCardStateAsync(entry);
+        };
+
+        closeBtn.Click += async (_, _) =>
+        {
+            entry.Widget.OnDeactivate();
+            WidgetsCanvas.Children.Remove(entry.RootBorder);
+            _cards.Remove(entry.Widget.Id);
+            UpdateHitTestRegion();
+            await _settingsService.UpdateAsync(s =>
+            {
+                s.PinnedWindows.RemoveAll(p => string.Equals(p.WidgetId, entry.Widget.Id, StringComparison.OrdinalIgnoreCase));
+            });
+        };
+    }
+
+    private static Button CreateHeaderButton(string glyph, string tooltip)
+    {
+        var btn = new Button
+        {
+            Content = new FontIcon { Glyph = glyph, FontSize = 12 },
+            Padding = new Thickness(6, 4, 6, 4),
+            CornerRadius = new CornerRadius(8),
+            Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent),
+            BorderThickness = new Thickness(0)
+        };
+        ToolTipService.SetToolTip(btn, tooltip);
+        return btn;
+    }
+
+    private Task PersistCardStateAsync(CardEntry entry)
+    {
+        return _settingsService.UpdateAsync(s =>
+        {
+            var existing = s.PinnedWindows.FirstOrDefault(p =>
+                string.Equals(p.WidgetId, entry.Widget.Id, StringComparison.OrdinalIgnoreCase));
+            if (existing is null)
+            {
+                existing = new PinnedWindowState { WidgetId = entry.Widget.Id };
+                s.PinnedWindows.Add(existing);
+            }
+
+            existing.MonitorId = _primaryMonitor.DeviceName;
+            existing.X = entry.X;
+            existing.Y = entry.Y;
+            existing.Width = entry.Width;
+            existing.Height = entry.ExpandedHeight;
+            existing.AlwaysOnTop = false;
+            existing.IsCollapsed = entry.IsCollapsed;
+        });
+    }
+
+    private void ApplySettings()
+    {
+        var settings = _settingsService.Current;
+        _pillHeightDip = settings.Island.Size switch
+        {
+            IslandSize.Compact => 34,
+            IslandSize.Large => 44,
+            _ => 38
+        };
+
+        PillBorder.Height = _pillHeightDip;
+        PillBorder.CornerRadius = new CornerRadius(_pillHeightDip / 2.0);
+
+        _windowInterop.ConfigureOverlayWindow(
+            _hwnd,
+            alwaysOnTop: false,
+            toolWindow: true,
+            noActivate: true,
+            excludeFromCapture: settings.General.ExcludeFromCapture);
+
+        if (!settings.Island.StepAsideOnFullscreen && _isFullscreenHidden)
+        {
+            _fullscreenExitTimer.Stop();
+            ApplyFullscreenHidden(false);
+        }
+
+        RefreshReadings();
+    }
+
+    private void RefreshReadings()
+    {
+        var settings = _settingsService.Current.Island;
+        var all = _scheduler.GetOrderedReadings()
+            .Where(r => r.IsActive && !string.IsNullOrWhiteSpace(r.DisplayText))
+            .ToList();
+
+        var orderMap = settings.ReadingsOrder
+            .Select((id, idx) => (id, idx))
+            .ToDictionary(x => x.id, x => x.idx, StringComparer.OrdinalIgnoreCase);
+
+        var ordered = all
+            .OrderBy(r => orderMap.TryGetValue(r.ProviderId, out var idx) ? idx : int.MaxValue)
+            .Take(Math.Max(1, settings.MaxVisibleReadings))
+            .ToList();
+
+        ReadingsPanel.Children.Clear();
+        foreach (var reading in ordered)
+        {
+            var itemPanel = new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                Spacing = 5,
+                VerticalAlignment = VerticalAlignment.Center,
+                Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent),
+                Padding = new Thickness(4, 4, 4, 4)
+            };
+            var providerId = reading.ProviderId;
+            itemPanel.PointerPressed += (_, e) =>
+            {
+                e.Handled = true;
+                OpenQuickCardSection(providerId);
+            };
+
+            if (!string.IsNullOrWhiteSpace(reading.IconGlyph))
+            {
+                itemPanel.Children.Add(new FontIcon
+                {
+                    Glyph = reading.IconGlyph,
+                    FontSize = 12,
+                    Foreground = string.Equals(reading.ProviderId, "now-playing", StringComparison.OrdinalIgnoreCase)
+                        ? (Brush)Application.Current.Resources["IslandAccentBrush"]
+                        : (Brush)Application.Current.Resources["IslandTextSecondaryBrush"]
+                });
+            }
+
+            itemPanel.Children.Add(new TextBlock
+            {
+                Text = reading.DisplayText,
+                FontSize = 12,
+                FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
+                Foreground = (Brush)Application.Current.Resources["IslandTextPrimaryBrush"],
+                VerticalAlignment = VerticalAlignment.Center
+            });
+
+            ReadingsPanel.Children.Add(itemPanel);
+        }
+
+        UpdateIslandLayout();
+    }
+
+    private void UpdateIslandLayout()
+    {
+        PillBorder.Measure(new Size(1200, 100));
+        var measuredW = PillBorder.ActualWidth > 10 ? PillBorder.ActualWidth : PillBorder.DesiredSize.Width;
+        _pillWidthDip = Math.Clamp(Math.Ceiling(measuredW) + (PillBorder.ActualWidth > 10 ? 0 : 12), 180, 960);
+
+        var scale = WindowHelper.GetDpiScale(_hwnd);
+        if (scale <= 0.1) scale = 1.0;
+        // Prefer XAML ActualWidth/ActualHeight (always exact DIPs for this window).
+        var monW = RootCanvas.ActualWidth > 100 ? RootCanvas.ActualWidth : _primaryMonitor.Width / scale;
+        var monH = RootCanvas.ActualHeight > 100 ? RootCanvas.ActualHeight : _primaryMonitor.Height / scale;
+        var containerW = _isQuickCardOpen ? Math.Max(_pillWidthDip, 340) : _pillWidthDip;
+
+        (_islandLeftDip, _islandTopDip) = _settingsService.Current.Island.Position switch
+        {
+            IslandPosition.TopLeft => (16, 10),
+            IslandPosition.TopRight => (monW - containerW - 16, 10),
+            IslandPosition.BottomCenter => ((monW - containerW) / 2.0, monH - _pillHeightDip - 14),
+            IslandPosition.LeftSide => (16, (monH - _pillHeightDip) / 2.0),
+            IslandPosition.RightSide => (monW - containerW - 16, (monH - _pillHeightDip) / 2.0),
+            _ => ((monW - containerW) / 2.0, 10)
+        };
+
+        Canvas.SetLeft(IslandContainer, _islandLeftDip);
+        Canvas.SetTop(IslandContainer, _islandTopDip);
+        UpdateHitTestRegion();
+    }
+
+    private void UpdateHitTestRegion()
+    {
+        var rects = new List<(int X, int Y, int Width, int Height, int Radius)>();
+
+        if (!_islandManualHidden && IslandContainer.Visibility == Visibility.Visible)
+        {
+            var containerW = _isQuickCardOpen ? Math.Max(_pillWidthDip, 340) : _pillWidthDip;
+            var pillX = _islandLeftDip + (containerW - _pillWidthDip) / 2.0;
+            rects.Add((
+                WindowHelper.ScaleDip(_hwnd, pillX),
+                WindowHelper.ScaleDip(_hwnd, _islandTopDip),
+                WindowHelper.ScaleDip(_hwnd, _pillWidthDip),
+                WindowHelper.ScaleDip(_hwnd, _pillHeightDip),
+                WindowHelper.ScaleDip(_hwnd, _pillHeightDip / 2.0)));
+
+            if (_isQuickCardOpen)
+            {
+                QuickCardBorder.InvalidateMeasure();
+                QuickCardBorder.Measure(new Size(340, 600));
+                var cardH = Math.Ceiling(QuickCardBorder.DesiredSize.Height);
+                if (cardH < 60 && QuickCardBorder.ActualHeight >= 60)
+                    cardH = Math.Ceiling(QuickCardBorder.ActualHeight);
+                if (cardH < 60) cardH = 120;
+                var cardX = _islandLeftDip + (containerW - 340) / 2.0;
+                var cardY = _islandTopDip + _pillHeightDip + 8;
+                rects.Add((
+                    WindowHelper.ScaleDip(_hwnd, cardX),
+                    WindowHelper.ScaleDip(_hwnd, cardY),
+                    WindowHelper.ScaleDip(_hwnd, 340),
+                    WindowHelper.ScaleDip(_hwnd, cardH),
+                    WindowHelper.ScaleDip(_hwnd, 22)));
+            }
+        }
+
+        if (!_isFullscreenHidden)
+        {
+            foreach (var card in _cards.Values)
+            {
+                var h = card.IsCollapsed ? 48 : card.ExpandedHeight;
+                rects.Add((
+                    WindowHelper.ScaleDip(_hwnd, card.X),
+                    WindowHelper.ScaleDip(_hwnd, card.Y),
+                    WindowHelper.ScaleDip(_hwnd, card.Width),
+                    WindowHelper.ScaleDip(_hwnd, h),
+                    WindowHelper.ScaleDip(_hwnd, 20)));
+            }
+        }
+
+        WindowHelper.ApplyCombinedRgn(_hwnd, rects);
+    }
+
+    private void SetQuickCardOpen(bool open)
+    {
+        _isQuickCardOpen = open;
+        if (open)
+        {
+            var (vol, muted) = _audioService.GetMasterVolume();
+            ApplyVolumeState(new VolumeChangedEvent(vol, muted));
+            QuickCardBorder.Visibility = Visibility.Visible;
+            QuickCardBorder.InvalidateMeasure();
+            QuickCardBorder.UpdateLayout();
+            UpdateIslandLayout();
+            var motion = _themeService.CurrentTokens.FastMotion == TimeSpan.Zero
+                ? MotionLevel.Off
+                : _settingsService.Current.Theme.Motion;
+            WindowHelper.AnimateEntrance(QuickCardBorder, motion, fromScale: 0.96f, fromOffsetY: 4f);
+            return;
+        }
+        else
+        {
+            QuickCardBorder.Visibility = Visibility.Collapsed;
+        }
+
+        UpdateIslandLayout();
+    }
+
+    private void OpenQuickCardSection(string providerId)
+    {
+        if (_isQuickCardOpen && string.Equals(_activeQuickCardSection, providerId, StringComparison.OrdinalIgnoreCase))
+        {
+            SetQuickCardOpen(false);
+            return;
+        }
+
+        _activeQuickCardSection = providerId;
+        QuickMediaCard.Visibility = string.Equals(providerId, "now-playing", StringComparison.OrdinalIgnoreCase)
+            ? Visibility.Visible : Visibility.Collapsed;
+        QuickVolumeCard.Visibility = string.Equals(providerId, "volume", StringComparison.OrdinalIgnoreCase)
+            ? Visibility.Visible : Visibility.Collapsed;
+        QuickBatteryCard.Visibility = string.Equals(providerId, "battery", StringComparison.OrdinalIgnoreCase)
+            ? Visibility.Visible : Visibility.Collapsed;
+        QuickClockCard.Visibility = string.Equals(providerId, "clock", StringComparison.OrdinalIgnoreCase)
+            ? Visibility.Visible : Visibility.Collapsed;
+
+        // If unknown provider, fall back to media + volume.
+        if (QuickMediaCard.Visibility == Visibility.Collapsed &&
+            QuickVolumeCard.Visibility == Visibility.Collapsed &&
+            QuickBatteryCard.Visibility == Visibility.Collapsed &&
+            QuickClockCard.Visibility == Visibility.Collapsed)
+        {
+            QuickMediaCard.Visibility = Visibility.Visible;
+            QuickVolumeCard.Visibility = Visibility.Visible;
+        }
+
+        if (QuickBatteryCard.Visibility == Visibility.Visible)
+        {
+            var (pct, charging, saver, remaining, _) = _batteryService.GetStatus();
+            QuickBatteryPercentText.Text = $"{pct}%";
+            QuickBatteryBar.Value = pct;
+            var status = charging ? "Charging / Plugged in" : (saver ? "On battery (Saver on)" : "On battery");
+            if (!charging && remaining is { TotalMinutes: > 0 } rem)
+            {
+                status += $" · {(int)rem.TotalHours}h {rem.Minutes}m left";
+            }
+            QuickBatteryDetailText.Text = status;
+        }
+
+        if (QuickClockCard.Visibility == Visibility.Visible)
+        {
+            var now = DateTime.Now;
+            QuickClockTimeText.Text = now.ToString("h:mm tt");
+            QuickClockDateText.Text = now.ToString("dddd, MMMM d");
+        }
+
+        SetQuickCardOpen(true);
+    }
+
+    private void OnForegroundChanged()
+    {
+        var isFullscreen = _windowInterop.IsFullscreenAppActive(_shell.OwnWindowHandles);
+        _eventBus.Publish(new FullscreenStateChangedEvent(isFullscreen));
+
+        var isDesktop = _windowInterop.IsDesktopOrOwnWindowForeground(_shell.OwnWindowHandles);
+        if (isDesktop)
+        {
+            _windowInterop.BringAboveDesktop(_hwnd);
+        }
+        else
+        {
+            _windowInterop.SendToDesktopBottom(_hwnd);
+        }
+
+        _shell.SyncWallpaperZOrder(_hwnd, isDesktop);
+    }
+
+    private void ApplyMediaState(MediaChangedEvent evt)
+    {
+        _isPlaying = evt.IsPlaying && !string.IsNullOrWhiteSpace(evt.Title);
+        QuickMediaTitle.Text = string.IsNullOrWhiteSpace(evt.Title) ? "Nothing playing" : evt.Title;
+        QuickMediaArtist.Text = string.IsNullOrWhiteSpace(evt.Artist) ? "Open media player to start" : evt.Artist;
+        QuickPlayPauseIcon.Glyph = evt.IsPlaying ? "\uE769" : "\uE768";
+
+        var motionOff = _themeService.CurrentTokens.FastMotion == TimeSpan.Zero;
+        EqualizerPanel.Visibility = _isPlaying ? Visibility.Visible : Visibility.Collapsed;
+
+        if (_isPlaying && !motionOff && !_isFullscreenHidden && !_isSystemPaused && !_islandManualHidden)
+        {
+            if (!_eqTimer.IsEnabled) _eqTimer.Start();
+        }
+        else
+        {
+            _eqTimer.Stop();
+        }
+    }
+
+    private void ApplyVolumeState(VolumeChangedEvent evt)
+    {
+        _updatingVolumeSlider = true;
+        QuickVolumeSlider.Value = evt.VolumePercent;
+        _updatingVolumeSlider = false;
+        QuickVolumeText.Text = evt.IsMuted ? "Mute" : $"{Math.Round(evt.VolumePercent)}%";
+        QuickVolumeIcon.Glyph = evt.IsMuted ? "\uE74F" : "\uE767";
+    }
+
+    private void ShowTaskDueAlert(TaskDueEvent evt)
+    {
+        TaskAlertText.Text = $"Due: {(evt.Title.Length > 18 ? evt.Title[..17] + "…" : evt.Title)}";
+        TaskAlertBadge.Visibility = Visibility.Visible;
+        UpdateIslandLayout();
+
+        var hideTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(12) };
+        hideTimer.Tick += (_, _) =>
+        {
+            hideTimer.Stop();
+            TaskAlertBadge.Visibility = Visibility.Collapsed;
+            UpdateIslandLayout();
+        };
+        hideTimer.Start();
+    }
+
+    private void OnEqualizerTick(object? sender, object e)
+    {
+        EqBar1.Height = _rng.Next(4, 15);
+        EqBar2.Height = _rng.Next(6, 17);
+        EqBar3.Height = _rng.Next(4, 15);
+        EqBar4.Height = _rng.Next(6, 17);
+    }
+
+    private void PillBorder_PointerPressed(object sender, PointerRoutedEventArgs e)
+    {
+        if (_isQuickCardOpen)
+        {
+            SetQuickCardOpen(false);
+        }
+        else
+        {
+            OpenQuickCardSection("now-playing");
+        }
+    }
+
+    private void OpenTimerFromQuickCard_Click(object sender, RoutedEventArgs e)
+    {
+        SetQuickCardOpen(false);
+        _shell.ShowHub("timer");
+    }
+
+    private void OpenCalendarFromQuickCard_Click(object sender, RoutedEventArgs e)
+    {
+        SetQuickCardOpen(false);
+        _shell.ShowHub("calendar");
+    }
+
+    private void HubButton_Click(object sender, RoutedEventArgs e) => _shell.ToggleHub();
+
+    private void OpenHubFromQuickCard_Click(object sender, RoutedEventArgs e)
+    {
+        SetQuickCardOpen(false);
+        _shell.ShowHub();
+    }
+
+    private void OpenSettingsFromQuickCard_Click(object sender, RoutedEventArgs e)
+    {
+        SetQuickCardOpen(false);
+        _shell.ShowSettings();
+    }
+
+    private void PrevMedia_Click(object sender, RoutedEventArgs e) => _ = _mediaSessionService.PreviousAsync();
+    private void PlayPauseMedia_Click(object sender, RoutedEventArgs e) => _ = _mediaSessionService.TogglePlayPauseAsync();
+    private void NextMedia_Click(object sender, RoutedEventArgs e) => _ = _mediaSessionService.NextAsync();
+    private void MuteToggle_Click(object sender, RoutedEventArgs e) => _audioService.ToggleMute();
+
+    private void QuickVolumeSlider_ValueChanged(object sender, RangeBaseValueChangedEventArgs e)
+    {
+        if (_updatingVolumeSlider) return;
+        _audioService.SetMasterVolume((float)e.NewValue);
+        QuickVolumeText.Text = $"{Math.Round(e.NewValue)}%";
+    }
+}

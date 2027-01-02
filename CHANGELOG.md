@@ -1,0 +1,33 @@
+# Changelog
+
+All notable changes to **Tessera** (formerly IslandDesk) will be documented in this file.
+
+## [0.2.2] - P0 Behavior & Stability Fixes
+- **G-P0-1 (`NowPlayingView`):** Removed XAML initial `Value="0"`/`"50"` and added initialization null guards in `ValueChanged` handlers, fixing the `XamlParseException` (`RangeBase.Value`).
+- **G-P0-2 (Fullscreen Step-Aside):** Wired `FullscreenStateChangedEvent` into `DesktopCanvasWindow` to hide Island/pinned cards/equalizer during fullscreen when `StepAsideOnFullscreen` is enabled, restoring with a `350 ms` debounce on exit.
+- **G-P0-3 (`WS_EX_NOACTIVATE`):** Set `noActivate: true` on `DesktopCanvasWindow` (`ex=0x08000180`).
+- **G-P0-4 (System Events):** Added zero-polling `SystemMessageWatcher` (`WM_DISPLAYCHANGE`, `WM_DPICHANGED`, `WM_POWERBROADCAST`, `WM_WTSSESSION_CHANGE`, `TaskbarCreated`) to re-clamp windows, pause/resume timers on sleep/lock, and re-hide the taskbar after Explorer restarts.
+- **G-P0-5 (Z-Order Inversion):** Ensured `WallpaperWindow.SyncZOrder` always places Wallpaper strictly below `DesktopCanvas` (`Z=26` Canvas above `Z=27` Wallpaper verified live).
+- **Theme & Idle Timer:** Added `ThemeCombo` (`Dark Glass`, `OLED Black`, `Light Glass`) with `ElementTheme` sync, stopped `TimerView`'s 33ms timer when idle, styled `QuickVolumeSlider` with `IslandAccentBrush`, and fixed `QuickCard` hit-test height measure.
+
+## [0.2.1] - Audit, Efficiency & Design Token Alignment
+- **REA Analysis & Audit (`AUDIT.md`):** Static REA inspection of `Ember.exe` (`2.5.166`, SHA-256 `8b08744aa4921889ebefd534229739bc80a80cb7c6fb18310535acab75c05457`) covering Efficiency Mode, `<gcConcurrent enabled="false"/>`, `UpdateLayeredWindow`/DComp, GSMTC, `SHQueryUserNotificationState`, and `GetDpiForMonitor`. Zero Ember code/assets copied.
+- **Performance & Memory:** Added `ProcessOptimizer` (Windows Efficiency Mode / EcoQoS, `BelowNormal` priority, `EmptyWorkingSet` trimming on idle & Hub hide) and `<ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>` + `<ServerGarbageCollection>false</ServerGarbageCollection>` + `<TieredPGO>true</TieredPGO>`.
+- **Plugin & Timer Architecture:** Replaced `NotesTasksWidget`'s standalone 15s `Timer` with coalesced `TaskDueReadingProvider`; guarded `MediaReadingProvider` against redundant paused broadcasts; added bounded `LruCache<TKey, TValue>` (capacity 8) for `NowPlayingView` artwork + unit test in `IslandDesk.Tests`.
+- **Design Tokens & Accessibility:** Added semantic theme tokens (`IslandPillSurfaceBrush`, `IslandSpecularBorderBrush`, `IslandSubtleBrush`, `IslandTrackBrush`, `IslandOnAccentBrush`), **Light Glass** theme tokens, Windows reduced-motion (`UISettings.AnimationsEnabled`), `AutomationProperties.Name` on icon-only controls, and removed hard-coded hex colors from `DesktopCanvasWindow`, `HubWindow`, `NowPlayingView`, `CalculatorView`, `CalendarView`, `SystemView`, and `TimerView`.
+- **Packaging & Fixes:** Nested all 7 widget `.xbf` files inside `resources.pri`, eliminated white DWM borders (`ApplyDwmNoRoundCorners` + exact `SetWindowRgn`), fixed `QuickCard` animation (`Translation` vs `Offset`), fixed `Shell_NotifyIcon` (`shell32.dll`), wired complete tray shutdown, added `.gitignore`, and auto-relinked `Tessera.lnk` on build.
+
+## [0.1.0] - Phase 1 (Initial Release)
+
+### Added
+- **Tessera Branding & Launcher**: Branded user-facing documentation, `Tessera.lnk` Desktop shortcut, and `scripts/generate-pri.ps1` WinUI 3 `resources.pri` packaging step.
+- **IslandDesk.Core**: `IWidget`, `IWidgetRegistry`, `IIslandReadingProvider`, `IReadingScheduler`, `IEventBus` with typed events, `AppSettings` schema v1, and `IThemeService`.
+- **IslandDesk.Platform.Windows**: Win32/WinRT services for GSMTC media sessions, CoreAudio master volume, battery status, global hotkeys (`Ctrl+Alt+W`, `Ctrl+Alt+H`), multi-monitor taskbar hide/show, instant `SetWinEventHook` foreground/desktop Z-order tracking, fullscreen detection, per-monitor bounds/DPI enumeration, and Start with Windows registry integration.
+- **IslandDesk.Watchdog**: Out-of-process helper that monitors `IslandDesk.App` PID and restores the Windows taskbar on abnormal exit.
+- **IslandDesk.Storage**: Atomic JSON settings service with schema migration and export/import, plain-text `.txt` notes repository, and SQLite task store.
+- **IslandDesk.Theming**: Dark Glass and OLED True-Black design tokens, live accent/motion switching, and `GlassBackdropHelper` (`DesktopAcrylicController`).
+- **Widgets**:
+  - `IslandDesk.Widgets.NowPlaying`: Cover art, track metadata, seek bar, playback controls, and volume slider.
+  - `IslandDesk.Widgets.NotesTasks`: Autosaving plain-text notes + SQLite tasks with reminders and `+10 min` snooze.
+  - `IslandDesk.Widgets.Calculator`: Expression input, clickable keypad, history, and operator chaining.
+- **IslandDesk.App**: WinUI 3 composition root, `IslandWindow` pill with inline expandable quick card and animated equalizer bars, `HubWindow`, `PinnedWidgetWindow` (desktop-only default Z-order with opt-in Always-On-Top pin, drag, resize, edge snap, per-monitor persistence), and `SettingsWindow`.

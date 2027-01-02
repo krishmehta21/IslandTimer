@@ -1,0 +1,64 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "IslandDesk.Core", "IslandDesk.Core\IslandDesk.Core.csproj", "{5FCEA7CD-9EC3-4A50-8FA8-DA45D8331F89}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "IslandDesk.Storage", "IslandDesk.Storage\IslandDesk.Storage.csproj", "{AB36F847-22A0-440F-BFBF-9A860046B3E1}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "IslandDesk.Theming", "IslandDesk.Theming\IslandDesk.Theming.csproj", "{6EEB3C0E-9937-4BAA-A0A3-5300446D21B5}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "IslandDesk.Tests", "IslandDesk.Tests\IslandDesk.Tests.csproj", "{8B678513-ADD4-4A52-9CE0-23A93546DC6A}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "IslandDesk.Widgets.Timer", "IslandDesk.Widgets.Timer\IslandDesk.Widgets.Timer.csproj", "{081D0A27-7002-4D69-AC43-5C81BFB478E7}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "IslandDesk.Widgets.Weather", "IslandDesk.Widgets.Weather\IslandDesk.Widgets.Weather.csproj", "{AE475C75-A156-4071-B299-6322575221FB}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "IslandDesk.Widgets.Calendar", "IslandDesk.Widgets.Calendar\IslandDesk.Widgets.Calendar.csproj", "{BEC10D31-BEFA-4E3C-B056-BC488DAFBE17}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "IslandDesk.Widgets.System", "IslandDesk.Widgets.System\IslandDesk.Widgets.System.csproj", "{C3F76C0B-CE39-4940-ACFF-0F6E390D6D95}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{5FCEA7CD-9EC3-4A50-8FA8-DA45D8331F89}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5FCEA7CD-9EC3-4A50-8FA8-DA45D8331F89}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5FCEA7CD-9EC3-4A50-8FA8-DA45D8331F89}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5FCEA7CD-9EC3-4A50-8FA8-DA45D8331F89}.Release|Any CPU.Build.0 = Release|Any CPU
+		{AB36F847-22A0-440F-BFBF-9A860046B3E1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{AB36F847-22A0-440F-BFBF-9A860046B3E1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{AB36F847-22A0-440F-BFBF-9A860046B3E1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{AB36F847-22A0-440F-BFBF-9A860046B3E1}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6EEB3C0E-9937-4BAA-A0A3-5300446D21B5}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6EEB3C0E-9937-4BAA-A0A3-5300446D21B5}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6EEB3C0E-9937-4BAA-A0A3-5300446D21B5}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6EEB3C0E-9937-4BAA-A0A3-5300446D21B5}.Release|Any CPU.Build.0 = Release|Any CPU
+		{8B678513-ADD4-4A52-9CE0-23A93546DC6A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8B678513-ADD4-4A52-9CE0-23A93546DC6A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8B678513-ADD4-4A52-9CE0-23A93546DC6A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8B678513-ADD4-4A52-9CE0-23A93546DC6A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{081D0A27-7002-4D69-AC43-5C81BFB478E7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{081D0A27-7002-4D69-AC43-5C81BFB478E7}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{081D0A27-7002-4D69-AC43-5C81BFB478E7}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{081D0A27-7002-4D69-AC43-5C81BFB478E7}.Release|Any CPU.Build.0 = Release|Any CPU
+		{AE475C75-A156-4071-B299-6322575221FB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{AE475C75-A156-4071-B299-6322575221FB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{AE475C75-A156-4071-B299-6322575221FB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{AE475C75-A156-4071-B299-6322575221FB}.Release|Any CPU.Build.0 = Release|Any CPU
+		{BEC10D31-BEFA-4E3C-B056-BC488DAFBE17}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{BEC10D31-BEFA-4E3C-B056-BC488DAFBE17}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{BEC10D31-BEFA-4E3C-B056-BC488DAFBE17}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{BEC10D31-BEFA-4E3C-B056-BC488DAFBE17}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C3F76C0B-CE39-4940-ACFF-0F6E390D6D95}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C3F76C0B-CE39-4940-ACFF-0F6E390D6D95}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C3F76C0B-CE39-4940-ACFF-0F6E390D6D95}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C3F76C0B-CE39-4940-ACFF-0F6E390D6D95}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal

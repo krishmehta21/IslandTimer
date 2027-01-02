@@ -1,0 +1,136 @@
+<UserControl
+    x:Class="IslandDesk.Widgets.Calculator.CalculatorView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    IsTabStop="True"
+    KeyDown="OnRootKeyDown"
+    PointerPressed="OnRootPointerPressed">
+
+    <UserControl.Resources>
+        <Style x:Key="CalcKeyButtonStyle" TargetType="Button">
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="VerticalAlignment" Value="Stretch" />
+            <Setter Property="MinHeight" Value="44" />
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="Background" Value="{ThemeResource IslandCardBrush}" />
+            <Setter Property="Foreground" Value="{ThemeResource IslandTextPrimaryBrush}" />
+            <Setter Property="BorderBrush" Value="{ThemeResource IslandBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="0" />
+        </Style>
+
+        <Style x:Key="CalcOperatorButtonStyle" TargetType="Button" BasedOn="{StaticResource CalcKeyButtonStyle}">
+            <Setter Property="Foreground" Value="{ThemeResource IslandAccentBrush}" />
+            <Setter Property="FontSize" Value="18" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+
+        <Style x:Key="CalcUtilityButtonStyle" TargetType="Button" BasedOn="{StaticResource CalcKeyButtonStyle}">
+            <Setter Property="Foreground" Value="{ThemeResource IslandTextSecondaryBrush}" />
+            <Setter Property="FontSize" Value="15" />
+        </Style>
+
+        <Style x:Key="CalcEqualsButtonStyle" TargetType="Button" BasedOn="{StaticResource CalcKeyButtonStyle}">
+            <Setter Property="Background" Value="{ThemeResource IslandAccentBrush}" />
+            <Setter Property="Foreground" Value="{ThemeResource IslandOnAccentBrush}" />
+            <Setter Property="BorderBrush" Value="{ThemeResource IslandBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="FontSize" Value="18" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid RowSpacing="12" Padding="2">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Expression + Large Tabular Hero Result Display Card -->
+        <Border
+            Grid.Row="0"
+            Background="{ThemeResource IslandCardBrush}"
+            BorderBrush="{ThemeResource IslandBorderBrush}"
+            BorderThickness="1"
+            CornerRadius="16"
+            Padding="16,14">
+            <StackPanel Spacing="6">
+                <TextBlock
+                    x:Name="ExpressionText"
+                    MinHeight="18"
+                    Foreground="{ThemeResource IslandTextSecondaryBrush}"
+                    Opacity="0.85"
+                    FontSize="13"
+                    HorizontalAlignment="Right"
+                    TextAlignment="Right"
+                    TextTrimming="CharacterEllipsis"
+                    MaxLines="1"
+                    Typography.NumeralAlignment="Tabular" />
+                <TextBlock
+                    x:Name="ResultText"
+                    Text="0"
+                    Foreground="{ThemeResource IslandTextPrimaryBrush}"
+                    FontFamily="Segoe UI Variable Display, Segoe UI"
+                    FontSize="36"
+                    FontWeight="SemiBold"
+                    HorizontalAlignment="Right"
+                    TextAlignment="Right"
+                    TextTrimming="CharacterEllipsis"
+                    MaxLines="1"
+                    Typography.NumeralAlignment="Tabular" />
+            </StackPanel>
+        </Border>
+
+        <!-- Crisp Rounded Keypad (4x5) -->
+        <Grid
+            Grid.Row="1"
+            RowSpacing="8"
+            ColumnSpacing="8">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Row 0: C, (, ), ÷ -->
+            <Button Grid.Row="0" Grid.Column="0" Content="C" Style="{StaticResource CalcUtilityButtonStyle}" Click="OnClearClick" />
+            <Button Grid.Row="0" Grid.Column="1" Content="(" Style="{StaticResource CalcUtilityButtonStyle}" Tag="(" Click="OnTokenClick" />
+            <Button Grid.Row="0" Grid.Column="2" Content=")" Style="{StaticResource CalcUtilityButtonStyle}" Tag=")" Click="OnTokenClick" />
+            <Button Grid.Row="0" Grid.Column="3" Content="÷" Style="{StaticResource CalcOperatorButtonStyle}" Tag="÷" Click="OnOperatorClick" />
+
+            <!-- Row 1: 7, 8, 9, × -->
+            <Button Grid.Row="1" Grid.Column="0" Content="7" Style="{StaticResource CalcKeyButtonStyle}" Tag="7" Click="OnTokenClick" />
+            <Button Grid.Row="1" Grid.Column="1" Content="8" Style="{StaticResource CalcKeyButtonStyle}" Tag="8" Click="OnTokenClick" />
+            <Button Grid.Row="1" Grid.Column="2" Content="9" Style="{StaticResource CalcKeyButtonStyle}" Tag="9" Click="OnTokenClick" />
+            <Button Grid.Row="1" Grid.Column="3" Content="×" Style="{StaticResource CalcOperatorButtonStyle}" Tag="×" Click="OnOperatorClick" />
+
+            <!-- Row 2: 4, 5, 6, − -->
+            <Button Grid.Row="2" Grid.Column="0" Content="4" Style="{StaticResource CalcKeyButtonStyle}" Tag="4" Click="OnTokenClick" />
+            <Button Grid.Row="2" Grid.Column="1" Content="5" Style="{StaticResource CalcKeyButtonStyle}" Tag="5" Click="OnTokenClick" />
+            <Button Grid.Row="2" Grid.Column="2" Content="6" Style="{StaticResource CalcKeyButtonStyle}" Tag="6" Click="OnTokenClick" />
+            <Button Grid.Row="2" Grid.Column="3" Content="−" Style="{StaticResource CalcOperatorButtonStyle}" Tag="−" Click="OnOperatorClick" />
+
+            <!-- Row 3: 1, 2, 3, + -->
+            <Button Grid.Row="3" Grid.Column="0" Content="1" Style="{StaticResource CalcKeyButtonStyle}" Tag="1" Click="OnTokenClick" />
+            <Button Grid.Row="3" Grid.Column="1" Content="2" Style="{StaticResource CalcKeyButtonStyle}" Tag="2" Click="OnTokenClick" />
+            <Button Grid.Row="3" Grid.Column="2" Content="3" Style="{StaticResource CalcKeyButtonStyle}" Tag="3" Click="OnTokenClick" />
+            <Button Grid.Row="3" Grid.Column="3" Content="+" Style="{StaticResource CalcOperatorButtonStyle}" Tag="+" Click="OnOperatorClick" />
+
+            <!-- Row 4: 0, ., ⌫, = -->
+            <Button Grid.Row="4" Grid.Column="0" Content="0" Style="{StaticResource CalcKeyButtonStyle}" Tag="0" Click="OnTokenClick" />
+            <Button Grid.Row="4" Grid.Column="1" Content="." Style="{StaticResource CalcKeyButtonStyle}" Tag="." Click="OnTokenClick" />
+            <Button Grid.Row="4" Grid.Column="2" Content="⌫" Style="{StaticResource CalcUtilityButtonStyle}" Click="OnBackspaceClick" />
+            <Button Grid.Row="4" Grid.Column="3" Content="=" Style="{StaticResource CalcEqualsButtonStyle}" Click="OnEqualsClick" />
+        </Grid>
+    </Grid>
+</UserControl>

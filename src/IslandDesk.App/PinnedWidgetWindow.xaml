@@ -1,0 +1,123 @@
+<Window
+    x:Class="IslandDesk.App.PinnedWidgetWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="Pinned Widget">
+
+    <Border
+        Background="{ThemeResource IslandSurfaceBrush}"
+        BorderBrush="{ThemeResource IslandBorderBrush}"
+        BorderThickness="1"
+        CornerRadius="18"
+        Padding="12">
+
+        <Grid RowSpacing="8">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- Drag Header -->
+            <Grid
+                Grid.Row="0"
+                Background="Transparent"
+                PointerPressed="Header_PointerPressed"
+                PointerMoved="Header_PointerMoved"
+                PointerReleased="Header_PointerReleased">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <FontIcon
+                    x:Name="WidgetIcon"
+                    Grid.Column="0"
+                    FontSize="14"
+                    Foreground="{ThemeResource IslandAccentBrush}"
+                    Margin="2,0,8,0"
+                    VerticalAlignment="Center" />
+
+                <TextBlock
+                    x:Name="WidgetTitleText"
+                    Grid.Column="1"
+                    FontSize="13"
+                    FontWeight="SemiBold"
+                    Foreground="{ThemeResource IslandTextPrimaryBrush}"
+                    VerticalAlignment="Center"
+                    TextTrimming="CharacterEllipsis" />
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                    <TextBlock
+                        x:Name="PinnedStatusText"
+                        Text="On Top"
+                        FontSize="11"
+                        Foreground="{ThemeResource IslandTextSecondaryBrush}"
+                        VerticalAlignment="Center"
+                        Margin="0,0,4,0" />
+                    <Button
+                        x:Name="GearButton"
+                        Click="Gear_Click"
+                        Padding="6,4"
+                        CornerRadius="8"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        ToolTipService.ToolTip="Settings">
+                        <FontIcon Glyph="&#xE713;" FontSize="12" Foreground="{ThemeResource IslandTextSecondaryBrush}" />
+                    </Button>
+                    <Button
+                        x:Name="CollapseButton"
+                        Click="Collapse_Click"
+                        Padding="6,4"
+                        CornerRadius="8"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        ToolTipService.ToolTip="Collapse / Expand">
+                        <FontIcon x:Name="CollapseIcon" Glyph="&#xE70E;" FontSize="12" Foreground="{ThemeResource IslandTextSecondaryBrush}" />
+                    </Button>
+                    <Button
+                        x:Name="PinTopButton"
+                        Click="PinTop_Click"
+                        Padding="6,4"
+                        CornerRadius="8"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        ToolTipService.ToolTip="Toggle Always on Top">
+                        <FontIcon x:Name="PinTopIcon" Glyph="&#xE718;" FontSize="12" />
+                    </Button>
+                    <Button
+                        Click="Close_Click"
+                        Padding="6,4"
+                        CornerRadius="8"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        ToolTipService.ToolTip="Unpin and close">
+                        <FontIcon Glyph="&#xE711;" FontSize="12" Foreground="{ThemeResource IslandTextSecondaryBrush}" />
+                    </Button>
+                </StackPanel>
+            </Grid>
+
+            <!-- Widget Content + Bottom-Right Resize Grip -->
+            <Grid x:Name="ContentContainer" Grid.Row="1">
+                <ContentPresenter x:Name="WidgetPresenter" />
+
+                <Border
+                    Width="16"
+                    Height="16"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Bottom"
+                    Background="Transparent"
+                    PointerPressed="ResizeGrip_PointerPressed"
+                    PointerMoved="ResizeGrip_PointerMoved"
+                    PointerReleased="ResizeGrip_PointerReleased"
+                    ToolTipService.ToolTip="Drag to resize">
+                    <FontIcon
+                        Glyph="&#xE740;"
+                        FontSize="10"
+                        Opacity="0.45"
+                        Foreground="{ThemeResource IslandTextSecondaryBrush}" />
+                </Border>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>

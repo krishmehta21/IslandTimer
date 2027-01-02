@@ -1,0 +1,409 @@
+<UserControl
+    x:Class="IslandDesk.Widgets.NotesTasks.NotesTasksView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:IslandDesk.Widgets.NotesTasks">
+
+    <Grid RowSpacing="10" Padding="4">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Pill segmented tabs -->
+        <Grid Grid.Row="0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <Border
+                Grid.Column="0"
+                Background="{ThemeResource IslandCardBrush}"
+                BorderBrush="{ThemeResource IslandBorderBrush}"
+                BorderThickness="1"
+                CornerRadius="18"
+                Padding="3">
+                <StackPanel Orientation="Horizontal" Spacing="4">
+                    <Button
+                        x:Name="NotesTabButton"
+                        Content="Notes"
+                        Click="NotesTabButton_Click"
+                        CornerRadius="15"
+                        Padding="16,5"
+                        BorderThickness="0"
+                        FontSize="12"
+                        FontWeight="SemiBold" />
+                    <Button
+                        x:Name="TasksTabButton"
+                        Content="Tasks"
+                        Click="TasksTabButton_Click"
+                        CornerRadius="15"
+                        Padding="16,5"
+                        BorderThickness="0"
+                        FontSize="12"
+                        FontWeight="SemiBold" />
+                </StackPanel>
+            </Border>
+
+            <TextBlock
+                x:Name="NoteStatusText"
+                Grid.Column="2"
+                VerticalAlignment="Center"
+                Foreground="{ThemeResource IslandTextSecondaryBrush}"
+                FontSize="11" />
+        </Grid>
+
+        <!-- Notes Tab -->
+        <Grid x:Name="NotesPanel" Grid.Row="1" RowSpacing="10">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <Grid Grid.Row="0" ColumnSpacing="6">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <TextBox
+                    x:Name="NoteSearchBox"
+                    Grid.Column="0"
+                    PlaceholderText="Search notes..."
+                    TextChanged="NoteSearchBox_TextChanged"
+                    Background="{ThemeResource IslandCardBrush}"
+                    BorderBrush="{ThemeResource IslandBorderBrush}"
+                    BorderThickness="1"
+                    Foreground="{ThemeResource IslandTextPrimaryBrush}"
+                    CornerRadius="16"
+                    Padding="12,6"
+                    FontSize="12" />
+
+                <Button
+                    x:Name="NewNoteButton"
+                    Grid.Column="1"
+                    Click="NewNoteButton_Click"
+                    ToolTipService.ToolTip="New Note"
+                    Background="{ThemeResource IslandAccentBrush}"
+                    BorderThickness="0"
+                    Foreground="White"
+                    CornerRadius="16"
+                    Padding="12,6"
+                    FontSize="12"
+                    FontWeight="SemiBold">
+                    <StackPanel Orientation="Horizontal" Spacing="5">
+                        <FontIcon Glyph="&#xE710;" FontSize="11" />
+                        <TextBlock Text="New" />
+                    </StackPanel>
+                </Button>
+
+                <Button
+                    x:Name="DeleteNoteButton"
+                    Grid.Column="2"
+                    Click="DeleteNoteButton_Click"
+                    ToolTipService.ToolTip="Delete Note"
+                    Background="{ThemeResource IslandCardBrush}"
+                    BorderBrush="{ThemeResource IslandBorderBrush}"
+                    BorderThickness="1"
+                    Foreground="{ThemeResource IslandTextPrimaryBrush}"
+                    CornerRadius="16"
+                    Padding="10,6">
+                    <FontIcon Glyph="&#xE74D;" FontSize="12" />
+                </Button>
+
+                <Button
+                    x:Name="OpenFolderButton"
+                    Grid.Column="3"
+                    Click="OpenFolderButton_Click"
+                    ToolTipService.ToolTip="Open Notes Folder"
+                    Background="{ThemeResource IslandCardBrush}"
+                    BorderBrush="{ThemeResource IslandBorderBrush}"
+                    BorderThickness="1"
+                    Foreground="{ThemeResource IslandTextPrimaryBrush}"
+                    CornerRadius="16"
+                    Padding="10,6">
+                    <FontIcon Glyph="&#xE8E5;" FontSize="12" />
+                </Button>
+            </Grid>
+
+            <Grid Grid.Row="1" ColumnSpacing="8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="165" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <Border
+                    Grid.Column="0"
+                    Background="{ThemeResource IslandCardBrush}"
+                    BorderBrush="{ThemeResource IslandBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="14"
+                    Padding="4">
+                    <ListView
+                        x:Name="NotesListView"
+                        SelectionMode="Single"
+                        SelectionChanged="NotesListView_SelectionChanged">
+                        <ListView.ItemContainerStyle>
+                            <Style TargetType="ListViewItem">
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                <Setter Property="Padding" Value="6,4" />
+                                <Setter Property="Margin" Value="0,1" />
+                            </Style>
+                        </ListView.ItemContainerStyle>
+                        <ListView.ItemTemplate>
+                            <DataTemplate x:DataType="local:NoteListItem">
+                                <StackPanel Spacing="2" Padding="2,2">
+                                    <TextBlock
+                                        Text="{x:Bind Title}"
+                                        Foreground="{ThemeResource IslandTextPrimaryBrush}"
+                                        FontSize="12"
+                                        FontWeight="SemiBold"
+                                        TextTrimming="CharacterEllipsis"
+                                        MaxLines="1" />
+                                    <TextBlock
+                                        Text="{x:Bind ModifiedText}"
+                                        Foreground="{ThemeResource IslandTextSecondaryBrush}"
+                                        FontSize="10" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+                </Border>
+
+                <TextBox
+                    x:Name="NoteEditorBox"
+                    Grid.Column="1"
+                    AcceptsReturn="True"
+                    TextWrapping="Wrap"
+                    PlaceholderText="Select or create a note..."
+                    ScrollViewer.VerticalScrollBarVisibility="Auto"
+                    TextChanged="NoteEditorBox_TextChanged"
+                    Background="{ThemeResource IslandCardBrush}"
+                    BorderBrush="{ThemeResource IslandBorderBrush}"
+                    BorderThickness="1"
+                    Foreground="{ThemeResource IslandTextPrimaryBrush}"
+                    CornerRadius="14"
+                    Padding="12"
+                    FontSize="13" />
+            </Grid>
+        </Grid>
+
+        <!-- Tasks Tab -->
+        <Grid x:Name="TasksPanel" Grid.Row="1" RowSpacing="10" Visibility="Collapsed">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <Grid Grid.Row="0" ColumnSpacing="6">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <TextBox
+                    x:Name="TaskInputBox"
+                    Grid.Column="0"
+                    PlaceholderText="Add a task and press Enter"
+                    KeyDown="TaskInputBox_KeyDown"
+                    Background="{ThemeResource IslandCardBrush}"
+                    BorderBrush="{ThemeResource IslandBorderBrush}"
+                    BorderThickness="1"
+                    Foreground="{ThemeResource IslandTextPrimaryBrush}"
+                    CornerRadius="16"
+                    Padding="12,6"
+                    FontSize="12" />
+
+                <Button
+                    x:Name="AddTaskButton"
+                    Grid.Column="1"
+                    Content="Add"
+                    Click="AddTaskButton_Click"
+                    Background="{ThemeResource IslandAccentBrush}"
+                    Foreground="White"
+                    BorderThickness="0"
+                    CornerRadius="16"
+                    Padding="14,6"
+                    FontSize="12"
+                    FontWeight="SemiBold" />
+
+                <Button
+                    x:Name="PasteTasksButton"
+                    Grid.Column="2"
+                    Content="Paste"
+                    Click="PasteTasksButton_Click"
+                    ToolTipService.ToolTip="Paste multi-line tasks from clipboard"
+                    Background="{ThemeResource IslandCardBrush}"
+                    BorderBrush="{ThemeResource IslandBorderBrush}"
+                    BorderThickness="1"
+                    Foreground="{ThemeResource IslandTextPrimaryBrush}"
+                    CornerRadius="16"
+                    Padding="12,6"
+                    FontSize="12" />
+            </Grid>
+
+            <!-- Reminder preset & Clear done -->
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="5">
+                    <FontIcon
+                        Glyph="&#xE7ED;"
+                        FontSize="11"
+                        Foreground="{ThemeResource IslandTextSecondaryBrush}"
+                        VerticalAlignment="Center"
+                        Margin="2,0,2,0" />
+                    <Button
+                        x:Name="PresetNoneButton"
+                        Content="None"
+                        Tag="None"
+                        Click="ReminderPresetButton_Click"
+                        CornerRadius="14"
+                        Padding="10,3"
+                        FontSize="11"
+                        BorderThickness="1" />
+                    <Button
+                        x:Name="Preset1hButton"
+                        Content="+1h"
+                        Tag="+1h"
+                        Click="ReminderPresetButton_Click"
+                        CornerRadius="14"
+                        Padding="10,3"
+                        FontSize="11"
+                        BorderThickness="1" />
+                    <Button
+                        x:Name="PresetTonightButton"
+                        Content="Tonight"
+                        Tag="Tonight"
+                        Click="ReminderPresetButton_Click"
+                        CornerRadius="14"
+                        Padding="10,3"
+                        FontSize="11"
+                        BorderThickness="1" />
+                    <Button
+                        x:Name="PresetTomorrowButton"
+                        Content="Tomorrow"
+                        Tag="Tomorrow"
+                        Click="ReminderPresetButton_Click"
+                        CornerRadius="14"
+                        Padding="10,3"
+                        FontSize="11"
+                        BorderThickness="1" />
+                </StackPanel>
+
+                <Button
+                    x:Name="ClearDoneButton"
+                    Grid.Column="1"
+                    Content="Clear done"
+                    Click="ClearDoneButton_Click"
+                    Background="{ThemeResource IslandCardBrush}"
+                    BorderBrush="{ThemeResource IslandBorderBrush}"
+                    BorderThickness="1"
+                    Foreground="{ThemeResource IslandTextSecondaryBrush}"
+                    CornerRadius="14"
+                    Padding="12,3"
+                    FontSize="11" />
+            </Grid>
+
+            <ListView x:Name="TasksListView" Grid.Row="2" SelectionMode="None">
+                <ListView.ItemContainerStyle>
+                    <Style TargetType="ListViewItem">
+                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                        <Setter Property="Padding" Value="0" />
+                        <Setter Property="Margin" Value="0,0,0,6" />
+                        <Setter Property="MinHeight" Value="0" />
+                    </Style>
+                </ListView.ItemContainerStyle>
+                <ListView.ItemTemplate>
+                    <DataTemplate x:DataType="local:TaskListItem">
+                        <Border
+                            Background="{ThemeResource IslandCardBrush}"
+                            BorderBrush="{ThemeResource IslandBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="14"
+                            Padding="10,8">
+                            <Grid ColumnSpacing="8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <CheckBox
+                                    Grid.Column="0"
+                                    IsChecked="{x:Bind IsDone, Mode=OneWay}"
+                                    Tag="{x:Bind Id}"
+                                    Click="TaskCheckBox_Click"
+                                    MinWidth="0"
+                                    VerticalAlignment="Center" />
+
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                                    <TextBlock
+                                        Text="{x:Bind Title}"
+                                        Foreground="{ThemeResource IslandTextPrimaryBrush}"
+                                        Opacity="{x:Bind TitleOpacity}"
+                                        TextDecorations="{x:Bind TitleDecorations}"
+                                        FontSize="13"
+                                        TextTrimming="CharacterEllipsis"
+                                        MaxLines="2" />
+                                    <StackPanel
+                                        Orientation="Horizontal"
+                                        Spacing="4"
+                                        Visibility="{x:Bind DueVisibility}">
+                                        <FontIcon
+                                            Glyph="&#xE7ED;"
+                                            FontSize="10"
+                                            Foreground="{ThemeResource IslandAccentBrush}"
+                                            VerticalAlignment="Center" />
+                                        <TextBlock
+                                            Text="{x:Bind DueText}"
+                                            Foreground="{ThemeResource IslandAccentBrush}"
+                                            FontSize="11" />
+                                    </StackPanel>
+                                </StackPanel>
+
+                                <Button
+                                    Grid.Column="2"
+                                    Content="+10 min"
+                                    Tag="{x:Bind Id}"
+                                    Click="SnoozeTaskButton_Click"
+                                    Background="{ThemeResource IslandCardBrush}"
+                                    BorderBrush="{ThemeResource IslandBorderBrush}"
+                                    BorderThickness="1"
+                                    Foreground="{ThemeResource IslandTextSecondaryBrush}"
+                                    CornerRadius="12"
+                                    Padding="10,3"
+                                    FontSize="11"
+                                    VerticalAlignment="Center" />
+
+                                <Button
+                                    Grid.Column="3"
+                                    Tag="{x:Bind Id}"
+                                    Click="DeleteTaskButton_Click"
+                                    ToolTipService.ToolTip="Delete task"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    Foreground="{ThemeResource IslandTextSecondaryBrush}"
+                                    CornerRadius="12"
+                                    Padding="6,4"
+                                    VerticalAlignment="Center">
+                                    <FontIcon Glyph="&#xE74D;" FontSize="12" />
+                                </Button>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ListView.ItemTemplate>
+            </ListView>
+        </Grid>
+    </Grid>
+</UserControl>

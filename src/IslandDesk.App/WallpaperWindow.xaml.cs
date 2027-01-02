@@ -1,0 +1,200 @@
+using IslandDesk.App.Helpers;
+using IslandDesk.Core.Events;
+using IslandDesk.Core.Settings;
+using IslandDesk.Platform.Windows;
+using Microsoft.UI;
+using Microsoft.UI.Windowing;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Media.Imaging;
+
+namespace IslandDesk.App;
+
+public sealed partial class WallpaperWindow : Window
+{
+    private readonly ISettingsService _settingsService;
+    private readonly WindowInteropService _windowInterop;
+    private readonly BatteryService _batteryService;
+    private readonly AppWindow _appWindow;
+    private readonly IntPtr _hwnd;
+    private readonly DispatcherTimer _auroraTimer;
+    private readonly DispatcherTimer _pixelShiftTimer;
+
+    private double _phase;
+    private int _shiftStep;
+    private bool _isFullscreenPaused;
+    private bool _isSystemPaused;
+    private double _canvasWidth = 1920;
+    private double _canvasHeight = 1080;
+
+    public WallpaperWindow(
+        ISettingsService settingsService,
+        WindowInteropService windowInterop,
+        BatteryService batteryService,
+        IEventBus eventBus)
+    {
+        _settingsService = settingsService;
+        _windowInterop = windowInterop;
+        _batteryService = batteryService;
+
+        InitializeComponent();
+
+        _hwnd = WindowHelper.GetHwnd(this);
+        _appWindow = WindowHelper.GetAppWindow(this);
+        WindowHelper.ConfigureBorderless(_appWindow);
+        WindowHelper.ApplyDwmNoRoundCorners(_hwnd);
+
+        var monitors = _windowInterop.GetAllMonitors();
+        var mon = monitors.Count > 0 ? monitors[0] : new MonitorBounds("DISPLAY1", 0, 0, 1920, 1080, 96);
+        _canvasWidth = mon.Width;
+        _canvasHeight = mon.Height;
+
+        _windowInterop.AttachToDesktopWorkerW(_hwnd, mon.Width, mon.Height);
+
+        _auroraTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(50) };
+        _auroraTimer.Tick += OnAuroraTick;
+
+        _pixelShiftTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(60) };
+        _pixelShiftTimer.Tick += OnPixelShiftTick;
+        _pixelShiftTimer.Start();
+
+        eventBus.Subscribe<SettingsChangedEvent>(_ => DispatcherQueue.TryEnqueue(ApplyWallpaperSettings));
+        eventBus.Subscribe<FullscreenStateChangedEvent>(evt => DispatcherQueue.TryEnqueue(() =>
+        {
+            _isFullscreenPaused = evt.IsFullscreen;
+            UpdateAnimationState();
+        }));
+
+        Closed += (_, _) =>
+        {
+            _auroraTimer.Stop();
+            _pixelShiftTimer.Stop();
+        };
+
+        ApplyWallpaperSettings();
+    }
+
+    public void SyncZOrder(IntPtr canvasHwnd, bool isDesktopForeground)
+    {
+        // Always place Wallpaper strictly below DesktopCanvas regardless of foreground state
+        // so Wallpaper can never jump in front of the Island pill or pinned widgets.
+        _windowInterop.PlaceBelowWindow(_hwnd, canvasHwnd);
+    }
+
+    public void HandleDisplayChanged()
+    {
+        var monitors = _windowInterop.GetAllMonitors();
+        var mon = monitors.Count > 0 ? monitors[0] : new MonitorBounds("DISPLAY1", 0, 0, 1920, 1080, 96);
+        _canvasWidth = mon.Width;
+        _canvasHeight = mon.Height;
+        _windowInterop.AttachToDesktopWorkerW(_hwnd, mon.Width, mon.Height);
+    }
+
+    public void SetSystemPaused(bool paused)
+    {
+        _isSystemPaused = paused;
+        UpdateAnimationState();
+    }
+
+    private void ApplyWallpaperSettings()
+    {
+        var wp = _settingsService.Current.Wallpaper;
+
+        switch (wp.Mode)
+        {
+            case WallpaperMode.SolidGray:
+                WallpaperRoot.Background = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(0xFF, 0x24, 0x24, 0x2C));
+                AuroraCanvas.Visibility = Visibility.Collapsed;
+                CustomWallpaperImage.Visibility = Visibility.Collapsed;
+                break;
+
+            case WallpaperMode.OledBlack:
+                WallpaperRoot.Background = new SolidColorBrush(Colors.Black);
+                AuroraCanvas.Visibility = Visibility.Collapsed;
+                CustomWallpaperImage.Visibility = Visibility.Collapsed;
+                break;
+
+            case WallpaperMode.CustomImage when !string.IsNullOrWhiteSpace(wp.CustomImagePath) && File.Exists(wp.CustomImagePath):
+                WallpaperRoot.Background = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(0xFF, 0x08, 0x07, 0x0D));
+                AuroraCanvas.Visibility = Visibility.Collapsed;
+                CustomWallpaperImage.Source = new BitmapImage(new Uri(wp.CustomImagePath));
+                CustomWallpaperImage.Visibility = Visibility.Visible;
+                break;
+
+            default:
+                WallpaperRoot.Background = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(0xFF, 0x08, 0x07, 0x0D));
+                AuroraCanvas.Visibility = Visibility.Visible;
+                CustomWallpaperImage.Visibility = Visibility.Collapsed;
+                break;
+        }
+
+        if (!wp.EnablePixelShift)
+        {
+            PixelShiftTransform.X = 0;
+            PixelShiftTransform.Y = 0;
+        }
+
+        UpdateAnimationState();
+    }
+
+    private void UpdateAnimationState()
+    {
+        var wp = _settingsService.Current.Wallpaper;
+        var motionOff = _settingsService.Current.Theme.Motion == MotionLevel.Off;
+        var (_, _, isBatterySaver, _, _) = _batteryService.GetStatus();
+
+        var shouldAnimate = wp.Mode == WallpaperMode.AuroraSilk &&
+                            !motionOff &&
+                            !_isFullscreenPaused &&
+                            !_isSystemPaused &&
+                            !isBatterySaver;
+
+        if (shouldAnimate)
+        {
+            if (!_auroraTimer.IsEnabled) _auroraTimer.Start();
+        }
+        else
+        {
+            _auroraTimer.Stop();
+        }
+    }
+
+    private void OnAuroraTick(object? sender, object e)
+    {
+        var speed = _settingsService.Current.Theme.Motion switch
+        {
+            MotionLevel.Calm => 0.008,
+            MotionLevel.Lively => 0.022,
+            _ => 0.014
+        };
+        _phase += speed;
+
+        var scale = WindowHelper.GetDpiScale(_hwnd);
+        var w = _canvasWidth / scale;
+        var h = _canvasHeight / scale;
+
+        Blob1Transform.X = w * 0.12 + Math.Sin(_phase) * 90;
+        Blob1Transform.Y = h * 0.08 + Math.Cos(_phase * 0.8) * 60;
+
+        Blob2Transform.X = w * 0.48 + Math.Cos(_phase * 0.7) * 110;
+        Blob2Transform.Y = h * 0.22 + Math.Sin(_phase * 0.9) * 75;
+
+        Blob3Transform.X = w * 0.26 + Math.Sin(_phase * 0.6 + 1.5) * 95;
+        Blob3Transform.Y = h * 0.42 + Math.Cos(_phase * 0.5 + 1.0) * 65;
+    }
+
+    private void OnPixelShiftTick(object? sender, object e)
+    {
+        if (!_settingsService.Current.Wallpaper.EnablePixelShift) return;
+        _shiftStep = (_shiftStep + 1) % 4;
+        var (dx, dy) = _shiftStep switch
+        {
+            1 => (1.5, 0.0),
+            2 => (1.5, 1.5),
+            3 => (0.0, 1.5),
+            _ => (0.0, 0.0)
+        };
+        PixelShiftTransform.X = dx;
+        PixelShiftTransform.Y = dy;
+    }
+}

@@ -1,0 +1,251 @@
+<UserControl
+    x:Class="IslandDesk.Widgets.Calendar.CalendarView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Border
+        Background="{ThemeResource IslandCardBrush}"
+        BorderBrush="{ThemeResource IslandBorderBrush}"
+        BorderThickness="1"
+        CornerRadius="16"
+        Padding="16">
+
+        <Grid RowSpacing="12">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- Month Header + Navigation -->
+            <Grid Grid.Row="0" ColumnSpacing="8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <TextBlock
+                    x:Name="MonthHeaderText"
+                    Grid.Column="0"
+                    Text="April 2027"
+                    FontSize="15"
+                    FontWeight="SemiBold"
+                    Foreground="{ThemeResource IslandTextPrimaryBrush}"
+                    VerticalAlignment="Center" />
+
+                <StackPanel
+                    Grid.Column="1"
+                    Orientation="Horizontal"
+                    Spacing="6"
+                    VerticalAlignment="Center">
+                    <Button
+                        x:Name="TodayButton"
+                        Padding="9,4"
+                        CornerRadius="12"
+                        Background="{ThemeResource IslandSubtleBrush}"
+                        BorderBrush="{ThemeResource IslandBorderBrush}"
+                        BorderThickness="1"
+                        FontSize="11"
+                        Foreground="{ThemeResource IslandTextSecondaryBrush}"
+                        Content="Today"
+                        Visibility="Collapsed"
+                        Click="TodayButton_Click" />
+                    <Button
+                        x:Name="PrevMonthButton"
+                        Width="28"
+                        Height="28"
+                        Padding="0"
+                        CornerRadius="14"
+                        Background="{ThemeResource IslandSubtleBrush}"
+                        BorderBrush="{ThemeResource IslandBorderBrush}"
+                        BorderThickness="1"
+                        ToolTipService.ToolTip="Previous month"
+                        Click="PrevMonthButton_Click">
+                        <FontIcon Glyph="&#xE76B;" FontSize="11" Foreground="{ThemeResource IslandTextPrimaryBrush}" />
+                    </Button>
+                    <Button
+                        x:Name="NextMonthButton"
+                        Width="28"
+                        Height="28"
+                        Padding="0"
+                        CornerRadius="14"
+                        Background="{ThemeResource IslandSubtleBrush}"
+                        BorderBrush="{ThemeResource IslandBorderBrush}"
+                        BorderThickness="1"
+                        ToolTipService.ToolTip="Next month"
+                        Click="NextMonthButton_Click">
+                        <FontIcon Glyph="&#xE76C;" FontSize="11" Foreground="{ThemeResource IslandTextPrimaryBrush}" />
+                    </Button>
+                </StackPanel>
+            </Grid>
+
+            <!-- 7-Column Day Grid (SU - SA) -->
+            <StackPanel Grid.Row="1" Spacing="4">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="SU" FontSize="10" FontWeight="SemiBold" CharacterSpacing="60" Foreground="{ThemeResource IslandTextSecondaryBrush}" HorizontalAlignment="Center" />
+                    <TextBlock Grid.Column="1" Text="MO" FontSize="10" FontWeight="SemiBold" CharacterSpacing="60" Foreground="{ThemeResource IslandTextSecondaryBrush}" HorizontalAlignment="Center" />
+                    <TextBlock Grid.Column="2" Text="TU" FontSize="10" FontWeight="SemiBold" CharacterSpacing="60" Foreground="{ThemeResource IslandTextSecondaryBrush}" HorizontalAlignment="Center" />
+                    <TextBlock Grid.Column="3" Text="WE" FontSize="10" FontWeight="SemiBold" CharacterSpacing="60" Foreground="{ThemeResource IslandTextSecondaryBrush}" HorizontalAlignment="Center" />
+                    <TextBlock Grid.Column="4" Text="TH" FontSize="10" FontWeight="SemiBold" CharacterSpacing="60" Foreground="{ThemeResource IslandTextSecondaryBrush}" HorizontalAlignment="Center" />
+                    <TextBlock Grid.Column="5" Text="FR" FontSize="10" FontWeight="SemiBold" CharacterSpacing="60" Foreground="{ThemeResource IslandTextSecondaryBrush}" HorizontalAlignment="Center" />
+                    <TextBlock Grid.Column="6" Text="SA" FontSize="10" FontWeight="SemiBold" CharacterSpacing="60" Foreground="{ThemeResource IslandTextSecondaryBrush}" HorizontalAlignment="Center" />
+                </Grid>
+
+                <Grid x:Name="DayGrid" RowSpacing="2">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="34" />
+                        <RowDefinition Height="34" />
+                        <RowDefinition Height="34" />
+                        <RowDefinition Height="34" />
+                        <RowDefinition Height="34" />
+                        <RowDefinition Height="34" />
+                    </Grid.RowDefinitions>
+                </Grid>
+            </StackPanel>
+
+            <!-- UP NEXT Header + Actions -->
+            <Grid Grid.Row="2" ColumnSpacing="8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <TextBlock
+                    x:Name="UpNextHeaderText"
+                    Grid.Column="0"
+                    Text="UP NEXT"
+                    FontSize="10"
+                    FontWeight="SemiBold"
+                    CharacterSpacing="90"
+                    Foreground="{ThemeResource IslandTextSecondaryBrush}"
+                    VerticalAlignment="Center" />
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                    <Button
+                        x:Name="ImportIcsButton"
+                        Padding="9,4"
+                        CornerRadius="12"
+                        Background="{ThemeResource IslandSubtleBrush}"
+                        BorderBrush="{ThemeResource IslandBorderBrush}"
+                        BorderThickness="1"
+                        FontSize="11"
+                        Foreground="{ThemeResource IslandTextSecondaryBrush}"
+                        Content=".ics"
+                        ToolTipService.ToolTip="Import .ics calendar file"
+                        Click="ImportIcsButton_Click" />
+                    <Button
+                        x:Name="ToggleAddButton"
+                        Padding="10,4"
+                        CornerRadius="12"
+                        Background="{ThemeResource IslandSubtleBrush}"
+                        BorderBrush="{ThemeResource IslandBorderBrush}"
+                        BorderThickness="1"
+                        FontSize="11"
+                        FontWeight="Medium"
+                        Foreground="{ThemeResource IslandTextPrimaryBrush}"
+                        Content="+ Add event"
+                        Click="ToggleAddButton_Click" />
+                </StackPanel>
+            </Grid>
+
+            <!-- Quick-Add Form + Upcoming Events List -->
+            <ScrollViewer
+                Grid.Row="3"
+                MaxHeight="210"
+                VerticalScrollBarVisibility="Auto">
+                <StackPanel Spacing="8">
+                    <!-- Quick Add Inline Card -->
+                    <Border
+                        x:Name="AddEventPanel"
+                        Visibility="Collapsed"
+                        Background="{ThemeResource IslandSubtleBrush}"
+                        BorderBrush="{ThemeResource IslandBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="12"
+                        Padding="10">
+                        <StackPanel Spacing="8">
+                            <TextBox
+                                x:Name="EventTitleBox"
+                                PlaceholderText="Event title"
+                                CornerRadius="8"
+                                FontSize="12" />
+                            <Grid ColumnSpacing="8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="82" />
+                                </Grid.ColumnDefinitions>
+                                <TextBox
+                                    x:Name="EventDateBox"
+                                    Grid.Column="0"
+                                    PlaceholderText="yyyy-MM-dd"
+                                    CornerRadius="8"
+                                    FontSize="12" />
+                                <TextBox
+                                    x:Name="EventTimeBox"
+                                    Grid.Column="1"
+                                    PlaceholderText="14:00"
+                                    CornerRadius="8"
+                                    FontSize="12" />
+                            </Grid>
+                            <TextBox
+                                x:Name="EventLinkBox"
+                                PlaceholderText="Meeting link (optional Teams/Zoom/Meet/Discord)"
+                                CornerRadius="8"
+                                FontSize="11" />
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="6">
+                                <Button
+                                    Padding="10,4"
+                                    CornerRadius="12"
+                                    Background="Transparent"
+                                    BorderBrush="{ThemeResource IslandBorderBrush}"
+                                    BorderThickness="1"
+                                    FontSize="11"
+                                    Content="Cancel"
+                                    Click="CancelAddButton_Click" />
+                                <Button
+                                    Padding="12,4"
+                                    CornerRadius="12"
+                                    Background="{ThemeResource IslandAccentBrush}"
+                                    BorderThickness="0"
+                                    Foreground="{ThemeResource IslandOnAccentBrush}"
+                                    FontSize="11"
+                                    FontWeight="SemiBold"
+                                    Content="Save"
+                                    Click="SaveEventButton_Click" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <StackPanel x:Name="EventsListPanel" Spacing="6" />
+
+                    <TextBlock
+                        x:Name="EmptyEventsText"
+                        Text="No upcoming events. Click + Add event or import .ics."
+                        FontSize="12"
+                        Foreground="{ThemeResource IslandTextSecondaryBrush}"
+                        TextWrapping="Wrap"
+                        Visibility="Collapsed" />
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+    </Border>
+</UserControl>

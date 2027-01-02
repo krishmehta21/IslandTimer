@@ -1,0 +1,33 @@
+<Application
+    x:Class="IslandDesk.App.App"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    RequestedTheme="Dark">
+
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <SolidColorBrush x:Key="IslandSurfaceBrush" Color="#E817141D" />
+            <SolidColorBrush x:Key="IslandPillSurfaceBrush" Color="#D917141D" />
+            <SolidColorBrush x:Key="IslandCardBrush" Color="#1AFFFFFF" />
+            <SolidColorBrush x:Key="IslandWarmCardBrush" Color="#26331E26" />
+            <SolidColorBrush x:Key="IslandActiveRailBrush" Color="#26FFFFFF" />
+            <SolidColorBrush x:Key="IslandSubtleBrush" Color="#14FFFFFF" />
+            <SolidColorBrush x:Key="IslandTrackBrush" Color="#28FFFFFF" />
+            <SolidColorBrush x:Key="IslandBorderBrush" Color="#24FFFFFF" />
+            <LinearGradientBrush x:Key="IslandSpecularBorderBrush" StartPoint="0.5,0" EndPoint="0.5,1">
+                <GradientStop Color="#42FFFFFF" Offset="0" />
+                <GradientStop Color="#24FFFFFF" Offset="1" />
+            </LinearGradientBrush>
+            <SolidColorBrush x:Key="IslandTextPrimaryBrush" Color="#FFFFFFFF" />
+            <SolidColorBrush x:Key="IslandTextSecondaryBrush" Color="#A6E2DCF0" />
+            <SolidColorBrush x:Key="IslandAccentBrush" Color="#FFFF7A59" />
+            <SolidColorBrush x:Key="IslandOnAccentBrush" Color="#FFFFFFFF" />
+            <CornerRadius x:Key="IslandHubCornerRadius">22</CornerRadius>
+            <CornerRadius x:Key="IslandCardCornerRadius">14</CornerRadius>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

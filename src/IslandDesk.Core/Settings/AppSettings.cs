@@ -33,7 +33,8 @@ public enum WallpaperMode
     CloudDrift,
     GradientWaves,
     StarParticles,
-    CustomImage
+    CustomImage,
+    CustomVideo
 }
 
 public sealed class AppSettings
@@ -70,8 +71,12 @@ public sealed class WallpaperSettings
 {
     public WallpaperMode Mode { get; set; } = WallpaperMode.AuroraSilk;
     public string CustomImagePath { get; set; } = "";
+    public string CustomVideoPath { get; set; } = "";
     public bool EnablePixelShift { get; set; } = true;
     public double DimAmount { get; set; } = 0.0;
+    public double BlurAmount { get; set; } = 0.0;
+    public double TintStrength { get; set; } = 0.25;
+    public double AmbientIntensity { get; set; } = 0.85;
 }
 
 public sealed class GeneralSettings

@@ -6,8 +6,12 @@ using IslandDesk.Platform.Windows;
 using Microsoft.UI;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
+using Microsoft.UI.Xaml.Shapes;
+using Windows.Media.Core;
+using Windows.Media.Playback;
 
 namespace IslandDesk.App;
 
@@ -22,6 +26,9 @@ public sealed partial class WallpaperWindow : Window
     private readonly DispatcherTimer _auroraTimer;
     private readonly DispatcherTimer _pixelShiftTimer;
     private readonly List<IDisposable> _subscriptions = [];
+    private readonly List<(Ellipse Star, double BaseOpacity, double Speed, double Offset)> _stars = [];
+    private MediaPlayer? _videoPlayer;
+    private string _loadedVideoPath = "";
 
     private double _phase;
     private int _shiftStep;
@@ -74,6 +81,7 @@ public sealed partial class WallpaperWindow : Window
         {
             _auroraTimer.Stop();
             _pixelShiftTimer.Stop();
+            DisposeVideoPlayer();
             foreach (var sub in _subscriptions)
             {
                 sub.Dispose();
@@ -81,6 +89,7 @@ public sealed partial class WallpaperWindow : Window
             _subscriptions.Clear();
         };
 
+        InitializeStarField();
         ApplyWallpaperSettings();
     }
 
@@ -110,54 +119,70 @@ public sealed partial class WallpaperWindow : Window
     private void ApplyWallpaperSettings()
     {
         var wp = _settingsService.Current.Wallpaper;
+        var ambient = Math.Clamp(wp.AmbientIntensity, 0.0, 1.0);
+        TintOverlay.Opacity = Math.Clamp(wp.TintStrength, 0.0, 0.85);
+        DimOverlay.Opacity = Math.Clamp(wp.DimAmount, 0.0, 0.90);
+
+        AuroraCanvas.Visibility = Visibility.Collapsed;
+        CloudDriftCanvas.Visibility = Visibility.Collapsed;
+        GradientWavesCanvas.Visibility = Visibility.Collapsed;
+        StarParticlesCanvas.Visibility = Visibility.Collapsed;
+        CustomWallpaperImage.Visibility = Visibility.Collapsed;
+        CustomWallpaperVideo.Visibility = Visibility.Collapsed;
 
         switch (wp.Mode)
         {
             case WallpaperMode.SolidGray:
                 WallpaperRoot.Background = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(0xFF, 0x24, 0x24, 0x2C));
-                AuroraCanvas.Visibility = Visibility.Collapsed;
-                CustomWallpaperImage.Visibility = Visibility.Collapsed;
+                StopVideoPlayback();
                 break;
 
             case WallpaperMode.OledBlack:
                 WallpaperRoot.Background = new SolidColorBrush(Colors.Black);
-                AuroraCanvas.Visibility = Visibility.Collapsed;
-                CustomWallpaperImage.Visibility = Visibility.Collapsed;
+                StopVideoPlayback();
                 break;
 
             case WallpaperMode.CustomImage when !string.IsNullOrWhiteSpace(wp.CustomImagePath) && File.Exists(wp.CustomImagePath):
                 WallpaperRoot.Background = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(0xFF, 0x08, 0x07, 0x0D));
-                AuroraCanvas.Visibility = Visibility.Collapsed;
                 CustomWallpaperImage.Source = new BitmapImage(new Uri(wp.CustomImagePath));
+                CustomWallpaperImage.Opacity = Math.Max(0.25, ambient);
                 CustomWallpaperImage.Visibility = Visibility.Visible;
+                StopVideoPlayback();
+                break;
+
+            case WallpaperMode.CustomVideo when !string.IsNullOrWhiteSpace(wp.CustomVideoPath) && File.Exists(wp.CustomVideoPath):
+                WallpaperRoot.Background = new SolidColorBrush(Colors.Black);
+                CustomWallpaperVideo.Opacity = Math.Max(0.25, ambient);
+                CustomWallpaperVideo.Visibility = Visibility.Visible;
+                EnsureVideoPlayer(wp.CustomVideoPath);
                 break;
 
             case WallpaperMode.CloudDrift:
-                WallpaperRoot.Background = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(0xFF, 0x10, 0x17, 0x28));
-                AuroraCanvas.Visibility = Visibility.Visible;
-                AuroraCanvas.Opacity = 0.78;
-                CustomWallpaperImage.Visibility = Visibility.Collapsed;
+                WallpaperRoot.Background = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(0xFF, 0x0E, 0x1B, 0x30));
+                CloudDriftCanvas.Opacity = ambient;
+                CloudDriftCanvas.Visibility = Visibility.Visible;
+                StopVideoPlayback();
                 break;
 
             case WallpaperMode.GradientWaves:
-                WallpaperRoot.Background = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(0xFF, 0x12, 0x0E, 0x20));
-                AuroraCanvas.Visibility = Visibility.Visible;
-                AuroraCanvas.Opacity = 0.92;
-                CustomWallpaperImage.Visibility = Visibility.Collapsed;
+                WallpaperRoot.Background = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(0xFF, 0x11, 0x0D, 0x22));
+                GradientWavesCanvas.Opacity = ambient;
+                GradientWavesCanvas.Visibility = Visibility.Visible;
+                StopVideoPlayback();
                 break;
 
             case WallpaperMode.StarParticles:
-                WallpaperRoot.Background = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(0xFF, 0x07, 0x08, 0x12));
-                AuroraCanvas.Visibility = Visibility.Visible;
-                AuroraCanvas.Opacity = 0.55;
-                CustomWallpaperImage.Visibility = Visibility.Collapsed;
+                WallpaperRoot.Background = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(0xFF, 0x05, 0x07, 0x0E));
+                StarParticlesCanvas.Opacity = ambient;
+                StarParticlesCanvas.Visibility = Visibility.Visible;
+                StopVideoPlayback();
                 break;
 
             default:
                 WallpaperRoot.Background = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(0xFF, 0x08, 0x07, 0x0D));
+                AuroraCanvas.Opacity = ambient;
                 AuroraCanvas.Visibility = Visibility.Visible;
-                AuroraCanvas.Opacity = 1.0;
-                CustomWallpaperImage.Visibility = Visibility.Collapsed;
+                StopVideoPlayback();
                 break;
         }
 
@@ -186,19 +211,30 @@ public sealed partial class WallpaperWindow : Window
             or WallpaperMode.GradientWaves
             or WallpaperMode.StarParticles;
 
-        var shouldAnimate = isAnimatedMode &&
-                            !motionOff &&
+        var shouldAnimate = !motionOff &&
                             !_isFullscreenPaused &&
                             !_isSystemPaused &&
                             !isBatterySaver;
 
-        if (shouldAnimate)
+        if (isAnimatedMode && shouldAnimate)
         {
             if (!_auroraTimer.IsEnabled) _auroraTimer.Start();
         }
         else
         {
             _auroraTimer.Stop();
+        }
+
+        if (wp.Mode == WallpaperMode.CustomVideo && _videoPlayer is not null)
+        {
+            if (shouldAnimate)
+            {
+                _videoPlayer.Play();
+            }
+            else
+            {
+                _videoPlayer.Pause();
+            }
         }
 
         if (wp.EnablePixelShift && !_isFullscreenPaused && !_isSystemPaused)
@@ -225,14 +261,102 @@ public sealed partial class WallpaperWindow : Window
         var w = _canvasWidth / scale;
         var h = _canvasHeight / scale;
 
-        Blob1Transform.X = w * 0.12 + Math.Sin(_phase) * 90;
-        Blob1Transform.Y = h * 0.08 + Math.Cos(_phase * 0.8) * 60;
+        switch (_settingsService.Current.Wallpaper.Mode)
+        {
+            case WallpaperMode.CloudDrift:
+                Cloud1Transform.X = ((_phase * 55) % (w + 960)) - 480;
+                Cloud2Transform.X = (((_phase * 36) + 600) % (w + 1120)) - 560;
+                Cloud3Transform.X = (((_phase * 42) + 1200) % (w + 900)) - 450;
+                Cloud1Transform.Y = h * 0.14 + Math.Sin(_phase * 0.4) * 18;
+                Cloud2Transform.Y = h * 0.38 + Math.Cos(_phase * 0.35) * 22;
+                Cloud3Transform.Y = h * 0.24 + Math.Sin(_phase * 0.5 + 1.2) * 16;
+                break;
 
-        Blob2Transform.X = w * 0.48 + Math.Cos(_phase * 0.7) * 110;
-        Blob2Transform.Y = h * 0.22 + Math.Sin(_phase * 0.9) * 75;
+            case WallpaperMode.GradientWaves:
+                Wave1Transform.X = Math.Sin(_phase * 0.8) * 140;
+                Wave1Transform.Y = Math.Cos(_phase * 0.6) * 26;
+                Wave2Transform.X = Math.Cos(_phase * 0.7) * 180;
+                Wave2Transform.Y = Math.Sin(_phase * 0.5) * 30;
+                Wave3Transform.X = Math.Sin(_phase * 0.55 + 1.1) * 120;
+                Wave3Transform.Y = Math.Cos(_phase * 0.45) * 22;
+                break;
 
-        Blob3Transform.X = w * 0.26 + Math.Sin(_phase * 0.6 + 1.5) * 95;
-        Blob3Transform.Y = h * 0.42 + Math.Cos(_phase * 0.5 + 1.0) * 65;
+            case WallpaperMode.StarParticles:
+                foreach (var star in _stars)
+                {
+                    var twinkle = 0.45 + 0.55 * Math.Sin(_phase * star.Speed + star.Offset);
+                    star.Star.Opacity = star.BaseOpacity * twinkle;
+                }
+                break;
+
+            default:
+                Blob1Transform.X = w * 0.12 + Math.Sin(_phase) * 90;
+                Blob1Transform.Y = h * 0.08 + Math.Cos(_phase * 0.8) * 60;
+
+                Blob2Transform.X = w * 0.48 + Math.Cos(_phase * 0.7) * 110;
+                Blob2Transform.Y = h * 0.22 + Math.Sin(_phase * 0.9) * 75;
+
+                Blob3Transform.X = w * 0.26 + Math.Sin(_phase * 0.6 + 1.5) * 95;
+                Blob3Transform.Y = h * 0.42 + Math.Cos(_phase * 0.5 + 1.0) * 65;
+                break;
+        }
+    }
+
+    private void InitializeStarField()
+    {
+        if (_stars.Count > 0) return;
+        var rng = new Random(4207);
+        for (var i = 0; i < 64; i++)
+        {
+            var size = rng.NextDouble() * 2.8 + 1.2;
+            var baseOpacity = rng.NextDouble() * 0.55 + 0.35;
+            var star = new Ellipse
+            {
+                Width = size,
+                Height = size,
+                Fill = new SolidColorBrush(i % 5 == 0
+                    ? Microsoft.UI.ColorHelper.FromArgb(0xFF, 0xB8, 0xD4, 0xFF)
+                    : Microsoft.UI.ColorHelper.FromArgb(0xFF, 0xF5, 0xF3, 0xFF)),
+                Opacity = baseOpacity
+            };
+            Canvas.SetLeft(star, rng.NextDouble() * 2400);
+            Canvas.SetTop(star, rng.NextDouble() * 1350);
+            StarParticlesCanvas.Children.Add(star);
+            _stars.Add((star, baseOpacity, rng.NextDouble() * 2.4 + 0.8, rng.NextDouble() * Math.PI * 2));
+        }
+    }
+
+    private void EnsureVideoPlayer(string path)
+    {
+        if (_videoPlayer is not null && string.Equals(_loadedVideoPath, path, StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        DisposeVideoPlayer();
+        _videoPlayer = new MediaPlayer
+        {
+            IsLoopingEnabled = true,
+            IsMuted = true,
+            Source = MediaSource.CreateFromUri(new Uri(path))
+        };
+        _loadedVideoPath = path;
+        CustomWallpaperVideo.SetMediaPlayer(_videoPlayer);
+    }
+
+    private void StopVideoPlayback()
+    {
+        _videoPlayer?.Pause();
+    }
+
+    private void DisposeVideoPlayer()
+    {
+        if (_videoPlayer is null) return;
+        CustomWallpaperVideo.SetMediaPlayer(null);
+        _videoPlayer.Pause();
+        _videoPlayer.Dispose();
+        _videoPlayer = null;
+        _loadedVideoPath = "";
     }
 
     private void OnPixelShiftTick(object? sender, object e)

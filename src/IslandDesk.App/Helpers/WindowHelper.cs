@@ -388,6 +388,161 @@ public static class WindowHelper
         visual.StartAnimation("Translation", translationAnim);
     }
 
+    private static (float Width, float Height) ResolveVisualSize(UIElement element)
+    {
+        var width = element.RenderSize.Width;
+        var height = element.RenderSize.Height;
+
+        if ((width <= 0 || height <= 0) && element is FrameworkElement fe)
+        {
+            if (width <= 0 && double.IsFinite(fe.Width) && fe.Width > 0) width = fe.Width;
+            if (height <= 0 && double.IsFinite(fe.Height) && fe.Height > 0) height = fe.Height;
+            if (width <= 0 && double.IsFinite(fe.ActualWidth) && fe.ActualWidth > 0) width = fe.ActualWidth;
+            if (height <= 0 && double.IsFinite(fe.ActualHeight) && fe.ActualHeight > 0) height = fe.ActualHeight;
+        }
+
+        return (
+            double.IsFinite(width) && width > 0 ? (float)width : 0f,
+            double.IsFinite(height) && height > 0 ? (float)height : 0f);
+    }
+
+    private static float GetMagicSwooshDamping(MotionLevel motion) =>
+        motion switch
+        {
+            MotionLevel.Calm => 0.80f,
+            MotionLevel.Lively => 0.64f,
+            _ => 0.72f
+        };
+
+    public static void AnimateMagicSwooshIn(UIElement card, double fromDeltaX, double fromDeltaY, MotionLevel motion)
+    {
+        if (card is null) return;
+
+        ElementCompositionPreview.SetIsTranslationEnabled(card, true);
+        var visual = ElementCompositionPreview.GetElementVisual(card);
+
+        if (motion == MotionLevel.Off)
+        {
+            visual.StopAnimation(nameof(visual.Opacity));
+            visual.StopAnimation(nameof(visual.Scale));
+            visual.StopAnimation("Translation");
+            visual.Opacity = 1f;
+            visual.Scale = Vector3.One;
+            visual.Properties.InsertVector3("Translation", Vector3.Zero);
+            return;
+        }
+
+        var (w, h) = ResolveVisualSize(card);
+        if (w > 0f && h > 0f)
+        {
+            visual.CenterPoint = new Vector3(w / 2f, h / 2f, 0f);
+        }
+
+        var dx = double.IsFinite(fromDeltaX) ? (float)fromDeltaX : 0f;
+        var dy = double.IsFinite(fromDeltaY) ? (float)fromDeltaY : 0f;
+        var damping = GetMagicSwooshDamping(motion);
+        var period = TimeSpan.FromMilliseconds(44);
+        var compositor = visual.Compositor;
+
+        // Interrupt any running animations cleanly before starting the spring swoosh-in.
+        visual.StopAnimation(nameof(visual.Opacity));
+        visual.StopAnimation(nameof(visual.Scale));
+        visual.StopAnimation("Translation");
+
+        visual.Scale = new Vector3(0.22f, 0.22f, 1f);
+        visual.Properties.InsertVector3("Translation", new Vector3(dx, dy, 0f));
+        visual.Opacity = 0f;
+
+        var scaleSpring = compositor.CreateSpringVector3Animation();
+        scaleSpring.DampingRatio = damping;
+        scaleSpring.Period = period;
+        scaleSpring.FinalValue = Vector3.One;
+
+        var transSpring = compositor.CreateSpringVector3Animation();
+        transSpring.DampingRatio = damping;
+        transSpring.Period = period;
+        transSpring.FinalValue = Vector3.Zero;
+
+        var fade = compositor.CreateScalarKeyFrameAnimation();
+        fade.InsertKeyFrame(0f, 0f);
+        fade.InsertKeyFrame(1f, 1f, compositor.CreateCubicBezierEasingFunction(new Vector2(0.16f, 1f), new Vector2(0.3f, 1f)));
+        fade.Duration = TimeSpan.FromMilliseconds(140);
+
+        visual.StartAnimation(nameof(visual.Scale), scaleSpring);
+        visual.StartAnimation("Translation", transSpring);
+        visual.StartAnimation(nameof(visual.Opacity), fade);
+    }
+
+    public static void AnimateMagicSwooshOut(UIElement card, double toDeltaX, double toDeltaY, MotionLevel motion, Action onComplete)
+    {
+        if (card is null)
+        {
+            onComplete?.Invoke();
+            return;
+        }
+
+        ElementCompositionPreview.SetIsTranslationEnabled(card, true);
+        var visual = ElementCompositionPreview.GetElementVisual(card);
+
+        if (motion == MotionLevel.Off)
+        {
+            visual.StopAnimation(nameof(visual.Opacity));
+            visual.StopAnimation(nameof(visual.Scale));
+            visual.StopAnimation("Translation");
+            visual.Opacity = 0f;
+            visual.Scale = Vector3.One;
+            visual.Properties.InsertVector3("Translation", Vector3.Zero);
+            onComplete?.Invoke();
+            return;
+        }
+
+        var (w, h) = ResolveVisualSize(card);
+        if (w > 0f && h > 0f)
+        {
+            visual.CenterPoint = new Vector3(w / 2f, h / 2f, 0f);
+        }
+
+        var dx = double.IsFinite(toDeltaX) ? (float)toDeltaX : 0f;
+        var dy = double.IsFinite(toDeltaY) ? (float)toDeltaY : 0f;
+        var durationMs = motion switch
+        {
+            MotionLevel.Calm => 210,
+            MotionLevel.Lively => 120,
+            _ => 165
+        };
+
+        var compositor = visual.Compositor;
+        var easeInCubic = compositor.CreateCubicBezierEasingFunction(new Vector2(0.32f, 0f), new Vector2(0.67f, 0f));
+
+        // Do not lock frame 0 so calling AnimateMagicSwooshOut mid-flight interrupts smoothly from current pose.
+        var batch = compositor.CreateScopedBatch(Microsoft.UI.Composition.CompositionBatchTypes.Animation);
+
+        var scaleAnim = compositor.CreateVector3KeyFrameAnimation();
+        scaleAnim.InsertKeyFrame(1f, new Vector3(0.22f, 0.22f, 1f), easeInCubic);
+        scaleAnim.Duration = TimeSpan.FromMilliseconds(durationMs);
+
+        var transAnim = compositor.CreateVector3KeyFrameAnimation();
+        transAnim.InsertKeyFrame(1f, new Vector3(dx, dy, 0f), easeInCubic);
+        transAnim.Duration = TimeSpan.FromMilliseconds(durationMs);
+
+        var fadeAnim = compositor.CreateScalarKeyFrameAnimation();
+        fadeAnim.InsertKeyFrame(1f, 0f, easeInCubic);
+        fadeAnim.Duration = TimeSpan.FromMilliseconds(Math.Max(90, (int)(durationMs * 0.9)));
+
+        visual.StartAnimation(nameof(visual.Scale), scaleAnim);
+        visual.StartAnimation("Translation", transAnim);
+        visual.StartAnimation(nameof(visual.Opacity), fadeAnim);
+
+        var completed = false;
+        batch.Completed += (_, _) =>
+        {
+            if (completed) return;
+            completed = true;
+            onComplete?.Invoke();
+        };
+        batch.End();
+    }
+
     public static IntPtr GetHwnd(Window window) => WindowNative.GetWindowHandle(window);
 
     public static AppWindow GetAppWindow(Window window)

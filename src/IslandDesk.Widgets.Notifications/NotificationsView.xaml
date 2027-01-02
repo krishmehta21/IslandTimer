@@ -13,33 +13,28 @@
             <Setter Property="Padding" Value="16" />
         </Style>
 
-        <Style x:Key="NotifLabelStyle" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="11" />
-            <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Foreground" Value="{ThemeResource IslandTextTertiaryBrush}" />
-        </Style>
-
         <Style x:Key="NotifIconBtnStyle" TargetType="Button">
             <Setter Property="Background" Value="{ThemeResource IslandSubtleBrush}" />
             <Setter Property="BorderBrush" Value="{ThemeResource IslandBorderBrush}" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="Foreground" Value="{ThemeResource IslandTextPrimaryBrush}" />
             <Setter Property="CornerRadius" Value="8" />
-            <Setter Property="Padding" Value="8,4" />
-            <Setter Property="MinHeight" Value="28" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Width" Value="32" />
+            <Setter Property="Height" Value="32" />
         </Style>
 
         <Style x:Key="NotifToggleStyle" TargetType="ToggleButton">
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderThickness" Value="0" />
             <Setter Property="Padding" Value="0" />
-            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="CornerRadius" Value="12" />
             <Setter Property="HorizontalAlignment" Value="Stretch" />
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         </Style>
     </UserControl.Resources>
 
-    <Grid RowSpacing="8">
+    <Grid RowSpacing="12">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
@@ -48,14 +43,23 @@
 
         <!-- Header Card -->
         <Border Grid.Row="0" Style="{StaticResource NotifCardStyle}" Padding="16,12">
-            <Grid ColumnSpacing="8">
+            <Grid ColumnSpacing="12">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
 
                 <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                    <FontIcon Glyph="&#xEA8F;" FontSize="16" Foreground="{ThemeResource IslandAccentBrush}" />
+                    <Border
+                        Width="32"
+                        Height="32"
+                        CornerRadius="8"
+                        Background="{ThemeResource IslandSubtleBrush}"
+                        BorderBrush="{ThemeResource IslandBorderBrush}"
+                        BorderThickness="1"
+                        VerticalAlignment="Center">
+                        <FontIcon Glyph="&#xEA8F;" FontSize="16" Foreground="{ThemeResource IslandAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
                     <TextBlock
                         Text="Notifications"
                         FontSize="16"
@@ -86,7 +90,7 @@
                         Click="OnMarkAllReadClick"
                         ToolTipService.ToolTip="Mark all as read"
                         AutomationProperties.Name="Mark all notifications as read">
-                        <FontIcon Glyph="&#xE73E;" FontSize="11" />
+                        <FontIcon Glyph="&#xE73E;" FontSize="13" />
                     </Button>
                     <Button
                         x:Name="ClearAllButton"
@@ -94,14 +98,14 @@
                         Click="OnClearAllClick"
                         ToolTipService.ToolTip="Clear all notifications"
                         AutomationProperties.Name="Clear all notifications">
-                        <FontIcon Glyph="&#xE74D;" FontSize="11" />
+                        <FontIcon Glyph="&#xE74D;" FontSize="13" />
                     </Button>
                 </StackPanel>
             </Grid>
         </Border>
 
         <!-- Mode Toggles (Quiet Mode / Streamer Mode) -->
-        <Grid Grid.Row="1" ColumnSpacing="8">
+        <Grid Grid.Row="1" ColumnSpacing="12">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="*" />
@@ -117,10 +121,10 @@
                 <Grid>
                     <Border
                         x:Name="QuietInactiveBorder"
-                        Background="{ThemeResource IslandSubtleBrush}"
-                        BorderBrush="{ThemeResource IslandBorderBrush}"
+                        Background="{ThemeResource IslandCardBrush}"
+                        BorderBrush="{ThemeResource IslandSpecularBorderBrush}"
                         BorderThickness="1"
-                        CornerRadius="8"
+                        CornerRadius="12"
                         Padding="12,8">
                         <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
                             <FontIcon Glyph="&#xE7ED;" FontSize="13" Foreground="{ThemeResource IslandTextSecondaryBrush}" />
@@ -132,7 +136,7 @@
                         Background="{ThemeResource IslandAccentBrush}"
                         BorderBrush="{ThemeResource IslandAccentBrush}"
                         BorderThickness="1"
-                        CornerRadius="8"
+                        CornerRadius="12"
                         Padding="12,8"
                         Visibility="Collapsed">
                         <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
@@ -153,10 +157,10 @@
                 <Grid>
                     <Border
                         x:Name="StreamerInactiveBorder"
-                        Background="{ThemeResource IslandSubtleBrush}"
-                        BorderBrush="{ThemeResource IslandBorderBrush}"
+                        Background="{ThemeResource IslandCardBrush}"
+                        BorderBrush="{ThemeResource IslandSpecularBorderBrush}"
                         BorderThickness="1"
-                        CornerRadius="8"
+                        CornerRadius="12"
                         Padding="12,8">
                         <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
                             <FontIcon Glyph="&#xED1A;" FontSize="13" Foreground="{ThemeResource IslandTextSecondaryBrush}" />
@@ -168,7 +172,7 @@
                         Background="{ThemeResource IslandAccentBrush}"
                         BorderBrush="{ThemeResource IslandAccentBrush}"
                         BorderThickness="1"
-                        CornerRadius="8"
+                        CornerRadius="12"
                         Padding="12,8"
                         Visibility="Collapsed">
                         <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
@@ -181,40 +185,53 @@
         </Grid>
 
         <!-- History List Card -->
-        <Border Grid.Row="2" Style="{StaticResource NotifCardStyle}" Padding="8">
+        <Border Grid.Row="2" Style="{StaticResource NotifCardStyle}" Padding="12">
             <Grid>
                 <!-- Empty State -->
-                <StackPanel
-                    x:Name="EmptyStatePanel"
-                    HorizontalAlignment="Center"
-                    VerticalAlignment="Center"
-                    Spacing="8"
-                    Padding="16,24">
-                    <FontIcon
-                        Glyph="&#xEA8F;"
-                        FontSize="28"
-                        Foreground="{ThemeResource IslandTextTertiaryBrush}"
-                        HorizontalAlignment="Center" />
-                    <TextBlock
-                        Text="No notifications yet"
-                        FontSize="13"
-                        FontWeight="SemiBold"
-                        Foreground="{ThemeResource IslandTextSecondaryBrush}"
-                        HorizontalAlignment="Center" />
-                    <TextBlock
-                        Text="Recent alerts appear here (up to 50)"
-                        FontSize="11"
-                        Foreground="{ThemeResource IslandTextTertiaryBrush}"
-                        Typography.NumeralAlignment="Tabular"
-                        HorizontalAlignment="Center" />
-                </StackPanel>
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel
+                        x:Name="EmptyStatePanel"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Spacing="8"
+                        Padding="16,24">
+                        <Border
+                            Width="56"
+                            Height="56"
+                            CornerRadius="16"
+                            Background="{ThemeResource IslandSubtleBrush}"
+                            BorderBrush="{ThemeResource IslandBorderBrush}"
+                            BorderThickness="1"
+                            HorizontalAlignment="Center">
+                            <FontIcon
+                                Glyph="&#xEA8F;"
+                                FontSize="28"
+                                Foreground="{ThemeResource IslandTextTertiaryBrush}"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center" />
+                        </Border>
+                        <TextBlock
+                            Text="No notifications yet"
+                            FontSize="16"
+                            FontWeight="SemiBold"
+                            Foreground="{ThemeResource IslandTextPrimaryBrush}"
+                            HorizontalAlignment="Center" />
+                        <TextBlock
+                            Text="Recent alerts appear here (up to 50)"
+                            FontSize="13"
+                            Foreground="{ThemeResource IslandTextSecondaryBrush}"
+                            Typography.NumeralAlignment="Tabular"
+                            TextWrapping="Wrap"
+                            TextAlignment="Center"
+                            HorizontalAlignment="Center" />
+                    </StackPanel>
+                </ScrollViewer>
 
                 <!-- Notification Entries -->
                 <ScrollViewer
                     x:Name="HistoryScrollViewer"
                     VerticalScrollBarVisibility="Auto"
                     HorizontalScrollBarVisibility="Disabled"
-                    MaxHeight="320"
                     Visibility="Collapsed">
                     <ItemsControl x:Name="HistoryList">
                         <ItemsControl.ItemTemplate>
@@ -227,25 +244,35 @@
                                     Padding="12,8"
                                     Margin="0,0,0,8"
                                     Opacity="{x:Bind ItemOpacity}">
-                                    <Grid ColumnSpacing="8">
+                                    <Grid ColumnSpacing="12">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="Auto" />
                                             <ColumnDefinition Width="*" />
                                             <ColumnDefinition Width="Auto" />
                                         </Grid.ColumnDefinitions>
 
-                                        <FontIcon
+                                        <Border
                                             Grid.Column="0"
-                                            Glyph="{x:Bind IconGlyph}"
-                                            FontSize="16"
-                                            Foreground="{ThemeResource IslandAccentBrush}"
-                                            VerticalAlignment="Center" />
+                                            Width="32"
+                                            Height="32"
+                                            CornerRadius="8"
+                                            Background="{ThemeResource IslandCardBrush}"
+                                            BorderBrush="{ThemeResource IslandBorderBrush}"
+                                            BorderThickness="1"
+                                            VerticalAlignment="Center">
+                                            <FontIcon
+                                                Glyph="{x:Bind IconGlyph}"
+                                                FontSize="13"
+                                                Foreground="{ThemeResource IslandAccentBrush}"
+                                                HorizontalAlignment="Center"
+                                                VerticalAlignment="Center" />
+                                        </Border>
 
-                                        <StackPanel Grid.Column="1" Spacing="0" VerticalAlignment="Center">
+                                        <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
                                             <StackPanel Orientation="Horizontal" Spacing="8">
                                                 <Ellipse
-                                                    Width="8"
-                                                    Height="8"
+                                                    Width="6"
+                                                    Height="6"
                                                     Fill="{ThemeResource IslandAccentBrush}"
                                                     VerticalAlignment="Center"
                                                     Visibility="{x:Bind UnreadVisibility}" />
@@ -293,7 +320,9 @@
                                                 BorderThickness="1"
                                                 Foreground="{ThemeResource IslandTextSecondaryBrush}"
                                                 CornerRadius="8"
-                                                Padding="8,4"
+                                                Width="28"
+                                                Height="28"
+                                                Padding="0"
                                                 Visibility="{x:Bind UnreadVisibility}"
                                                 ToolTipService.ToolTip="Mark as read"
                                                 AutomationProperties.Name="Mark notification as read">

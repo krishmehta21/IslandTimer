@@ -58,7 +58,7 @@ public sealed class IslandSettings
 public sealed class ThemeSettings
 {
     public string ThemeId { get; set; } = "dark-glass";
-    public string AccentHex { get; set; } = "#FF7A59";
+    public string AccentHex { get; set; } = "#B89BE6";
     public MotionLevel Motion { get; set; } = MotionLevel.Normal;
     public bool EnableShadows { get; set; } = true;
 }

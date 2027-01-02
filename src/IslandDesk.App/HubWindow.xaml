@@ -19,9 +19,11 @@
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
 
-            <!-- Row 1: Top Live Readings Strip + Utility Icons (Right) -->
+            <!-- Row 1: Quiet Single-Line Readings Strip + Utility Icons (Right) -->
             <Grid
                 Grid.Row="0"
+                MinHeight="32"
+                ColumnSpacing="16"
                 Background="Transparent"
                 PointerPressed="Header_PointerPressed"
                 PointerMoved="Header_PointerMoved"
@@ -31,12 +33,18 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
 
-                <StackPanel
-                    x:Name="TopReadingsStrip"
+                <ScrollViewer
                     Grid.Column="0"
-                    Orientation="Horizontal"
-                    Spacing="12"
-                    VerticalAlignment="Center" />
+                    HorizontalScrollBarVisibility="Hidden"
+                    VerticalScrollBarVisibility="Disabled"
+                    VerticalScrollMode="Disabled"
+                    VerticalAlignment="Center">
+                    <StackPanel
+                        x:Name="TopReadingsStrip"
+                        Orientation="Horizontal"
+                        Spacing="16"
+                        VerticalAlignment="Center" />
+                </ScrollViewer>
 
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                     <Button
@@ -45,44 +53,44 @@
                         Width="32"
                         Height="32"
                         Padding="0"
-                        CornerRadius="10"
+                        CornerRadius="8"
                         Background="Transparent"
                         BorderBrush="Transparent"
-                        BorderThickness="1"
+                        BorderThickness="0"
                         ToolTipService.ToolTip="Toggle Windows Taskbar"
                         AutomationProperties.Name="Toggle Windows Taskbar">
-                        <FontIcon x:Name="TaskbarToggleIcon" Glyph="&#xE75B;" FontSize="13" Foreground="{ThemeResource IslandTextSecondaryBrush}" />
+                        <FontIcon x:Name="TaskbarToggleIcon" Glyph="&#xE75B;" FontSize="14" Foreground="{ThemeResource IslandTextSecondaryBrush}" />
                     </Button>
                     <Button
                         Click="Settings_Click"
                         Width="32"
                         Height="32"
                         Padding="0"
-                        CornerRadius="10"
+                        CornerRadius="8"
                         Background="Transparent"
                         BorderBrush="Transparent"
-                        BorderThickness="1"
+                        BorderThickness="0"
                         ToolTipService.ToolTip="Settings"
                         AutomationProperties.Name="Settings">
-                        <FontIcon Glyph="&#xE713;" FontSize="13" Foreground="{ThemeResource IslandTextSecondaryBrush}" />
+                        <FontIcon Glyph="&#xE713;" FontSize="14" Foreground="{ThemeResource IslandTextSecondaryBrush}" />
                     </Button>
                     <Button
                         Click="Close_Click"
                         Width="32"
                         Height="32"
                         Padding="0"
-                        CornerRadius="10"
+                        CornerRadius="8"
                         Background="Transparent"
                         BorderBrush="Transparent"
-                        BorderThickness="1"
+                        BorderThickness="0"
                         ToolTipService.ToolTip="Hide Hub (Ctrl+Alt+W)"
                         AutomationProperties.Name="Hide Hub">
-                        <FontIcon Glyph="&#xE711;" FontSize="13" Foreground="{ThemeResource IslandTextSecondaryBrush}" />
+                        <FontIcon Glyph="&#xE711;" FontSize="14" Foreground="{ThemeResource IslandTextSecondaryBrush}" />
                     </Button>
                 </StackPanel>
             </Grid>
 
-            <!-- Row 2: 2-Row Monochrome Icon Rail (Left) + Pill Search Box on Row 2 Right -->
+            <!-- Row 2: 2-Row Monochrome Icon Rail (Left) + Aligned Search Pill (Right) -->
             <Grid Grid.Row="1" ColumnSpacing="16">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
@@ -92,91 +100,112 @@
                 <Grid
                     x:Name="WidgetRailGrid"
                     Grid.Column="0"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Center"
                     ColumnSpacing="8"
-                    RowSpacing="8"
-                    VerticalAlignment="Center">
+                    RowSpacing="8">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
                 </Grid>
 
-                <TextBox
-                    x:Name="SearchBox"
+                <Border
                     Grid.Column="1"
-                    Width="216"
+                    Width="208"
                     Height="36"
-                    PlaceholderText="Search"
-                    VerticalAlignment="Bottom"
                     CornerRadius="18"
-                    Padding="16,8,16,8"
-                    FontSize="13"
+                    Padding="12,0"
+                    VerticalAlignment="Center"
                     Background="{ThemeResource IslandCardBrush}"
                     BorderBrush="{ThemeResource IslandBorderBrush}"
-                    BorderThickness="1"
-                    TextChanged="SearchBox_TextChanged" />
+                    BorderThickness="1">
+                    <Grid ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <FontIcon
+                            Grid.Column="0"
+                            Glyph="&#xE721;"
+                            FontSize="12"
+                            Foreground="{ThemeResource IslandTextTertiaryBrush}"
+                            VerticalAlignment="Center" />
+                        <TextBox
+                            x:Name="SearchBox"
+                            Grid.Column="1"
+                            PlaceholderText="Search"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            Padding="0,6"
+                            FontSize="13"
+                            VerticalAlignment="Center"
+                            Foreground="{ThemeResource IslandTextPrimaryBrush}"
+                            AutomationProperties.Name="Search widgets"
+                            TextChanged="SearchBox_TextChanged">
+                            <TextBox.Resources>
+                                <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="Transparent" />
+                                <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="Transparent" />
+                                <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="Transparent" />
+                                <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="Transparent" />
+                            </TextBox.Resources>
+                        </TextBox>
+                    </Grid>
+                </Border>
             </Grid>
 
-            <!-- Active Widget Header (Title + Context + Gear + Pin) + Content Host -->
-            <Grid Grid.Row="2" RowSpacing="12">
+            <!-- Row 3: Active Widget Header + Unboxed Content Host -->
+            <Grid Grid.Row="2" RowSpacing="16">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
 
-                <Grid Grid.Row="0" ColumnSpacing="12">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
+                <Border
+                    Grid.Row="0"
+                    BorderBrush="{ThemeResource IslandBorderBrush}"
+                    BorderThickness="0,1,0,0"
+                    Padding="0,16,0,0">
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
 
-                    <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
-                        <TextBlock
-                            x:Name="ActiveWidgetTitleText"
-                            Text="Widget"
-                            FontSize="20"
-                            FontWeight="SemiBold"
-                            Foreground="{ThemeResource IslandTextPrimaryBrush}"
-                            VerticalAlignment="Center" />
-                        <TextBlock
-                            x:Name="ActiveWidgetContextText"
-                            Text=""
-                            FontSize="13"
-                            Foreground="{ThemeResource IslandTextTertiaryBrush}"
-                            VerticalAlignment="Center"
-                            TextTrimming="CharacterEllipsis" />
-                    </StackPanel>
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                            <TextBlock
+                                x:Name="ActiveWidgetTitleText"
+                                Text="Widget"
+                                FontSize="20"
+                                FontWeight="SemiBold"
+                                Foreground="{ThemeResource IslandTextPrimaryBrush}"
+                                VerticalAlignment="Center" />
+                            <TextBlock
+                                x:Name="ActiveWidgetContextText"
+                                Text=""
+                                FontSize="13"
+                                Foreground="{ThemeResource IslandTextTertiaryBrush}"
+                                VerticalAlignment="Center"
+                                TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
 
-                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                        <Button
-                            Click="Settings_Click"
-                            Width="32"
-                            Height="32"
-                            Padding="0"
-                            CornerRadius="10"
-                            Background="Transparent"
-                            BorderBrush="{ThemeResource IslandBorderBrush}"
-                            BorderThickness="1"
-                            ToolTipService.ToolTip="Widget &amp; App Settings"
-                            AutomationProperties.Name="Widget and app settings">
-                            <FontIcon Glyph="&#xE713;" FontSize="13" Foreground="{ThemeResource IslandTextSecondaryBrush}" />
-                        </Button>
                         <Button
                             x:Name="PinWidgetButton"
+                            Grid.Column="1"
                             Click="PinWidget_Click"
                             Width="32"
                             Height="32"
                             Padding="0"
-                            CornerRadius="10"
-                            Background="Transparent"
+                            CornerRadius="8"
+                            Background="{ThemeResource IslandSubtleBrush}"
                             BorderBrush="{ThemeResource IslandBorderBrush}"
                             BorderThickness="1"
                             ToolTipService.ToolTip="Pop out widget"
                             AutomationProperties.Name="Pop out widget">
-                            <FontIcon Glyph="&#xE718;" FontSize="13" Foreground="{ThemeResource IslandTextSecondaryBrush}" />
+                            <FontIcon Glyph="&#xE718;" FontSize="14" Foreground="{ThemeResource IslandTextSecondaryBrush}" />
                         </Button>
-                    </StackPanel>
-                </Grid>
+                    </Grid>
+                </Border>
 
                 <ContentPresenter Grid.Row="1" x:Name="WidgetHostPresenter" />
             </Grid>

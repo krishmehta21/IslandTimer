@@ -28,7 +28,7 @@
                 Background="{ThemeResource IslandCardBrush}"
                 BorderBrush="{ThemeResource IslandBorderBrush}"
                 BorderThickness="1"
-                CornerRadius="12"
+                CornerRadius="{ThemeResource IslandCardCornerRadius}"
                 Padding="16,8">
                 <Grid ColumnSpacing="8">
                     <Grid.ColumnDefinitions>
@@ -42,13 +42,13 @@
                         Grid.Column="0"
                         Glyph="&#xE721;"
                         FontSize="16"
-                        Foreground="{ThemeResource IslandAccentBrush}"
+                        Foreground="{ThemeResource IslandTextSecondaryBrush}"
                         VerticalAlignment="Center" />
 
                     <TextBox
                         x:Name="SearchInput"
                         Grid.Column="1"
-                        PlaceholderText="Search widgets, actions, or calculate..."
+                        PlaceholderText="Search widgets, actions, or calculate"
                         Background="Transparent"
                         BorderThickness="0"
                         Padding="4,6"
@@ -107,7 +107,7 @@
                 HorizontalAlignment="Stretch"
                 HorizontalContentAlignment="Stretch"
                 Padding="16,12"
-                CornerRadius="12"
+                CornerRadius="{ThemeResource IslandCardCornerRadius}"
                 Background="{ThemeResource IslandWarmCardBrush}"
                 BorderBrush="{ThemeResource IslandBorderBrush}"
                 BorderThickness="1"
@@ -181,7 +181,7 @@
                         <Style TargetType="ListViewItem">
                             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
                             <Setter Property="Padding" Value="0" />
-                            <Setter Property="Margin" Value="0,2" />
+                            <Setter Property="Margin" Value="0,4" />
                             <Setter Property="MinHeight" Value="48" />
                             <Setter Property="CornerRadius" Value="12" />
                         </Style>
@@ -237,7 +237,7 @@
                                     BorderBrush="{ThemeResource IslandBorderBrush}"
                                     BorderThickness="1"
                                     CornerRadius="8"
-                                    Padding="8,2"
+                                    Padding="8,4"
                                     VerticalAlignment="Center">
                                     <TextBlock
                                         Text="{x:Bind CategoryLabel}"

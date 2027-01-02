@@ -2,6 +2,12 @@
 
 All notable changes to **Tessera** (formerly IslandDesk) will be documented in this file.
 
+## [0.3.1] - Full Aesthetics Redesign & Magic Swoosh Swarm
+- **Glass System & Shell (`ui-tokens-shell`):** Upgraded to translucent plum-violet glass (`#B81F1A2E` / `#C8191526` / `#24FFFFFF` / `#38402A42`), calm aurora mauve-lavender accent (`#B89BE6` with dark `#14101C` ink `7.92:1` AAA), `24px` outer margins, `800×600` Hub with unboxed `TopReadingsStrip` + `WidgetHostPresenter` and duplicate Settings gear removed. Updated `AppSettings.cs` default accent to `#B89BE6`.
+- **Media & Weather (`ui-media-weather`):** Removed duplicate `"Now playing"` eyebrow, added `88×88` hero art + spectral album-color gradient + 4-bar GPU equalizer + honest lyrics-ready card; fixed Weather forecast clipping with nested vertical/horizontal `ScrollViewer`s, `28px` hero temp, responsive `6px` range bars, and verified universal Segoe weather glyphs.
+- **Productivity & System/Utility Widgets (`ui-productivity`, `ui-system-utility`):** Redesigned all 12 remaining widget XAMLs to strict `{11, 13, 16, 28}` type scale, `8pt` grid, `16px` specular glass cards, `ScrollViewer` overflow safety, tabular numerals, universal Segoe glyphs (zero tofu), `AutomationProperties.Name`, and zero hard-coded hex.
+- **Magic Swoosh (`magic-swoosh`):** Added GPU 120Hz `AnimateMagicSwooshIn` / `AnimateMagicSwooshOut` so pinned widgets fly smoothly out of and back into the Dynamic Island pill (interruptible mid-flight, instant on reduced motion, releases views & trims working set on unpin).
+
 ## [0.3.0] - Swarm Feature Wave (14 Widgets, Alt+Space Launcher, 18 Looks, Pin P0 Fix)
 - **Pin Crash P0 (`pin-hardening`):** Root-caused cached widget views (`Calculator`, `Calendar`, `System`, `Timer`) already parented in `HubWindow.WidgetHostPresenter`; added safe view cloning/detach guards, `PinnedCardGeometry` pure math + 9 xUnit tests, `60%–200%` scale controls (`-`/`+` & `Ctrl+Wheel`), and persisted `ScaleFactor`/`IsTucked`/`TuckSide`.
 - **Coexistence (`coexistence`):** Added generic `HotkeyService.Register(...)` (`Alt+Space`), opt-in `LockKeyWatcher` (Caps/Num/Scroll Lock), safe `BluetoothWatcher`, and `ToastNotificationService` Quiet/Streamer Mode flags + durations (Volume `2.5s`, BT `3.5s`, Lock `1.8s`, Task `10m`).

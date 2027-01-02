@@ -8,8 +8,8 @@
         <Style x:Key="LaunchTileButtonStyle" TargetType="Button">
             <Setter Property="HorizontalAlignment" Value="Stretch" />
             <Setter Property="VerticalAlignment" Value="Stretch" />
-            <Setter Property="MinHeight" Value="64" />
-            <Setter Property="Padding" Value="8" />
+            <Setter Property="MinHeight" Value="76" />
+            <Setter Property="Padding" Value="8,12" />
             <Setter Property="CornerRadius" Value="16" />
             <Setter Property="Background" Value="{ThemeResource IslandCardBrush}" />
             <Setter Property="BorderBrush" Value="{ThemeResource IslandSpecularBorderBrush}" />
@@ -33,9 +33,8 @@
         <Style x:Key="QuickPrimaryButtonStyle" TargetType="Button">
             <Setter Property="Background" Value="{ThemeResource IslandAccentBrush}" />
             <Setter Property="Foreground" Value="{ThemeResource IslandOnAccentBrush}" />
-            <Setter Property="BorderBrush" Value="{ThemeResource IslandBorderBrush}" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="16" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="12" />
             <Setter Property="Padding" Value="16,8" />
             <Setter Property="FontSize" Value="13" />
             <Setter Property="FontWeight" Value="SemiBold" />
@@ -46,378 +45,423 @@
             <Setter Property="Foreground" Value="{ThemeResource IslandTextPrimaryBrush}" />
             <Setter Property="BorderBrush" Value="{ThemeResource IslandBorderBrush}" />
             <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="16" />
+            <Setter Property="CornerRadius" Value="12" />
             <Setter Property="Padding" Value="16,8" />
             <Setter Property="FontSize" Value="13" />
             <Setter Property="FontWeight" Value="Medium" />
         </Style>
     </UserControl.Resources>
 
-    <Grid RowSpacing="16">
+    <Grid RowSpacing="12">
         <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <!-- Header -->
-        <Grid Grid.Row="0" ColumnSpacing="8">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
-
-            <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="4">
-                <TextBlock
-                    Text="Quick Launch"
-                    FontSize="16"
-                    FontWeight="SemiBold"
-                    Foreground="{ThemeResource IslandTextPrimaryBrush}" />
-                <TextBlock
-                    x:Name="SummaryText"
-                    Text="8 built-in tools"
-                    FontSize="11"
-                    Foreground="{ThemeResource IslandTextTertiaryBrush}" />
-            </StackPanel>
-
-            <Button
-                x:Name="ToggleAddButton"
-                Grid.Column="1"
-                Style="{StaticResource QuickPrimaryButtonStyle}"
-                Click="OnToggleAddClick"
-                VerticalAlignment="Center"
-                AutomationProperties.Name="Add custom shortcut"
-                ToolTipService.ToolTip="Add a custom app or folder path">
-                <StackPanel Orientation="Horizontal" Spacing="8">
-                    <FontIcon Glyph="&#xE710;" FontSize="11" />
-                    <TextBlock Text="Add" FontSize="13" FontWeight="SemiBold" />
-                </StackPanel>
-            </Button>
-        </Grid>
-
-        <!-- Collapsible Add Custom Shortcut Card -->
+        <!-- Header Card -->
         <Border
-            x:Name="AddPanel"
-            Grid.Row="1"
-            Visibility="Collapsed"
+            Grid.Row="0"
             Background="{ThemeResource IslandCardBrush}"
             BorderBrush="{ThemeResource IslandSpecularBorderBrush}"
             BorderThickness="1"
             CornerRadius="16"
-            Padding="16">
-            <StackPanel Spacing="8">
-                <TextBlock
-                    Text="Add app, folder, or URI"
-                    FontSize="13"
-                    FontWeight="SemiBold"
-                    Foreground="{ThemeResource IslandTextPrimaryBrush}" />
-
-                <TextBox
-                    x:Name="CustomLabelBox"
-                    Header="Name (optional)"
-                    PlaceholderText="e.g. Projects"
-                    FontSize="13"
-                    Background="{ThemeResource IslandSubtleBrush}"
-                    BorderBrush="{ThemeResource IslandBorderBrush}"
-                    BorderThickness="1"
-                    Foreground="{ThemeResource IslandTextPrimaryBrush}"
-                    CornerRadius="8"
-                    Padding="8"
-                    KeyDown="OnAddInputKeyDown" />
-
-                <TextBox
-                    x:Name="CustomPathBox"
-                    Header="Path or command"
-                    PlaceholderText="C:\Folder or app.exe"
-                    FontSize="13"
-                    Background="{ThemeResource IslandSubtleBrush}"
-                    BorderBrush="{ThemeResource IslandBorderBrush}"
-                    BorderThickness="1"
-                    Foreground="{ThemeResource IslandTextPrimaryBrush}"
-                    CornerRadius="8"
-                    Padding="8"
-                    KeyDown="OnAddInputKeyDown" />
-
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
-                    <Button
-                        Content="Cancel"
-                        Style="{StaticResource QuickSubtleButtonStyle}"
-                        Click="OnCancelAddClick" />
-                    <Button
-                        Content="Save"
-                        Style="{StaticResource QuickPrimaryButtonStyle}"
-                        Click="OnSaveCustomClick" />
-                </StackPanel>
-            </StackPanel>
-        </Border>
-
-        <!-- 8 Built-in Windows Tools (4 x 2 Grid) -->
-        <StackPanel Grid.Row="2" Spacing="8">
-            <TextBlock
-                Text="Windows tools"
-                FontSize="11"
-                FontWeight="SemiBold"
-                Foreground="{ThemeResource IslandTextTertiaryBrush}" />
-
-            <Grid RowSpacing="8" ColumnSpacing="8">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                </Grid.RowDefinitions>
+            Padding="16,12">
+            <Grid ColumnSpacing="12">
                 <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
 
-                <Button
-                    Grid.Row="0"
+                <Border
                     Grid.Column="0"
-                    Tag="terminal"
-                    Style="{StaticResource LaunchTileButtonStyle}"
-                    Click="OnBuiltInLaunchClick"
-                    AutomationProperties.Name="Launch Terminal"
-                    ToolTipService.ToolTip="Terminal">
-                    <StackPanel Spacing="8" HorizontalAlignment="Center">
-                        <FontIcon Glyph="&#xE756;" FontSize="16" Foreground="{ThemeResource IslandAccentBrush}" />
-                        <TextBlock Text="Terminal" FontSize="11" TextAlignment="Center" TextTrimming="CharacterEllipsis" MaxLines="1" />
-                    </StackPanel>
-                </Button>
+                    Width="32"
+                    Height="32"
+                    CornerRadius="8"
+                    Background="{ThemeResource IslandSubtleBrush}"
+                    BorderBrush="{ThemeResource IslandBorderBrush}"
+                    BorderThickness="1"
+                    VerticalAlignment="Center">
+                    <FontIcon Glyph="&#xE71D;" FontSize="16" Foreground="{ThemeResource IslandAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                    <TextBlock
+                        Text="Quick Launch"
+                        FontSize="16"
+                        FontWeight="SemiBold"
+                        Foreground="{ThemeResource IslandTextPrimaryBrush}" />
+                    <TextBlock
+                        x:Name="SummaryText"
+                        Text="8 built-in tools"
+                        FontSize="11"
+                        Foreground="{ThemeResource IslandTextTertiaryBrush}"
+                        Typography.NumeralAlignment="Tabular" />
+                </StackPanel>
 
                 <Button
-                    Grid.Row="0"
-                    Grid.Column="1"
-                    Tag="notepad"
-                    Style="{StaticResource LaunchTileButtonStyle}"
-                    Click="OnBuiltInLaunchClick"
-                    AutomationProperties.Name="Launch Notepad"
-                    ToolTipService.ToolTip="Notepad">
-                    <StackPanel Spacing="8" HorizontalAlignment="Center">
-                        <FontIcon Glyph="&#xE70B;" FontSize="16" Foreground="{ThemeResource IslandAccentBrush}" />
-                        <TextBlock Text="Notepad" FontSize="11" TextAlignment="Center" TextTrimming="CharacterEllipsis" MaxLines="1" />
-                    </StackPanel>
-                </Button>
-
-                <Button
-                    Grid.Row="0"
+                    x:Name="ToggleAddButton"
                     Grid.Column="2"
-                    Tag="calculator"
-                    Style="{StaticResource LaunchTileButtonStyle}"
-                    Click="OnBuiltInLaunchClick"
-                    AutomationProperties.Name="Launch Calculator"
-                    ToolTipService.ToolTip="Calculator">
-                    <StackPanel Spacing="8" HorizontalAlignment="Center">
-                        <FontIcon Glyph="&#xE8EF;" FontSize="16" Foreground="{ThemeResource IslandAccentBrush}" />
-                        <TextBlock Text="Calculator" FontSize="11" TextAlignment="Center" TextTrimming="CharacterEllipsis" MaxLines="1" />
-                    </StackPanel>
-                </Button>
-
-                <Button
-                    Grid.Row="0"
-                    Grid.Column="3"
-                    Tag="explorer"
-                    Style="{StaticResource LaunchTileButtonStyle}"
-                    Click="OnBuiltInLaunchClick"
-                    AutomationProperties.Name="Launch File Explorer"
-                    ToolTipService.ToolTip="File Explorer">
-                    <StackPanel Spacing="8" HorizontalAlignment="Center">
-                        <FontIcon Glyph="&#xE8B7;" FontSize="16" Foreground="{ThemeResource IslandAccentBrush}" />
-                        <TextBlock Text="File Explorer" FontSize="11" TextAlignment="Center" TextTrimming="CharacterEllipsis" MaxLines="1" />
-                    </StackPanel>
-                </Button>
-
-                <Button
-                    Grid.Row="1"
-                    Grid.Column="0"
-                    Tag="taskmgr"
-                    Style="{StaticResource LaunchTileButtonStyle}"
-                    Click="OnBuiltInLaunchClick"
-                    AutomationProperties.Name="Launch Task Manager"
-                    ToolTipService.ToolTip="Task Manager">
-                    <StackPanel Spacing="8" HorizontalAlignment="Center">
-                        <FontIcon Glyph="&#xE9D9;" FontSize="16" Foreground="{ThemeResource IslandAccentBrush}" />
-                        <TextBlock Text="Task Manager" FontSize="11" TextAlignment="Center" TextTrimming="CharacterEllipsis" MaxLines="1" />
-                    </StackPanel>
-                </Button>
-
-                <Button
-                    Grid.Row="1"
-                    Grid.Column="1"
-                    Tag="settings"
-                    Style="{StaticResource LaunchTileButtonStyle}"
-                    Click="OnBuiltInLaunchClick"
-                    AutomationProperties.Name="Launch Settings"
-                    ToolTipService.ToolTip="Settings">
-                    <StackPanel Spacing="8" HorizontalAlignment="Center">
-                        <FontIcon Glyph="&#xE713;" FontSize="16" Foreground="{ThemeResource IslandAccentBrush}" />
-                        <TextBlock Text="Settings" FontSize="11" TextAlignment="Center" TextTrimming="CharacterEllipsis" MaxLines="1" />
-                    </StackPanel>
-                </Button>
-
-                <Button
-                    Grid.Row="1"
-                    Grid.Column="2"
-                    Tag="snipping"
-                    Style="{StaticResource LaunchTileButtonStyle}"
-                    Click="OnBuiltInLaunchClick"
-                    AutomationProperties.Name="Launch Snipping Tool"
-                    ToolTipService.ToolTip="Snipping Tool">
-                    <StackPanel Spacing="8" HorizontalAlignment="Center">
-                        <FontIcon Glyph="&#xE722;" FontSize="16" Foreground="{ThemeResource IslandAccentBrush}" />
-                        <TextBlock Text="Snipping Tool" FontSize="11" TextAlignment="Center" TextTrimming="CharacterEllipsis" MaxLines="1" />
-                    </StackPanel>
-                </Button>
-
-                <Button
-                    Grid.Row="1"
-                    Grid.Column="3"
-                    Tag="control"
-                    Style="{StaticResource LaunchTileButtonStyle}"
-                    Click="OnBuiltInLaunchClick"
-                    AutomationProperties.Name="Launch Control Panel"
-                    ToolTipService.ToolTip="Control Panel">
-                    <StackPanel Spacing="8" HorizontalAlignment="Center">
-                        <FontIcon Glyph="&#xE90F;" FontSize="16" Foreground="{ThemeResource IslandAccentBrush}" />
-                        <TextBlock Text="Control Panel" FontSize="11" TextAlignment="Center" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                    Style="{StaticResource QuickPrimaryButtonStyle}"
+                    Click="OnToggleAddClick"
+                    VerticalAlignment="Center"
+                    AutomationProperties.Name="Add custom shortcut"
+                    ToolTipService.ToolTip="Add a custom app or folder path">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon Glyph="&#xE710;" FontSize="11" />
+                        <TextBlock Text="Add" FontSize="13" FontWeight="SemiBold" />
                     </StackPanel>
                 </Button>
             </Grid>
-        </StackPanel>
+        </Border>
 
-        <!-- Custom Shortcuts List -->
-        <Grid Grid.Row="3" RowSpacing="8">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="*" />
-            </Grid.RowDefinitions>
+        <!-- Scrollable Body: Add Form + Built-in Tools + Custom Shortcuts -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Spacing="16">
+                <!-- Collapsible Add Custom Shortcut Card -->
+                <Border
+                    x:Name="AddPanel"
+                    Visibility="Collapsed"
+                    Background="{ThemeResource IslandCardBrush}"
+                    BorderBrush="{ThemeResource IslandSpecularBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="16"
+                    Padding="16">
+                    <StackPanel Spacing="12">
+                        <TextBlock
+                            Text="Add app, folder, or URI"
+                            FontSize="13"
+                            FontWeight="SemiBold"
+                            Foreground="{ThemeResource IslandTextPrimaryBrush}" />
 
-            <Grid Grid.Row="0">
-                <TextBlock
-                    Text="Custom shortcuts"
-                    FontSize="11"
-                    FontWeight="SemiBold"
-                    Foreground="{ThemeResource IslandTextTertiaryBrush}"
-                    VerticalAlignment="Center" />
-                <TextBlock
-                    x:Name="CustomCountText"
-                    Text="0"
-                    FontSize="11"
-                    Foreground="{ThemeResource IslandTextTertiaryBrush}"
-                    HorizontalAlignment="Right"
-                    VerticalAlignment="Center" />
-            </Grid>
-
-            <Border
-                x:Name="EmptyCustomCard"
-                Grid.Row="1"
-                Background="{ThemeResource IslandSubtleBrush}"
-                BorderBrush="{ThemeResource IslandBorderBrush}"
-                BorderThickness="1"
-                CornerRadius="16"
-                Padding="16"
-                VerticalAlignment="Top">
-                <TextBlock
-                    Text="Add an app or folder path to keep it one click away."
-                    FontSize="13"
-                    Foreground="{ThemeResource IslandTextSecondaryBrush}"
-                    TextWrapping="Wrap"
-                    TextAlignment="Center" />
-            </Border>
-
-            <ListView
-                x:Name="CustomItemsListView"
-                Grid.Row="1"
-                SelectionMode="None"
-                Visibility="Collapsed">
-                <ListView.ItemContainerStyle>
-                    <Style TargetType="ListViewItem">
-                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-                        <Setter Property="Padding" Value="0" />
-                        <Setter Property="Margin" Value="0,0,0,8" />
-                        <Setter Property="MinHeight" Value="0" />
-                    </Style>
-                </ListView.ItemContainerStyle>
-                <ListView.ItemTemplate>
-                    <DataTemplate x:DataType="local:CustomLaunchItem">
-                        <Border
-                            Background="{ThemeResource IslandCardBrush}"
-                            BorderBrush="{ThemeResource IslandSpecularBorderBrush}"
+                        <TextBox
+                            x:Name="CustomLabelBox"
+                            Header="Name (optional)"
+                            PlaceholderText="Projects"
+                            FontSize="13"
+                            Background="{ThemeResource IslandSubtleBrush}"
+                            BorderBrush="{ThemeResource IslandBorderBrush}"
                             BorderThickness="1"
-                            CornerRadius="16"
-                            Padding="8">
-                            <Grid ColumnSpacing="8">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
+                            Foreground="{ThemeResource IslandTextPrimaryBrush}"
+                            CornerRadius="8"
+                            Padding="12,8"
+                            KeyDown="OnAddInputKeyDown" />
 
-                                <Button
-                                    Grid.Column="0"
-                                    Tag="{x:Bind Id}"
-                                    Click="OnCustomLaunchClick"
-                                    HorizontalAlignment="Stretch"
-                                    HorizontalContentAlignment="Left"
-                                    Background="Transparent"
-                                    BorderThickness="0"
-                                    Padding="8,4"
-                                    CornerRadius="8"
-                                    ToolTipService.ToolTip="{x:Bind TargetPath}"
-                                    AutomationProperties.Name="{x:Bind LaunchAutomationName}">
+                        <TextBox
+                            x:Name="CustomPathBox"
+                            Header="Path or command"
+                            PlaceholderText="C:\Folder or app.exe"
+                            FontSize="13"
+                            Background="{ThemeResource IslandSubtleBrush}"
+                            BorderBrush="{ThemeResource IslandBorderBrush}"
+                            BorderThickness="1"
+                            Foreground="{ThemeResource IslandTextPrimaryBrush}"
+                            CornerRadius="8"
+                            Padding="12,8"
+                            KeyDown="OnAddInputKeyDown" />
+
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+                            <Button
+                                Content="Cancel"
+                                Style="{StaticResource QuickSubtleButtonStyle}"
+                                Click="OnCancelAddClick" />
+                            <Button
+                                Content="Save"
+                                Style="{StaticResource QuickPrimaryButtonStyle}"
+                                Click="OnSaveCustomClick" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- 8 Built-in Windows Tools (4 x 2 Grid) -->
+                <StackPanel Spacing="8">
+                    <TextBlock
+                        Text="Windows tools"
+                        FontSize="11"
+                        FontWeight="SemiBold"
+                        Foreground="{ThemeResource IslandTextTertiaryBrush}" />
+
+                    <Grid RowSpacing="8" ColumnSpacing="8">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <Button
+                            Grid.Row="0"
+                            Grid.Column="0"
+                            Tag="terminal"
+                            Style="{StaticResource LaunchTileButtonStyle}"
+                            Click="OnBuiltInLaunchClick"
+                            AutomationProperties.Name="Launch Terminal"
+                            ToolTipService.ToolTip="Terminal">
+                            <StackPanel Spacing="8" HorizontalAlignment="Center">
+                                <Border Width="32" Height="32" CornerRadius="8" Background="{ThemeResource IslandSubtleBrush}" BorderBrush="{ThemeResource IslandBorderBrush}" BorderThickness="1" HorizontalAlignment="Center">
+                                    <FontIcon Glyph="&#xE756;" FontSize="16" Foreground="{ThemeResource IslandAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <TextBlock Text="Terminal" FontSize="11" Foreground="{ThemeResource IslandTextSecondaryBrush}" TextAlignment="Center" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                            </StackPanel>
+                        </Button>
+
+                        <Button
+                            Grid.Row="0"
+                            Grid.Column="1"
+                            Tag="notepad"
+                            Style="{StaticResource LaunchTileButtonStyle}"
+                            Click="OnBuiltInLaunchClick"
+                            AutomationProperties.Name="Launch Notepad"
+                            ToolTipService.ToolTip="Notepad">
+                            <StackPanel Spacing="8" HorizontalAlignment="Center">
+                                <Border Width="32" Height="32" CornerRadius="8" Background="{ThemeResource IslandSubtleBrush}" BorderBrush="{ThemeResource IslandBorderBrush}" BorderThickness="1" HorizontalAlignment="Center">
+                                    <FontIcon Glyph="&#xE70B;" FontSize="16" Foreground="{ThemeResource IslandAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <TextBlock Text="Notepad" FontSize="11" Foreground="{ThemeResource IslandTextSecondaryBrush}" TextAlignment="Center" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                            </StackPanel>
+                        </Button>
+
+                        <Button
+                            Grid.Row="0"
+                            Grid.Column="2"
+                            Tag="calculator"
+                            Style="{StaticResource LaunchTileButtonStyle}"
+                            Click="OnBuiltInLaunchClick"
+                            AutomationProperties.Name="Launch Calculator"
+                            ToolTipService.ToolTip="Calculator">
+                            <StackPanel Spacing="8" HorizontalAlignment="Center">
+                                <Border Width="32" Height="32" CornerRadius="8" Background="{ThemeResource IslandSubtleBrush}" BorderBrush="{ThemeResource IslandBorderBrush}" BorderThickness="1" HorizontalAlignment="Center">
+                                    <FontIcon Glyph="&#xE8EF;" FontSize="16" Foreground="{ThemeResource IslandAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <TextBlock Text="Calculator" FontSize="11" Foreground="{ThemeResource IslandTextSecondaryBrush}" TextAlignment="Center" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                            </StackPanel>
+                        </Button>
+
+                        <Button
+                            Grid.Row="0"
+                            Grid.Column="3"
+                            Tag="explorer"
+                            Style="{StaticResource LaunchTileButtonStyle}"
+                            Click="OnBuiltInLaunchClick"
+                            AutomationProperties.Name="Launch File Explorer"
+                            ToolTipService.ToolTip="File Explorer">
+                            <StackPanel Spacing="8" HorizontalAlignment="Center">
+                                <Border Width="32" Height="32" CornerRadius="8" Background="{ThemeResource IslandSubtleBrush}" BorderBrush="{ThemeResource IslandBorderBrush}" BorderThickness="1" HorizontalAlignment="Center">
+                                    <FontIcon Glyph="&#xE838;" FontSize="16" Foreground="{ThemeResource IslandAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <TextBlock Text="File Explorer" FontSize="11" Foreground="{ThemeResource IslandTextSecondaryBrush}" TextAlignment="Center" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                            </StackPanel>
+                        </Button>
+
+                        <Button
+                            Grid.Row="1"
+                            Grid.Column="0"
+                            Tag="taskmgr"
+                            Style="{StaticResource LaunchTileButtonStyle}"
+                            Click="OnBuiltInLaunchClick"
+                            AutomationProperties.Name="Launch Task Manager"
+                            ToolTipService.ToolTip="Task Manager">
+                            <StackPanel Spacing="8" HorizontalAlignment="Center">
+                                <Border Width="32" Height="32" CornerRadius="8" Background="{ThemeResource IslandSubtleBrush}" BorderBrush="{ThemeResource IslandBorderBrush}" BorderThickness="1" HorizontalAlignment="Center">
+                                    <FontIcon Glyph="&#xE9D9;" FontSize="16" Foreground="{ThemeResource IslandAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <TextBlock Text="Task Manager" FontSize="11" Foreground="{ThemeResource IslandTextSecondaryBrush}" TextAlignment="Center" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                            </StackPanel>
+                        </Button>
+
+                        <Button
+                            Grid.Row="1"
+                            Grid.Column="1"
+                            Tag="settings"
+                            Style="{StaticResource LaunchTileButtonStyle}"
+                            Click="OnBuiltInLaunchClick"
+                            AutomationProperties.Name="Launch Settings"
+                            ToolTipService.ToolTip="Settings">
+                            <StackPanel Spacing="8" HorizontalAlignment="Center">
+                                <Border Width="32" Height="32" CornerRadius="8" Background="{ThemeResource IslandSubtleBrush}" BorderBrush="{ThemeResource IslandBorderBrush}" BorderThickness="1" HorizontalAlignment="Center">
+                                    <FontIcon Glyph="&#xE713;" FontSize="16" Foreground="{ThemeResource IslandAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <TextBlock Text="Settings" FontSize="11" Foreground="{ThemeResource IslandTextSecondaryBrush}" TextAlignment="Center" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                            </StackPanel>
+                        </Button>
+
+                        <Button
+                            Grid.Row="1"
+                            Grid.Column="2"
+                            Tag="snipping"
+                            Style="{StaticResource LaunchTileButtonStyle}"
+                            Click="OnBuiltInLaunchClick"
+                            AutomationProperties.Name="Launch Snipping Tool"
+                            ToolTipService.ToolTip="Snipping Tool">
+                            <StackPanel Spacing="8" HorizontalAlignment="Center">
+                                <Border Width="32" Height="32" CornerRadius="8" Background="{ThemeResource IslandSubtleBrush}" BorderBrush="{ThemeResource IslandBorderBrush}" BorderThickness="1" HorizontalAlignment="Center">
+                                    <FontIcon Glyph="&#xE722;" FontSize="16" Foreground="{ThemeResource IslandAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <TextBlock Text="Snipping Tool" FontSize="11" Foreground="{ThemeResource IslandTextSecondaryBrush}" TextAlignment="Center" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                            </StackPanel>
+                        </Button>
+
+                        <Button
+                            Grid.Row="1"
+                            Grid.Column="3"
+                            Tag="control"
+                            Style="{StaticResource LaunchTileButtonStyle}"
+                            Click="OnBuiltInLaunchClick"
+                            AutomationProperties.Name="Launch Control Panel"
+                            ToolTipService.ToolTip="Control Panel">
+                            <StackPanel Spacing="8" HorizontalAlignment="Center">
+                                <Border Width="32" Height="32" CornerRadius="8" Background="{ThemeResource IslandSubtleBrush}" BorderBrush="{ThemeResource IslandBorderBrush}" BorderThickness="1" HorizontalAlignment="Center">
+                                    <FontIcon Glyph="&#xE90F;" FontSize="16" Foreground="{ThemeResource IslandAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <TextBlock Text="Control Panel" FontSize="11" Foreground="{ThemeResource IslandTextSecondaryBrush}" TextAlignment="Center" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+                </StackPanel>
+
+                <!-- Custom Shortcuts List -->
+                <StackPanel Spacing="8">
+                    <Grid>
+                        <TextBlock
+                            Text="Custom shortcuts"
+                            FontSize="11"
+                            FontWeight="SemiBold"
+                            Foreground="{ThemeResource IslandTextTertiaryBrush}"
+                            VerticalAlignment="Center" />
+                        <TextBlock
+                            x:Name="CustomCountText"
+                            Text="0"
+                            FontSize="11"
+                            Foreground="{ThemeResource IslandTextTertiaryBrush}"
+                            Typography.NumeralAlignment="Tabular"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Center" />
+                    </Grid>
+
+                    <Border
+                        x:Name="EmptyCustomCard"
+                        Background="{ThemeResource IslandCardBrush}"
+                        BorderBrush="{ThemeResource IslandSpecularBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="16"
+                        Padding="16">
+                        <TextBlock
+                            Text="Add an app or folder path to keep it one click away."
+                            FontSize="13"
+                            Foreground="{ThemeResource IslandTextSecondaryBrush}"
+                            TextWrapping="Wrap"
+                            TextAlignment="Center" />
+                    </Border>
+
+                    <ListView
+                        x:Name="CustomItemsListView"
+                        SelectionMode="None"
+                        ScrollViewer.VerticalScrollMode="Disabled"
+                        ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                        Visibility="Collapsed">
+                        <ListView.ItemContainerStyle>
+                            <Style TargetType="ListViewItem">
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                <Setter Property="Padding" Value="0" />
+                                <Setter Property="Margin" Value="0,0,0,8" />
+                                <Setter Property="MinHeight" Value="0" />
+                            </Style>
+                        </ListView.ItemContainerStyle>
+                        <ListView.ItemTemplate>
+                            <DataTemplate x:DataType="local:CustomLaunchItem">
+                                <Border
+                                    Background="{ThemeResource IslandCardBrush}"
+                                    BorderBrush="{ThemeResource IslandSpecularBorderBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="16"
+                                    Padding="8">
                                     <Grid ColumnSpacing="8">
                                         <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto" />
                                             <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
                                         </Grid.ColumnDefinitions>
 
-                                        <FontIcon
+                                        <Button
                                             Grid.Column="0"
-                                            Glyph="{x:Bind IconGlyph}"
-                                            FontSize="16"
-                                            Foreground="{ThemeResource IslandAccentBrush}"
-                                            VerticalAlignment="Center" />
+                                            Tag="{x:Bind Id}"
+                                            Click="OnCustomLaunchClick"
+                                            HorizontalAlignment="Stretch"
+                                            HorizontalContentAlignment="Left"
+                                            Background="Transparent"
+                                            BorderThickness="0"
+                                            Padding="8,4"
+                                            CornerRadius="8"
+                                            ToolTipService.ToolTip="{x:Bind TargetPath}"
+                                            AutomationProperties.Name="{x:Bind LaunchAutomationName}">
+                                            <Grid ColumnSpacing="12">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
 
-                                        <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
-                                            <TextBlock
-                                                Text="{x:Bind Name}"
-                                                FontSize="13"
-                                                FontWeight="SemiBold"
-                                                Foreground="{ThemeResource IslandTextPrimaryBrush}"
-                                                TextTrimming="CharacterEllipsis"
-                                                MaxLines="1" />
-                                            <TextBlock
-                                                Text="{x:Bind TargetPath}"
-                                                FontSize="11"
-                                                Foreground="{ThemeResource IslandTextTertiaryBrush}"
-                                                TextTrimming="CharacterEllipsis"
-                                                MaxLines="1" />
-                                        </StackPanel>
+                                                <Border
+                                                    Grid.Column="0"
+                                                    Width="32"
+                                                    Height="32"
+                                                    CornerRadius="8"
+                                                    Background="{ThemeResource IslandSubtleBrush}"
+                                                    BorderBrush="{ThemeResource IslandBorderBrush}"
+                                                    BorderThickness="1"
+                                                    VerticalAlignment="Center">
+                                                    <FontIcon
+                                                        Glyph="{x:Bind IconGlyph}"
+                                                        FontSize="16"
+                                                        Foreground="{ThemeResource IslandAccentBrush}"
+                                                        HorizontalAlignment="Center"
+                                                        VerticalAlignment="Center" />
+                                                </Border>
+
+                                                <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                                    <TextBlock
+                                                        Text="{x:Bind Name}"
+                                                        FontSize="13"
+                                                        FontWeight="SemiBold"
+                                                        Foreground="{ThemeResource IslandTextPrimaryBrush}"
+                                                        TextTrimming="CharacterEllipsis"
+                                                        MaxLines="1" />
+                                                    <TextBlock
+                                                        Text="{x:Bind TargetPath}"
+                                                        FontSize="11"
+                                                        Foreground="{ThemeResource IslandTextTertiaryBrush}"
+                                                        TextTrimming="CharacterEllipsis"
+                                                        MaxLines="1" />
+                                                </StackPanel>
+                                            </Grid>
+                                        </Button>
+
+                                        <Button
+                                            Grid.Column="1"
+                                            Tag="{x:Bind Id}"
+                                            Style="{StaticResource QuickIconActionButtonStyle}"
+                                            Click="OnRemoveCustomClick"
+                                            VerticalAlignment="Center"
+                                            ToolTipService.ToolTip="Remove shortcut"
+                                            AutomationProperties.Name="{x:Bind RemoveAutomationName}">
+                                            <FontIcon Glyph="&#xE74D;" FontSize="13" />
+                                        </Button>
                                     </Grid>
-                                </Button>
-
-                                <Button
-                                    Grid.Column="1"
-                                    Tag="{x:Bind Id}"
-                                    Style="{StaticResource QuickIconActionButtonStyle}"
-                                    Click="OnRemoveCustomClick"
-                                    VerticalAlignment="Center"
-                                    ToolTipService.ToolTip="Remove shortcut"
-                                    AutomationProperties.Name="{x:Bind RemoveAutomationName}">
-                                    <FontIcon Glyph="&#xE74D;" FontSize="13" />
-                                </Button>
-                            </Grid>
-                        </Border>
-                    </DataTemplate>
-                </ListView.ItemTemplate>
-            </ListView>
-        </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
 
         <!-- Inline Status Message -->
         <TextBlock
             x:Name="StatusText"
-            Grid.Row="4"
+            Grid.Row="2"
             Visibility="Collapsed"
             FontSize="11"
             Foreground="{ThemeResource IslandTextSecondaryBrush}"

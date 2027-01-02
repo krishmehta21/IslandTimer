@@ -22,46 +22,49 @@
         </Style>
 
         <Style x:Key="CalcOperatorButtonStyle" TargetType="Button" BasedOn="{StaticResource CalcKeyButtonStyle}">
+            <Setter Property="Background" Value="{ThemeResource IslandWarmCardBrush}" />
+            <Setter Property="BorderBrush" Value="{ThemeResource IslandSpecularBorderBrush}" />
             <Setter Property="Foreground" Value="{ThemeResource IslandAccentBrush}" />
-            <Setter Property="FontSize" Value="18" />
+            <Setter Property="FontSize" Value="16" />
             <Setter Property="FontWeight" Value="SemiBold" />
         </Style>
 
         <Style x:Key="CalcUtilityButtonStyle" TargetType="Button" BasedOn="{StaticResource CalcKeyButtonStyle}">
+            <Setter Property="Background" Value="{ThemeResource IslandSubtleBrush}" />
             <Setter Property="Foreground" Value="{ThemeResource IslandTextSecondaryBrush}" />
-            <Setter Property="FontSize" Value="15" />
+            <Setter Property="FontSize" Value="13" />
         </Style>
 
         <Style x:Key="CalcEqualsButtonStyle" TargetType="Button" BasedOn="{StaticResource CalcKeyButtonStyle}">
             <Setter Property="Background" Value="{ThemeResource IslandAccentBrush}" />
             <Setter Property="Foreground" Value="{ThemeResource IslandOnAccentBrush}" />
-            <Setter Property="BorderBrush" Value="{ThemeResource IslandBorderBrush}" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="FontSize" Value="18" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="FontSize" Value="16" />
             <Setter Property="FontWeight" Value="SemiBold" />
         </Style>
     </UserControl.Resources>
 
-    <Grid RowSpacing="12" Padding="2">
+    <Grid RowSpacing="12">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <!-- Expression + Large Tabular Hero Result Display Card -->
+        <!-- Spacious Glass Display Card (13px expression + 28px tabular result) -->
         <Border
             Grid.Row="0"
             Background="{ThemeResource IslandCardBrush}"
-            BorderBrush="{ThemeResource IslandBorderBrush}"
+            BorderBrush="{ThemeResource IslandSpecularBorderBrush}"
             BorderThickness="1"
             CornerRadius="16"
-            Padding="16,14">
-            <StackPanel Spacing="6">
+            Padding="16,16">
+            <StackPanel Spacing="8">
                 <TextBlock
                     x:Name="ExpressionText"
-                    MinHeight="18"
+                    MinHeight="20"
                     Foreground="{ThemeResource IslandTextTertiaryBrush}"
                     FontSize="13"
+                    LineHeight="18"
                     HorizontalAlignment="Right"
                     TextAlignment="Right"
                     TextTrimming="CharacterEllipsis"
@@ -72,8 +75,9 @@
                     Text="0"
                     Foreground="{ThemeResource IslandTextPrimaryBrush}"
                     FontFamily="Segoe UI Variable Display, Segoe UI"
-                    FontSize="36"
+                    FontSize="28"
                     FontWeight="SemiBold"
+                    LineHeight="34"
                     HorizontalAlignment="Right"
                     TextAlignment="Right"
                     TextTrimming="CharacterEllipsis"
@@ -82,7 +86,7 @@
             </StackPanel>
         </Border>
 
-        <!-- Crisp Rounded Keypad (4x5) -->
+        <!-- Tactile Rounded Keypad (4x5, 8px spacing) -->
         <Grid
             Grid.Row="1"
             RowSpacing="8"
@@ -102,34 +106,36 @@
             </Grid.ColumnDefinitions>
 
             <!-- Row 0: C, (, ), ÷ -->
-            <Button Grid.Row="0" Grid.Column="0" Content="C" Style="{StaticResource CalcUtilityButtonStyle}" Click="OnClearClick" />
-            <Button Grid.Row="0" Grid.Column="1" Content="(" Style="{StaticResource CalcUtilityButtonStyle}" Tag="(" Click="OnTokenClick" />
-            <Button Grid.Row="0" Grid.Column="2" Content=")" Style="{StaticResource CalcUtilityButtonStyle}" Tag=")" Click="OnTokenClick" />
-            <Button Grid.Row="0" Grid.Column="3" Content="÷" Style="{StaticResource CalcOperatorButtonStyle}" Tag="÷" Click="OnOperatorClick" />
+            <Button Grid.Row="0" Grid.Column="0" Content="C" Style="{StaticResource CalcUtilityButtonStyle}" AutomationProperties.Name="Clear" Click="OnClearClick" />
+            <Button Grid.Row="0" Grid.Column="1" Content="(" Style="{StaticResource CalcUtilityButtonStyle}" AutomationProperties.Name="Open parenthesis" Tag="(" Click="OnTokenClick" />
+            <Button Grid.Row="0" Grid.Column="2" Content=")" Style="{StaticResource CalcUtilityButtonStyle}" AutomationProperties.Name="Close parenthesis" Tag=")" Click="OnTokenClick" />
+            <Button Grid.Row="0" Grid.Column="3" Content="÷" Style="{StaticResource CalcOperatorButtonStyle}" AutomationProperties.Name="Divide" Tag="÷" Click="OnOperatorClick" />
 
             <!-- Row 1: 7, 8, 9, × -->
-            <Button Grid.Row="1" Grid.Column="0" Content="7" Style="{StaticResource CalcKeyButtonStyle}" Tag="7" Click="OnTokenClick" />
-            <Button Grid.Row="1" Grid.Column="1" Content="8" Style="{StaticResource CalcKeyButtonStyle}" Tag="8" Click="OnTokenClick" />
-            <Button Grid.Row="1" Grid.Column="2" Content="9" Style="{StaticResource CalcKeyButtonStyle}" Tag="9" Click="OnTokenClick" />
-            <Button Grid.Row="1" Grid.Column="3" Content="×" Style="{StaticResource CalcOperatorButtonStyle}" Tag="×" Click="OnOperatorClick" />
+            <Button Grid.Row="1" Grid.Column="0" Content="7" Style="{StaticResource CalcKeyButtonStyle}" Typography.NumeralAlignment="Tabular" Tag="7" Click="OnTokenClick" />
+            <Button Grid.Row="1" Grid.Column="1" Content="8" Style="{StaticResource CalcKeyButtonStyle}" Typography.NumeralAlignment="Tabular" Tag="8" Click="OnTokenClick" />
+            <Button Grid.Row="1" Grid.Column="2" Content="9" Style="{StaticResource CalcKeyButtonStyle}" Typography.NumeralAlignment="Tabular" Tag="9" Click="OnTokenClick" />
+            <Button Grid.Row="1" Grid.Column="3" Content="×" Style="{StaticResource CalcOperatorButtonStyle}" AutomationProperties.Name="Multiply" Tag="×" Click="OnOperatorClick" />
 
             <!-- Row 2: 4, 5, 6, − -->
-            <Button Grid.Row="2" Grid.Column="0" Content="4" Style="{StaticResource CalcKeyButtonStyle}" Tag="4" Click="OnTokenClick" />
-            <Button Grid.Row="2" Grid.Column="1" Content="5" Style="{StaticResource CalcKeyButtonStyle}" Tag="5" Click="OnTokenClick" />
-            <Button Grid.Row="2" Grid.Column="2" Content="6" Style="{StaticResource CalcKeyButtonStyle}" Tag="6" Click="OnTokenClick" />
-            <Button Grid.Row="2" Grid.Column="3" Content="−" Style="{StaticResource CalcOperatorButtonStyle}" Tag="−" Click="OnOperatorClick" />
+            <Button Grid.Row="2" Grid.Column="0" Content="4" Style="{StaticResource CalcKeyButtonStyle}" Typography.NumeralAlignment="Tabular" Tag="4" Click="OnTokenClick" />
+            <Button Grid.Row="2" Grid.Column="1" Content="5" Style="{StaticResource CalcKeyButtonStyle}" Typography.NumeralAlignment="Tabular" Tag="5" Click="OnTokenClick" />
+            <Button Grid.Row="2" Grid.Column="2" Content="6" Style="{StaticResource CalcKeyButtonStyle}" Typography.NumeralAlignment="Tabular" Tag="6" Click="OnTokenClick" />
+            <Button Grid.Row="2" Grid.Column="3" Content="−" Style="{StaticResource CalcOperatorButtonStyle}" AutomationProperties.Name="Subtract" Tag="−" Click="OnOperatorClick" />
 
             <!-- Row 3: 1, 2, 3, + -->
-            <Button Grid.Row="3" Grid.Column="0" Content="1" Style="{StaticResource CalcKeyButtonStyle}" Tag="1" Click="OnTokenClick" />
-            <Button Grid.Row="3" Grid.Column="1" Content="2" Style="{StaticResource CalcKeyButtonStyle}" Tag="2" Click="OnTokenClick" />
-            <Button Grid.Row="3" Grid.Column="2" Content="3" Style="{StaticResource CalcKeyButtonStyle}" Tag="3" Click="OnTokenClick" />
-            <Button Grid.Row="3" Grid.Column="3" Content="+" Style="{StaticResource CalcOperatorButtonStyle}" Tag="+" Click="OnOperatorClick" />
+            <Button Grid.Row="3" Grid.Column="0" Content="1" Style="{StaticResource CalcKeyButtonStyle}" Typography.NumeralAlignment="Tabular" Tag="1" Click="OnTokenClick" />
+            <Button Grid.Row="3" Grid.Column="1" Content="2" Style="{StaticResource CalcKeyButtonStyle}" Typography.NumeralAlignment="Tabular" Tag="2" Click="OnTokenClick" />
+            <Button Grid.Row="3" Grid.Column="2" Content="3" Style="{StaticResource CalcKeyButtonStyle}" Typography.NumeralAlignment="Tabular" Tag="3" Click="OnTokenClick" />
+            <Button Grid.Row="3" Grid.Column="3" Content="+" Style="{StaticResource CalcOperatorButtonStyle}" AutomationProperties.Name="Add" Tag="+" Click="OnOperatorClick" />
 
-            <!-- Row 4: 0, ., ⌫, = -->
-            <Button Grid.Row="4" Grid.Column="0" Content="0" Style="{StaticResource CalcKeyButtonStyle}" Tag="0" Click="OnTokenClick" />
-            <Button Grid.Row="4" Grid.Column="1" Content="." Style="{StaticResource CalcKeyButtonStyle}" Tag="." Click="OnTokenClick" />
-            <Button Grid.Row="4" Grid.Column="2" Content="⌫" Style="{StaticResource CalcUtilityButtonStyle}" AutomationProperties.Name="Backspace" Click="OnBackspaceClick" />
-            <Button Grid.Row="4" Grid.Column="3" Content="=" Style="{StaticResource CalcEqualsButtonStyle}" Click="OnEqualsClick" />
+            <!-- Row 4: 0, ., Backspace, = -->
+            <Button Grid.Row="4" Grid.Column="0" Content="0" Style="{StaticResource CalcKeyButtonStyle}" Typography.NumeralAlignment="Tabular" Tag="0" Click="OnTokenClick" />
+            <Button Grid.Row="4" Grid.Column="1" Content="." Style="{StaticResource CalcKeyButtonStyle}" AutomationProperties.Name="Decimal point" Tag="." Click="OnTokenClick" />
+            <Button Grid.Row="4" Grid.Column="2" Style="{StaticResource CalcUtilityButtonStyle}" AutomationProperties.Name="Backspace" ToolTipService.ToolTip="Backspace" Click="OnBackspaceClick">
+                <FontIcon Glyph="&#xE750;" FontSize="16" />
+            </Button>
+            <Button Grid.Row="4" Grid.Column="3" Content="=" Style="{StaticResource CalcEqualsButtonStyle}" AutomationProperties.Name="Equals" Click="OnEqualsClick" />
         </Grid>
     </Grid>
 </UserControl>

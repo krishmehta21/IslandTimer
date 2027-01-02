@@ -16,6 +16,7 @@
             <Setter Property="FontSize" Value="11" />
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Foreground" Value="{ThemeResource IslandTextTertiaryBrush}" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
         </Style>
 
         <Style x:Key="MetricHeroStyle" TargetType="TextBlock">
@@ -24,6 +25,7 @@
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Foreground" Value="{ThemeResource IslandTextPrimaryBrush}" />
             <Setter Property="Typography.NumeralAlignment" Value="Tabular" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
         </Style>
 
         <Style x:Key="MetricSubStyle" TargetType="TextBlock">
@@ -32,211 +34,266 @@
             <Setter Property="Typography.NumeralAlignment" Value="Tabular" />
             <Setter Property="TextTrimming" Value="CharacterEllipsis" />
         </Style>
+
+        <Style x:Key="SummaryKeyStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Foreground" Value="{ThemeResource IslandTextSecondaryBrush}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+
+        <Style x:Key="SummaryValueStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="Foreground" Value="{ThemeResource IslandTextPrimaryBrush}" />
+            <Setter Property="Typography.NumeralAlignment" Value="Tabular" />
+            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </Style>
     </UserControl.Resources>
 
-    <Grid RowSpacing="12" Padding="0">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="*" />
-            <RowDefinition Height="*" />
-            <RowDefinition Height="Auto" />
-        </Grid.RowDefinitions>
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="*" />
-            <ColumnDefinition Width="*" />
-        </Grid.ColumnDefinitions>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <Grid RowSpacing="12" ColumnSpacing="12">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
 
-        <!-- CPU Card -->
-        <Border Grid.Row="0" Grid.Column="0" Margin="0,0,5,0" Style="{StaticResource MetricCardStyle}">
-            <Grid RowSpacing="6">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="*" />
-                    <RowDefinition Height="Auto" />
-                </Grid.RowDefinitions>
+            <!-- CPU Hero Card -->
+            <Border Grid.Row="0" Grid.Column="0" Style="{StaticResource MetricCardStyle}">
+                <StackPanel Spacing="12">
+                    <Grid ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="CPU" Style="{StaticResource MetricHeaderStyle}" VerticalAlignment="Center" />
+                        <FontIcon Grid.Column="1" Glyph="&#xE950;" FontSize="13" Foreground="{ThemeResource IslandTextTertiaryBrush}" VerticalAlignment="Center" />
+                    </Grid>
 
-                <Grid Grid.Row="0">
-                    <TextBlock Text="CPU" Style="{StaticResource MetricHeaderStyle}" VerticalAlignment="Center" />
-                    <FontIcon Glyph="&#xE950;" FontSize="12" Foreground="{ThemeResource IslandTextSecondaryBrush}" HorizontalAlignment="Right" />
-                </Grid>
+                    <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="CpuPercentText" Grid.Column="0" Text="0%" Style="{StaticResource MetricHeroStyle}" VerticalAlignment="Bottom" />
+                        <Grid Grid.Column="1" VerticalAlignment="Bottom" Margin="0,0,0,4">
+                            <Border Height="1" Background="{ThemeResource IslandBorderBrush}" VerticalAlignment="Bottom" />
+                            <Polyline
+                                x:Name="CpuSparkline"
+                                Stroke="{ThemeResource IslandAccentBrush}"
+                                StrokeThickness="1.75"
+                                StrokeLineJoin="Round"
+                                Height="28"
+                                MinWidth="48"
+                                VerticalAlignment="Bottom"
+                                HorizontalAlignment="Stretch" />
+                        </Grid>
+                    </Grid>
 
-                <StackPanel Grid.Row="1" Spacing="1">
-                    <TextBlock x:Name="CpuPercentText" Text="0%" Style="{StaticResource MetricHeroStyle}" />
-                    <TextBlock x:Name="CpuSubText" Text="0 cores" Style="{StaticResource MetricSubStyle}" />
+                    <Border Height="4" CornerRadius="2" Background="{ThemeResource IslandTrackBrush}">
+                        <Border x:Name="CpuProgressFill" HorizontalAlignment="Left" Height="4" CornerRadius="2" Background="{ThemeResource IslandAccentBrush}" Width="0" />
+                    </Border>
+
+                    <TextBlock x:Name="CpuSubText" Text="0 logical cores" Style="{StaticResource MetricSubStyle}" />
                 </StackPanel>
+            </Border>
 
-                <Polyline
-                    x:Name="CpuSparkline"
-                    Grid.Row="2"
-                    Stroke="{ThemeResource IslandAccentBrush}"
-                    StrokeThickness="1.75"
-                    StrokeLineJoin="Round"
-                    Height="28"
-                    VerticalAlignment="Bottom"
-                    HorizontalAlignment="Stretch" />
+            <!-- Memory Hero Card -->
+            <Border Grid.Row="0" Grid.Column="1" Style="{StaticResource MetricCardStyle}">
+                <StackPanel Spacing="12">
+                    <Grid ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="MEMORY" Style="{StaticResource MetricHeaderStyle}" VerticalAlignment="Center" />
+                        <FontIcon Grid.Column="1" Glyph="&#xE964;" FontSize="13" Foreground="{ThemeResource IslandTextTertiaryBrush}" VerticalAlignment="Center" />
+                    </Grid>
 
-                <Border Grid.Row="3" Height="4" CornerRadius="2" Background="{ThemeResource IslandTrackBrush}">
-                    <Border x:Name="CpuProgressFill" HorizontalAlignment="Left" Height="4" CornerRadius="2" Background="{ThemeResource IslandAccentBrush}" Width="0" />
-                </Border>
-            </Grid>
-        </Border>
+                    <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="MemoryPercentText" Grid.Column="0" Text="0%" Style="{StaticResource MetricHeroStyle}" VerticalAlignment="Bottom" />
+                        <Grid Grid.Column="1" VerticalAlignment="Bottom" Margin="0,0,0,4">
+                            <Border Height="1" Background="{ThemeResource IslandBorderBrush}" VerticalAlignment="Bottom" />
+                            <Polyline
+                                x:Name="MemorySparkline"
+                                Stroke="{ThemeResource IslandAccentBrush}"
+                                StrokeThickness="1.75"
+                                StrokeLineJoin="Round"
+                                Height="28"
+                                MinWidth="48"
+                                VerticalAlignment="Bottom"
+                                HorizontalAlignment="Stretch" />
+                        </Grid>
+                    </Grid>
 
-        <!-- MEMORY Card -->
-        <Border Grid.Row="0" Grid.Column="1" Margin="5,0,0,0" Style="{StaticResource MetricCardStyle}">
-            <Grid RowSpacing="6">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="*" />
-                    <RowDefinition Height="Auto" />
-                </Grid.RowDefinitions>
+                    <Border Height="4" CornerRadius="2" Background="{ThemeResource IslandTrackBrush}">
+                        <Border x:Name="MemoryProgressFill" HorizontalAlignment="Left" Height="4" CornerRadius="2" Background="{ThemeResource IslandAccentBrush}" Width="0" />
+                    </Border>
 
-                <Grid Grid.Row="0">
-                    <TextBlock Text="MEMORY" Style="{StaticResource MetricHeaderStyle}" VerticalAlignment="Center" />
-                    <FontIcon Glyph="&#xE964;" FontSize="12" Foreground="{ThemeResource IslandTextSecondaryBrush}" HorizontalAlignment="Right" />
-                </Grid>
-
-                <StackPanel Grid.Row="1" Spacing="1">
-                    <TextBlock x:Name="MemoryPercentText" Text="0%" Style="{StaticResource MetricHeroStyle}" />
                     <TextBlock x:Name="MemorySubText" Text="0.0 of 0.0 GB" Style="{StaticResource MetricSubStyle}" />
                 </StackPanel>
+            </Border>
 
-                <Polyline
-                    x:Name="MemorySparkline"
-                    Grid.Row="2"
-                    Stroke="{ThemeResource IslandAccentBrush}"
-                    StrokeThickness="1.75"
-                    StrokeLineJoin="Round"
-                    Height="28"
-                    VerticalAlignment="Bottom"
-                    HorizontalAlignment="Stretch" />
+            <!-- Disk Hero Card -->
+            <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource MetricCardStyle}">
+                <StackPanel Spacing="12">
+                    <Grid ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="DiskHeaderText" Grid.Column="0" Text="DISK (C:)" Style="{StaticResource MetricHeaderStyle}" VerticalAlignment="Center" />
+                        <FontIcon Grid.Column="1" Glyph="&#xEDA2;" FontSize="13" Foreground="{ThemeResource IslandTextTertiaryBrush}" VerticalAlignment="Center" />
+                    </Grid>
 
-                <Border Grid.Row="3" Height="4" CornerRadius="2" Background="{ThemeResource IslandTrackBrush}">
-                    <Border x:Name="MemoryProgressFill" HorizontalAlignment="Left" Height="4" CornerRadius="2" Background="{ThemeResource IslandAccentBrush}" Width="0" />
-                </Border>
-            </Grid>
-        </Border>
+                    <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="DiskPercentText" Grid.Column="0" Text="0%" Style="{StaticResource MetricHeroStyle}" VerticalAlignment="Bottom" />
+                        <Grid Grid.Column="1" VerticalAlignment="Bottom" Margin="0,0,0,4">
+                            <Border Height="1" Background="{ThemeResource IslandBorderBrush}" VerticalAlignment="Bottom" />
+                            <Polyline
+                                x:Name="DiskSparkline"
+                                Stroke="{ThemeResource IslandAccentBrush}"
+                                StrokeThickness="1.75"
+                                StrokeLineJoin="Round"
+                                Height="28"
+                                MinWidth="48"
+                                VerticalAlignment="Bottom"
+                                HorizontalAlignment="Stretch" />
+                        </Grid>
+                    </Grid>
 
-        <!-- DISK Card -->
-        <Border Grid.Row="1" Grid.Column="0" Margin="0,0,5,0" Style="{StaticResource MetricCardStyle}">
-            <Grid RowSpacing="6">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="*" />
-                    <RowDefinition Height="Auto" />
-                </Grid.RowDefinitions>
+                    <Border Height="4" CornerRadius="2" Background="{ThemeResource IslandTrackBrush}">
+                        <Border x:Name="DiskProgressFill" HorizontalAlignment="Left" Height="4" CornerRadius="2" Background="{ThemeResource IslandAccentBrush}" Width="0" />
+                    </Border>
 
-                <Grid Grid.Row="0">
-                    <TextBlock x:Name="DiskHeaderText" Text="DISK (C:)" Style="{StaticResource MetricHeaderStyle}" VerticalAlignment="Center" />
-                    <FontIcon Glyph="&#xEDA2;" FontSize="12" Foreground="{ThemeResource IslandTextSecondaryBrush}" HorizontalAlignment="Right" />
-                </Grid>
-
-                <StackPanel Grid.Row="1" Spacing="1">
-                    <TextBlock x:Name="DiskPercentText" Text="0%" Style="{StaticResource MetricHeroStyle}" />
                     <TextBlock x:Name="DiskSubText" Text="0 GB free" Style="{StaticResource MetricSubStyle}" />
                 </StackPanel>
+            </Border>
 
-                <Polyline
-                    x:Name="DiskSparkline"
-                    Grid.Row="2"
-                    Stroke="{ThemeResource IslandAccentBrush}"
-                    StrokeThickness="1.75"
-                    StrokeLineJoin="Round"
-                    Height="28"
-                    VerticalAlignment="Bottom"
-                    HorizontalAlignment="Stretch" />
+            <!-- Battery Hero Card -->
+            <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource MetricCardStyle}">
+                <StackPanel Spacing="12">
+                    <Grid ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="BATTERY" Style="{StaticResource MetricHeaderStyle}" VerticalAlignment="Center" />
+                        <FontIcon Grid.Column="1" Glyph="&#xE83F;" FontSize="13" Foreground="{ThemeResource IslandTextTertiaryBrush}" VerticalAlignment="Center" />
+                    </Grid>
 
-                <Border Grid.Row="3" Height="4" CornerRadius="2" Background="{ThemeResource IslandTrackBrush}">
-                    <Border x:Name="DiskProgressFill" HorizontalAlignment="Left" Height="4" CornerRadius="2" Background="{ThemeResource IslandAccentBrush}" Width="0" />
-                </Border>
-            </Grid>
-        </Border>
+                    <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="BatteryPercentText" Grid.Column="0" Text="100%" Style="{StaticResource MetricHeroStyle}" VerticalAlignment="Bottom" />
+                        <Grid Grid.Column="1" VerticalAlignment="Bottom" Margin="0,0,0,4">
+                            <Border Height="1" Background="{ThemeResource IslandBorderBrush}" VerticalAlignment="Bottom" />
+                            <Polyline
+                                x:Name="BatterySparkline"
+                                Stroke="{ThemeResource IslandAccentBrush}"
+                                StrokeThickness="1.75"
+                                StrokeLineJoin="Round"
+                                Height="28"
+                                MinWidth="48"
+                                VerticalAlignment="Bottom"
+                                HorizontalAlignment="Stretch" />
+                        </Grid>
+                    </Grid>
 
-        <!-- BATTERY Card -->
-        <Border Grid.Row="1" Grid.Column="1" Margin="5,0,0,0" Style="{StaticResource MetricCardStyle}">
-            <Grid RowSpacing="6">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="*" />
-                    <RowDefinition Height="Auto" />
-                </Grid.RowDefinitions>
+                    <Border Height="4" CornerRadius="2" Background="{ThemeResource IslandTrackBrush}">
+                        <Border x:Name="BatteryProgressFill" HorizontalAlignment="Left" Height="4" CornerRadius="2" Background="{ThemeResource IslandAccentBrush}" Width="0" />
+                    </Border>
 
-                <Grid Grid.Row="0">
-                    <TextBlock Text="BATTERY" Style="{StaticResource MetricHeaderStyle}" VerticalAlignment="Center" />
-                    <FontIcon Glyph="&#xE83F;" FontSize="12" Foreground="{ThemeResource IslandTextSecondaryBrush}" HorizontalAlignment="Right" />
-                </Grid>
-
-                <StackPanel Grid.Row="1" Spacing="1">
-                    <TextBlock x:Name="BatteryPercentText" Text="100%" Style="{StaticResource MetricHeroStyle}" />
                     <TextBlock x:Name="BatterySubText" Text="Plugged in" Style="{StaticResource MetricSubStyle}" />
                 </StackPanel>
+            </Border>
 
-                <Polyline
-                    x:Name="BatterySparkline"
-                    Grid.Row="2"
-                    Stroke="{ThemeResource IslandAccentBrush}"
-                    StrokeThickness="1.75"
-                    StrokeLineJoin="Round"
-                    Height="28"
-                    VerticalAlignment="Bottom"
-                    HorizontalAlignment="Stretch" />
+            <!-- Health & Summary Card -->
+            <Border Grid.Row="2" Grid.ColumnSpan="2" Style="{StaticResource MetricCardStyle}">
+                <StackPanel Spacing="12">
+                    <Grid ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
 
-                <Border Grid.Row="3" Height="4" CornerRadius="2" Background="{ThemeResource IslandTrackBrush}">
-                    <Border x:Name="BatteryProgressFill" HorizontalAlignment="Left" Height="4" CornerRadius="2" Background="{ThemeResource IslandAccentBrush}" Width="0" />
-                </Border>
-            </Grid>
-        </Border>
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                            <FontIcon Glyph="&#xE95E;" FontSize="13" Foreground="{ThemeResource IslandAccentBrush}" VerticalAlignment="Center" />
+                            <TextBlock Text="Health check" FontSize="13" FontWeight="SemiBold" Foreground="{ThemeResource IslandTextPrimaryBrush}" VerticalAlignment="Center" />
+                            <Border Background="{ThemeResource IslandSubtleBrush}" BorderBrush="{ThemeResource IslandBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="8,4" VerticalAlignment="Center">
+                                <TextBlock x:Name="HealthBadgeText" Text="100 / 100 · Healthy" FontSize="11" FontWeight="SemiBold" Foreground="{ThemeResource IslandAccentBrush}" Typography.NumeralAlignment="Tabular" />
+                            </Border>
+                        </StackPanel>
 
-        <!-- Bottom Health & Summary Card -->
-        <Border Grid.Row="2" Grid.ColumnSpan="2" Style="{StaticResource MetricCardStyle}">
-            <StackPanel Spacing="10">
-                <Grid>
-                    <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                        <TextBlock Text="HEALTH CHECK" Style="{StaticResource MetricHeaderStyle}" VerticalAlignment="Center" />
-                        <Border Background="{ThemeResource IslandSubtleBrush}" BorderBrush="{ThemeResource IslandBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="8,2">
-                            <TextBlock x:Name="HealthBadgeText" Text="100 / 100 · Healthy" FontSize="11" FontWeight="SemiBold" Foreground="{ThemeResource IslandTextPrimaryBrush}" Typography.NumeralAlignment="Tabular" />
-                        </Border>
+                        <Button
+                            x:Name="CopyInfoButton"
+                            Grid.Column="1"
+                            HorizontalAlignment="Right"
+                            Click="OnCopyInfoClick"
+                            CornerRadius="8"
+                            Padding="12,8"
+                            FontSize="11"
+                            FontWeight="SemiBold"
+                            Background="{ThemeResource IslandSubtleBrush}"
+                            BorderBrush="{ThemeResource IslandBorderBrush}"
+                            BorderThickness="1"
+                            Foreground="{ThemeResource IslandTextPrimaryBrush}"
+                            AutomationProperties.Name="Copy system summary"
+                            Content="Copy Info" />
+                    </Grid>
+
+                    <StackPanel Spacing="8">
+                        <Border Height="1" Background="{ThemeResource IslandBorderBrush}" />
+
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Drive" Style="{StaticResource SummaryKeyStyle}" />
+                            <TextBlock x:Name="SummaryDriveText" Grid.Column="1" Text="C: 0 GB free" Style="{StaticResource SummaryValueStyle}" />
+                        </Grid>
+
+                        <Border Height="1" Background="{ThemeResource IslandBorderBrush}" />
+
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Uptime" Style="{StaticResource SummaryKeyStyle}" />
+                            <TextBlock x:Name="SummaryUptimeText" Grid.Column="1" Text="0h 0m" Style="{StaticResource SummaryValueStyle}" />
+                        </Grid>
+
+                        <Border Height="1" Background="{ThemeResource IslandBorderBrush}" />
+
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Network" Style="{StaticResource SummaryKeyStyle}" />
+                            <TextBlock x:Name="SummaryNetworkText" Grid.Column="1" Text="↓ 0 KB/s" Style="{StaticResource SummaryValueStyle}" />
+                        </Grid>
                     </StackPanel>
-
-                    <Button
-                        x:Name="CopyInfoButton"
-                        HorizontalAlignment="Right"
-                        Click="OnCopyInfoClick"
-                        CornerRadius="12"
-                        Padding="10,4"
-                        FontSize="11"
-                        Background="{ThemeResource IslandSubtleBrush}"
-                        BorderBrush="{ThemeResource IslandBorderBrush}"
-                        BorderThickness="1"
-                        Foreground="{ThemeResource IslandTextPrimaryBrush}"
-                        Content="Copy Info" />
-                </Grid>
-
-                <Grid ColumnSpacing="10">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-
-                    <StackPanel Grid.Column="0" Spacing="2">
-                        <TextBlock Text="DRIVE" Style="{StaticResource MetricHeaderStyle}" />
-                        <TextBlock x:Name="SummaryDriveText" Text="C: 0 GB free" Style="{StaticResource MetricSubStyle}" Foreground="{ThemeResource IslandTextPrimaryBrush}" />
-                    </StackPanel>
-
-                    <StackPanel Grid.Column="1" Spacing="2">
-                        <TextBlock Text="UPTIME" Style="{StaticResource MetricHeaderStyle}" />
-                        <TextBlock x:Name="SummaryUptimeText" Text="0h 0m" Style="{StaticResource MetricSubStyle}" Foreground="{ThemeResource IslandTextPrimaryBrush}" />
-                    </StackPanel>
-
-                    <StackPanel Grid.Column="2" Spacing="2">
-                        <TextBlock Text="NETWORK" Style="{StaticResource MetricHeaderStyle}" />
-                        <TextBlock x:Name="SummaryNetworkText" Text="↓ 0 KB/s" Style="{StaticResource MetricSubStyle}" Foreground="{ThemeResource IslandTextPrimaryBrush}" />
-                    </StackPanel>
-                </Grid>
-            </StackPanel>
-        </Border>
-    </Grid>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </ScrollViewer>
 </UserControl>

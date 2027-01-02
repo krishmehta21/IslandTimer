@@ -4,37 +4,46 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <UserControl.Resources>
+        <StaticResource x:Key="TextControlBackground" ResourceKey="IslandSubtleBrush" />
+        <StaticResource x:Key="TextControlBackgroundPointerOver" ResourceKey="IslandCardBrush" />
+        <StaticResource x:Key="TextControlBackgroundFocused" ResourceKey="IslandCardBrush" />
+        <StaticResource x:Key="TextControlBorderBrush" ResourceKey="IslandBorderBrush" />
+        <StaticResource x:Key="TextControlBorderBrushPointerOver" ResourceKey="IslandBorderBrush" />
+        <StaticResource x:Key="TextControlBorderBrushFocused" ResourceKey="IslandAccentBrush" />
+        <StaticResource x:Key="TextControlForeground" ResourceKey="IslandTextPrimaryBrush" />
+        <StaticResource x:Key="TextControlPlaceholderForeground" ResourceKey="IslandTextTertiaryBrush" />
+
         <Style x:Key="GlassPillButtonStyle" TargetType="Button">
-            <Setter Property="CornerRadius" Value="14" />
-            <Setter Property="Background" Value="{ThemeResource IslandCardBrush}" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="Background" Value="{ThemeResource IslandSubtleBrush}" />
             <Setter Property="Foreground" Value="{ThemeResource IslandTextPrimaryBrush}" />
             <Setter Property="BorderBrush" Value="{ThemeResource IslandBorderBrush}" />
             <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="Padding" Value="12,6" />
+            <Setter Property="Padding" Value="14,8" />
             <Setter Property="FontSize" Value="13" />
         </Style>
 
         <Style x:Key="AccentPillButtonStyle" TargetType="Button" BasedOn="{StaticResource GlassPillButtonStyle}">
             <Setter Property="Background" Value="{ThemeResource IslandAccentBrush}" />
             <Setter Property="Foreground" Value="{ThemeResource IslandOnAccentBrush}" />
-            <Setter Property="BorderBrush" Value="{ThemeResource IslandBorderBrush}" />
+            <Setter Property="BorderThickness" Value="0" />
             <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Padding" Value="18,8" />
+            <Setter Property="Padding" Value="20,8" />
         </Style>
 
         <Style x:Key="TabPillButtonStyle" TargetType="Button">
-            <Setter Property="CornerRadius" Value="15" />
+            <Setter Property="CornerRadius" Value="12" />
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="Foreground" Value="{ThemeResource IslandTextSecondaryBrush}" />
             <Setter Property="BorderThickness" Value="0" />
             <Setter Property="HorizontalAlignment" Value="Stretch" />
-            <Setter Property="Padding" Value="10,6" />
+            <Setter Property="Padding" Value="12,6" />
             <Setter Property="FontSize" Value="13" />
-            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="FontWeight" Value="SemiBold" />
         </Style>
     </UserControl.Resources>
 
-    <Grid RowSpacing="12" Padding="2">
+    <Grid RowSpacing="16">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
@@ -43,10 +52,10 @@
         <!-- Segmented Pill Tabs: Timer | Stopwatch | Focus -->
         <Border
             Grid.Row="0"
-            Background="{ThemeResource IslandCardBrush}"
-            BorderBrush="{ThemeResource IslandBorderBrush}"
+            Background="{ThemeResource IslandSubtleBrush}"
+            BorderBrush="{ThemeResource IslandSpecularBorderBrush}"
             BorderThickness="1"
-            CornerRadius="18"
+            CornerRadius="16"
             Padding="4">
             <Grid ColumnSpacing="4">
                 <Grid.ColumnDefinitions>
@@ -54,91 +63,98 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
-                <Button x:Name="TimerTabButton" Grid.Column="0" Content="Timer" Style="{StaticResource TabPillButtonStyle}" Click="OnTabClick" Tag="timer" />
-                <Button x:Name="StopwatchTabButton" Grid.Column="1" Content="Stopwatch" Style="{StaticResource TabPillButtonStyle}" Click="OnTabClick" Tag="stopwatch" />
-                <Button x:Name="FocusTabButton" Grid.Column="2" Content="Focus" Style="{StaticResource TabPillButtonStyle}" Click="OnTabClick" Tag="focus" />
+                <Button x:Name="TimerTabButton" Grid.Column="0" Content="Timer" Style="{StaticResource TabPillButtonStyle}" AutomationProperties.Name="Timer tab" Click="OnTabClick" Tag="timer" />
+                <Button x:Name="StopwatchTabButton" Grid.Column="1" Content="Stopwatch" Style="{StaticResource TabPillButtonStyle}" AutomationProperties.Name="Stopwatch tab" Click="OnTabClick" Tag="stopwatch" />
+                <Button x:Name="FocusTabButton" Grid.Column="2" Content="Focus" Style="{StaticResource TabPillButtonStyle}" AutomationProperties.Name="Focus tab" Click="OnTabClick" Tag="focus" />
             </Grid>
         </Border>
 
         <!-- 1. Timer Panel -->
-        <Grid x:Name="TimerPanel" Grid.Row="1" RowSpacing="10">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="*" />
-            </Grid.RowDefinitions>
-
-            <!-- Natural Duration Input -->
-            <Grid Grid.Row="0" ColumnSpacing="8">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-                <TextBox
-                    x:Name="DurationInput"
-                    Grid.Column="0"
-                    PlaceholderText="5:00, 90s, 1h 20m"
-                    CornerRadius="14"
-                    Background="{ThemeResource IslandCardBrush}"
-                    Foreground="{ThemeResource IslandTextPrimaryBrush}"
-                    BorderBrush="{ThemeResource IslandBorderBrush}"
-                    KeyDown="OnDurationInputKeyDown" />
-                <Button
-                    Grid.Column="1"
-                    Content="Set"
-                    Style="{StaticResource GlassPillButtonStyle}"
-                    Click="OnSetDurationClick" />
-            </Grid>
-
-            <!-- One-click Presets -->
-            <Grid Grid.Row="1" ColumnSpacing="6">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
-                <Button Grid.Column="0" Content="5m" HorizontalAlignment="Stretch" Style="{StaticResource GlassPillButtonStyle}" Tag="5m" Click="OnPresetClick" />
-                <Button Grid.Column="1" Content="10m" HorizontalAlignment="Stretch" Style="{StaticResource GlassPillButtonStyle}" Tag="10m" Click="OnPresetClick" />
-                <Button Grid.Column="2" Content="25m" HorizontalAlignment="Stretch" Style="{StaticResource GlassPillButtonStyle}" Tag="25m" Click="OnPresetClick" />
-                <Button Grid.Column="3" Content="45m" HorizontalAlignment="Stretch" Style="{StaticResource GlassPillButtonStyle}" Tag="45m" Click="OnPresetClick" />
-            </Grid>
-
-            <!-- Countdown Hero Card -->
-            <Border
-                Grid.Row="2"
-                Background="{ThemeResource IslandCardBrush}"
-                BorderBrush="{ThemeResource IslandBorderBrush}"
-                BorderThickness="1"
-                CornerRadius="16"
-                Padding="16">
-                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="10">
-                    <TextBlock
-                        x:Name="TimerStatusText"
-                        Text="Ready"
-                        Foreground="{ThemeResource IslandTextTertiaryBrush}"
-                        FontSize="11"
-                        FontWeight="SemiBold"
-                        HorizontalAlignment="Center" />
-                    <TextBlock
-                        x:Name="TimerReadoutText"
-                        Text="25:00"
+        <ScrollViewer
+            x:Name="TimerPanel"
+            Grid.Row="1"
+            VerticalScrollBarVisibility="Auto"
+            HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Spacing="12">
+                <!-- Natural Duration Input -->
+                <Grid ColumnSpacing="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBox
+                        x:Name="DurationInput"
+                        Grid.Column="0"
+                        PlaceholderText="5:00, 90s, 1h 20m"
+                        AutomationProperties.Name="Timer duration input"
+                        CornerRadius="12"
+                        Padding="12,8"
+                        FontSize="13"
+                        Background="{ThemeResource IslandSubtleBrush}"
                         Foreground="{ThemeResource IslandTextPrimaryBrush}"
-                        FontFamily="Segoe UI Variable Display, Segoe UI"
-                        FontSize="46"
-                        FontWeight="SemiBold"
-                        HorizontalAlignment="Center"
-                        Typography.NumeralAlignment="Tabular" />
-                    <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Center" Margin="0,4,0,0">
-                        <Button x:Name="TimerPlayPauseButton" Content="Start" Style="{StaticResource AccentPillButtonStyle}" Click="OnTimerPlayPauseClick" />
-                        <Button Content="Reset" Style="{StaticResource GlassPillButtonStyle}" Click="OnTimerResetClick" />
+                        BorderBrush="{ThemeResource IslandBorderBrush}"
+                        Typography.NumeralAlignment="Tabular"
+                        KeyDown="OnDurationInputKeyDown" />
+                    <Button
+                        Grid.Column="1"
+                        Content="Set"
+                        Style="{StaticResource GlassPillButtonStyle}"
+                        AutomationProperties.Name="Set timer duration"
+                        Click="OnSetDurationClick" />
+                </Grid>
+
+                <!-- One-click Presets -->
+                <Grid ColumnSpacing="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Button Grid.Column="0" Content="5m" HorizontalAlignment="Stretch" Style="{StaticResource GlassPillButtonStyle}" Padding="8,6" Tag="5m" Click="OnPresetClick" />
+                    <Button Grid.Column="1" Content="10m" HorizontalAlignment="Stretch" Style="{StaticResource GlassPillButtonStyle}" Padding="8,6" Tag="10m" Click="OnPresetClick" />
+                    <Button Grid.Column="2" Content="25m" HorizontalAlignment="Stretch" Style="{StaticResource GlassPillButtonStyle}" Padding="8,6" Tag="25m" Click="OnPresetClick" />
+                    <Button Grid.Column="3" Content="45m" HorizontalAlignment="Stretch" Style="{StaticResource GlassPillButtonStyle}" Padding="8,6" Tag="45m" Click="OnPresetClick" />
+                </Grid>
+
+                <!-- Countdown Hero Card -->
+                <Border
+                    Background="{ThemeResource IslandCardBrush}"
+                    BorderBrush="{ThemeResource IslandSpecularBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="16"
+                    Padding="16,24">
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="12">
+                        <TextBlock
+                            x:Name="TimerStatusText"
+                            Text="Ready"
+                            Foreground="{ThemeResource IslandTextTertiaryBrush}"
+                            FontSize="11"
+                            FontWeight="SemiBold"
+                            LineHeight="16"
+                            HorizontalAlignment="Center" />
+                        <TextBlock
+                            x:Name="TimerReadoutText"
+                            Text="25:00"
+                            Foreground="{ThemeResource IslandTextPrimaryBrush}"
+                            FontFamily="Segoe UI Variable Display, Segoe UI"
+                            FontSize="28"
+                            FontWeight="SemiBold"
+                            LineHeight="34"
+                            CharacterSpacing="20"
+                            HorizontalAlignment="Center"
+                            Typography.NumeralAlignment="Tabular" />
+                        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" Margin="0,4,0,0">
+                            <Button x:Name="TimerPlayPauseButton" Content="Start" Style="{StaticResource AccentPillButtonStyle}" Click="OnTimerPlayPauseClick" />
+                            <Button Content="Reset" Style="{StaticResource GlassPillButtonStyle}" Click="OnTimerResetClick" />
+                        </StackPanel>
                     </StackPanel>
-                </StackPanel>
-            </Border>
-        </Grid>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
 
         <!-- 2. Stopwatch Panel -->
-        <Grid x:Name="StopwatchPanel" Grid.Row="1" RowSpacing="10" Visibility="Collapsed">
+        <Grid x:Name="StopwatchPanel" Grid.Row="1" RowSpacing="12" Visibility="Collapsed">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
@@ -147,21 +163,23 @@
             <Border
                 Grid.Row="0"
                 Background="{ThemeResource IslandCardBrush}"
-                BorderBrush="{ThemeResource IslandBorderBrush}"
+                BorderBrush="{ThemeResource IslandSpecularBorderBrush}"
                 BorderThickness="1"
                 CornerRadius="16"
-                Padding="16">
-                <StackPanel HorizontalAlignment="Center" Spacing="10">
+                Padding="16,24">
+                <StackPanel HorizontalAlignment="Center" Spacing="12">
                     <TextBlock
                         x:Name="StopwatchReadoutText"
                         Text="00:00.00"
                         Foreground="{ThemeResource IslandTextPrimaryBrush}"
                         FontFamily="Segoe UI Variable Display, Segoe UI"
-                        FontSize="42"
+                        FontSize="28"
                         FontWeight="SemiBold"
+                        LineHeight="34"
+                        CharacterSpacing="20"
                         HorizontalAlignment="Center"
                         Typography.NumeralAlignment="Tabular" />
-                    <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" Margin="0,4,0,0">
                         <Button x:Name="StopwatchPlayPauseButton" Content="Start" Style="{StaticResource AccentPillButtonStyle}" Click="OnStopwatchPlayPauseClick" />
                         <Button Content="Lap" Style="{StaticResource GlassPillButtonStyle}" Click="OnStopwatchLapClick" />
                         <Button Content="Reset" Style="{StaticResource GlassPillButtonStyle}" Click="OnStopwatchResetClick" />
@@ -171,23 +189,40 @@
 
             <Border
                 Grid.Row="1"
+                MinHeight="80"
                 Background="{ThemeResource IslandCardBrush}"
-                BorderBrush="{ThemeResource IslandBorderBrush}"
+                BorderBrush="{ThemeResource IslandSpecularBorderBrush}"
                 BorderThickness="1"
-                CornerRadius="14"
-                Padding="10">
-                <ListView x:Name="LapListView" SelectionMode="None">
+                CornerRadius="16"
+                Padding="12,8">
+                <ListView
+                    x:Name="LapListView"
+                    SelectionMode="None"
+                    ScrollViewer.VerticalScrollBarVisibility="Auto">
+                    <ListView.ItemContainerStyle>
+                        <Style TargetType="ListViewItem">
+                            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                            <Setter Property="Padding" Value="0" />
+                            <Setter Property="Margin" Value="0" />
+                            <Setter Property="MinHeight" Value="0" />
+                        </Style>
+                    </ListView.ItemContainerStyle>
                     <ListView.ItemTemplate>
                         <DataTemplate>
-                            <Grid Padding="4,2">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0" Text="{Binding Label}" Foreground="{ThemeResource IslandTextSecondaryBrush}" FontSize="12" Typography.NumeralAlignment="Tabular" />
-                                <TextBlock Grid.Column="2" Text="{Binding ElapsedText}" Foreground="{ThemeResource IslandTextPrimaryBrush}" FontSize="13" FontWeight="Medium" Typography.NumeralAlignment="Tabular" />
-                            </Grid>
+                            <Border
+                                BorderBrush="{ThemeResource IslandBorderBrush}"
+                                BorderThickness="0,0,0,1"
+                                Padding="4,8">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="{Binding Label}" Foreground="{ThemeResource IslandTextSecondaryBrush}" FontSize="11" Typography.NumeralAlignment="Tabular" />
+                                    <TextBlock Grid.Column="2" Text="{Binding ElapsedText}" Foreground="{ThemeResource IslandTextPrimaryBrush}" FontSize="13" FontWeight="SemiBold" Typography.NumeralAlignment="Tabular" />
+                                </Grid>
+                            </Border>
                         </DataTemplate>
                     </ListView.ItemTemplate>
                 </ListView>
@@ -200,55 +235,61 @@
             Grid.Row="1"
             Visibility="Collapsed"
             Background="{ThemeResource IslandCardBrush}"
-            BorderBrush="{ThemeResource IslandBorderBrush}"
+            BorderBrush="{ThemeResource IslandSpecularBorderBrush}"
             BorderThickness="1"
-            CornerRadius="16"
-            Padding="16">
-            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="10">
-                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
-                    <Border Background="{ThemeResource IslandSurfaceBrush}" BorderBrush="{ThemeResource IslandBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="10,4">
-                        <TextBlock
-                            x:Name="FocusPhaseText"
-                            Text="Work · 25m"
-                            Foreground="{ThemeResource IslandAccentBrush}"
-                            FontSize="11"
-                            FontWeight="SemiBold" />
-                    </Border>
-                    <Border Background="{ThemeResource IslandSurfaceBrush}" BorderBrush="{ThemeResource IslandBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="10,4">
-                        <TextBlock
-                            x:Name="FocusCycleText"
-                            Text="Session #1"
-                            Foreground="{ThemeResource IslandTextSecondaryBrush}"
-                            FontSize="11"
-                            Typography.NumeralAlignment="Tabular" />
-                    </Border>
+            CornerRadius="16">
+            <ScrollViewer
+                VerticalScrollBarVisibility="Auto"
+                HorizontalScrollBarVisibility="Disabled">
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="12" Padding="16,24">
+                    <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+                        <Border Background="{ThemeResource IslandSubtleBrush}" BorderBrush="{ThemeResource IslandBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="10,4">
+                            <TextBlock
+                                x:Name="FocusPhaseText"
+                                Text="Work · 25m"
+                                Foreground="{ThemeResource IslandAccentBrush}"
+                                FontSize="11"
+                                FontWeight="SemiBold"
+                                Typography.NumeralAlignment="Tabular" />
+                        </Border>
+                        <Border Background="{ThemeResource IslandSubtleBrush}" BorderBrush="{ThemeResource IslandBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="10,4">
+                            <TextBlock
+                                x:Name="FocusCycleText"
+                                Text="Session #1"
+                                Foreground="{ThemeResource IslandTextSecondaryBrush}"
+                                FontSize="11"
+                                Typography.NumeralAlignment="Tabular" />
+                        </Border>
+                    </StackPanel>
+
+                    <TextBlock
+                        x:Name="FocusReadoutText"
+                        Text="25:00"
+                        Foreground="{ThemeResource IslandTextPrimaryBrush}"
+                        FontFamily="Segoe UI Variable Display, Segoe UI"
+                        FontSize="28"
+                        FontWeight="SemiBold"
+                        LineHeight="34"
+                        CharacterSpacing="20"
+                        HorizontalAlignment="Center"
+                        Typography.NumeralAlignment="Tabular" />
+
+                    <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" Margin="0,4,0,0">
+                        <Button x:Name="FocusPlayPauseButton" Content="Start" Style="{StaticResource AccentPillButtonStyle}" Click="OnFocusPlayPauseClick" />
+                        <Button Content="Skip" Style="{StaticResource GlassPillButtonStyle}" Click="OnFocusSkipClick" />
+                        <Button Content="Reset" Style="{StaticResource GlassPillButtonStyle}" Click="OnFocusResetClick" />
+                    </StackPanel>
+
+                    <CheckBox
+                        x:Name="FocusAutoStartCheckBox"
+                        Content="Auto-start next phase"
+                        IsChecked="True"
+                        Foreground="{ThemeResource IslandTextSecondaryBrush}"
+                        FontSize="13"
+                        HorizontalAlignment="Center"
+                        Margin="0,4,0,0" />
                 </StackPanel>
-
-                <TextBlock
-                    x:Name="FocusReadoutText"
-                    Text="25:00"
-                    Foreground="{ThemeResource IslandTextPrimaryBrush}"
-                    FontFamily="Segoe UI Variable Display, Segoe UI"
-                    FontSize="46"
-                    FontWeight="SemiBold"
-                    HorizontalAlignment="Center"
-                    Typography.NumeralAlignment="Tabular" />
-
-                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
-                    <Button x:Name="FocusPlayPauseButton" Content="Start" Style="{StaticResource AccentPillButtonStyle}" Click="OnFocusPlayPauseClick" />
-                    <Button Content="Skip" Style="{StaticResource GlassPillButtonStyle}" Click="OnFocusSkipClick" />
-                    <Button Content="Reset" Style="{StaticResource GlassPillButtonStyle}" Click="OnFocusResetClick" />
-                </StackPanel>
-
-                <CheckBox
-                    x:Name="FocusAutoStartCheckBox"
-                    Content="Auto-start next phase"
-                    IsChecked="True"
-                    Foreground="{ThemeResource IslandTextSecondaryBrush}"
-                    FontSize="12"
-                    HorizontalAlignment="Center"
-                    Margin="0,4,0,0" />
-            </StackPanel>
+            </ScrollViewer>
         </Border>
     </Grid>
 </UserControl>

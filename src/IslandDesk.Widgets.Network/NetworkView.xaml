@@ -48,215 +48,253 @@
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="Foreground" Value="{ThemeResource IslandTextSecondaryBrush}" />
             <Setter Property="CornerRadius" Value="8" />
-            <Setter Property="Padding" Value="8,4" />
-            <Setter Property="MinHeight" Value="28" />
-            <Setter Property="MinWidth" Value="28" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Width" Value="32" />
+            <Setter Property="Height" Value="32" />
         </Style>
     </UserControl.Resources>
 
-    <Grid RowSpacing="8">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-        </Grid.RowDefinitions>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <Grid RowSpacing="12">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
 
-        <!-- Adapter Header Card -->
-        <Border Grid.Row="0" Style="{StaticResource NetCardStyle}" Padding="16,12">
-            <Grid ColumnSpacing="8">
+            <!-- Active Interface Card -->
+            <Border Grid.Row="0" Style="{StaticResource NetCardStyle}" Padding="16,12">
+                <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <Border
+                        Grid.Column="0"
+                        Width="32"
+                        Height="32"
+                        CornerRadius="8"
+                        Background="{ThemeResource IslandSubtleBrush}"
+                        BorderBrush="{ThemeResource IslandBorderBrush}"
+                        BorderThickness="1"
+                        VerticalAlignment="Center">
+                        <FontIcon
+                            Glyph="&#xE774;"
+                            FontSize="16"
+                            Foreground="{ThemeResource IslandAccentBrush}"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center" />
+                    </Border>
+
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                        <TextBlock Text="Active interface" Style="{StaticResource NetLabelStyle}" />
+                        <TextBlock x:Name="AdapterNameText" Text="Checking adapters..." Style="{StaticResource NetValueStyle}" />
+                    </StackPanel>
+
+                    <Border
+                        Grid.Column="2"
+                        Background="{ThemeResource IslandSubtleBrush}"
+                        BorderBrush="{ThemeResource IslandBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Padding="8,4"
+                        VerticalAlignment="Center">
+                        <TextBlock
+                            x:Name="StatusBadgeText"
+                            Text="Offline"
+                            FontSize="11"
+                            FontWeight="SemiBold"
+                            Foreground="{ThemeResource IslandTextSecondaryBrush}" />
+                    </Border>
+                </Grid>
+            </Border>
+
+            <!-- Hero Throughput Cards (Download / Upload) -->
+            <Grid Grid.Row="1" ColumnSpacing="12">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
 
-                <FontIcon
-                    Grid.Column="0"
-                    Glyph="&#xE774;"
-                    FontSize="16"
-                    Foreground="{ThemeResource IslandAccentBrush}"
-                    VerticalAlignment="Center" />
+                <Border Grid.Column="0" Style="{StaticResource NetCardStyle}">
+                    <StackPanel Spacing="12">
+                        <Grid>
+                            <TextBlock Text="Download" Style="{StaticResource NetLabelStyle}" VerticalAlignment="Center" />
+                            <FontIcon Glyph="&#xE896;" FontSize="13" Foreground="{ThemeResource IslandAccentBrush}" HorizontalAlignment="Right" />
+                        </Grid>
 
-                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="0">
-                    <TextBlock Text="ACTIVE INTERFACE" Style="{StaticResource NetLabelStyle}" />
-                    <TextBlock x:Name="AdapterNameText" Text="Checking adapters..." Style="{StaticResource NetValueStyle}" />
-                </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Bottom">
+                            <TextBlock x:Name="DownloadValueText" Text="0" Style="{StaticResource NetHeroStyle}" />
+                            <TextBlock x:Name="DownloadUnitText" Text="KB/s" Style="{StaticResource NetSubStyle}" Margin="0,0,0,4" VerticalAlignment="Bottom" />
+                        </StackPanel>
 
-                <Border
-                    Grid.Column="2"
-                    Background="{ThemeResource IslandSubtleBrush}"
-                    BorderBrush="{ThemeResource IslandBorderBrush}"
-                    BorderThickness="1"
-                    CornerRadius="8"
-                    Padding="8,4"
-                    VerticalAlignment="Center">
-                    <TextBlock
-                        x:Name="StatusBadgeText"
-                        Text="Offline"
-                        FontSize="11"
-                        FontWeight="SemiBold"
-                        Foreground="{ThemeResource IslandTextSecondaryBrush}" />
+                        <Grid Height="28">
+                            <Border Height="1" Background="{ThemeResource IslandBorderBrush}" VerticalAlignment="Bottom" />
+                            <Polyline
+                                x:Name="DownloadSparkline"
+                                Stroke="{ThemeResource IslandAccentBrush}"
+                                StrokeThickness="1.75"
+                                StrokeLineJoin="Round"
+                                Height="28"
+                                HorizontalAlignment="Stretch" />
+                        </Grid>
+
+                        <Border Height="4" CornerRadius="2" Background="{ThemeResource IslandTrackBrush}">
+                            <Border HorizontalAlignment="Stretch" Height="4" CornerRadius="2" Background="{ThemeResource IslandAccentBrush}" Opacity="0.35" />
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="1" Style="{StaticResource NetCardStyle}">
+                    <StackPanel Spacing="12">
+                        <Grid>
+                            <TextBlock Text="Upload" Style="{StaticResource NetLabelStyle}" VerticalAlignment="Center" />
+                            <FontIcon Glyph="&#xE898;" FontSize="13" Foreground="{ThemeResource IslandTextSecondaryBrush}" HorizontalAlignment="Right" />
+                        </Grid>
+
+                        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Bottom">
+                            <TextBlock x:Name="UploadValueText" Text="0" Style="{StaticResource NetHeroStyle}" />
+                            <TextBlock x:Name="UploadUnitText" Text="KB/s" Style="{StaticResource NetSubStyle}" Margin="0,0,0,4" VerticalAlignment="Bottom" />
+                        </StackPanel>
+
+                        <Grid Height="28">
+                            <Border Height="1" Background="{ThemeResource IslandBorderBrush}" VerticalAlignment="Bottom" />
+                            <Polyline
+                                x:Name="UploadSparkline"
+                                Stroke="{ThemeResource IslandTextSecondaryBrush}"
+                                StrokeThickness="1.75"
+                                StrokeLineJoin="Round"
+                                Height="28"
+                                HorizontalAlignment="Stretch" />
+                        </Grid>
+
+                        <Border Height="4" CornerRadius="2" Background="{ThemeResource IslandTrackBrush}">
+                            <Border HorizontalAlignment="Stretch" Height="4" CornerRadius="2" Background="{ThemeResource IslandTextSecondaryBrush}" Opacity="0.28" />
+                        </Border>
+                    </StackPanel>
                 </Border>
             </Grid>
-        </Border>
 
-        <!-- Throughput Cards (Down / Up) -->
-        <Grid Grid.Row="1" ColumnSpacing="8">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
-
-            <Border Grid.Column="0" Style="{StaticResource NetCardStyle}">
+            <!-- Addressing Card (Click-to-Copy) -->
+            <Border Grid.Row="2" Style="{StaticResource NetCardStyle}">
                 <StackPanel Spacing="8">
                     <Grid>
-                        <TextBlock Text="DOWNLOAD" Style="{StaticResource NetLabelStyle}" VerticalAlignment="Center" />
-                        <FontIcon Glyph="&#xE896;" FontSize="11" Foreground="{ThemeResource IslandAccentBrush}" HorizontalAlignment="Right" />
+                        <TextBlock Text="Addressing" Style="{StaticResource NetLabelStyle}" VerticalAlignment="Center" />
+                        <TextBlock
+                            x:Name="CopyFeedbackText"
+                            Text="Copied"
+                            FontSize="11"
+                            FontWeight="SemiBold"
+                            Foreground="{ThemeResource IslandAccentBrush}"
+                            HorizontalAlignment="Right"
+                            Visibility="Collapsed" />
                     </Grid>
-                    <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Bottom">
-                        <TextBlock x:Name="DownloadValueText" Text="0" Style="{StaticResource NetHeroStyle}" />
-                        <TextBlock x:Name="DownloadUnitText" Text="KB/s" Style="{StaticResource NetSubStyle}" Margin="0,0,0,4" VerticalAlignment="Bottom" />
-                    </StackPanel>
-                    <Polyline
-                        x:Name="DownloadSparkline"
-                        Stroke="{ThemeResource IslandAccentBrush}"
-                        StrokeThickness="1.75"
-                        StrokeLineJoin="Round"
-                        Height="24"
-                        HorizontalAlignment="Stretch" />
+
+                    <!-- Local IPv4 -->
+                    <Grid ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="72" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="IPv4" Style="{StaticResource NetSubStyle}" VerticalAlignment="Center" />
+                        <TextBlock x:Name="Ipv4Text" Grid.Column="1" Text="—" Style="{StaticResource NetValueStyle}" VerticalAlignment="Center" />
+                        <Button
+                            x:Name="CopyIpv4Button"
+                            Grid.Column="2"
+                            Style="{StaticResource NetCopyButtonStyle}"
+                            Click="OnCopyIpv4Click"
+                            ToolTipService.ToolTip="Copy local IPv4 address"
+                            AutomationProperties.Name="Copy local IPv4 address">
+                            <FontIcon Glyph="&#xE8C8;" FontSize="13" />
+                        </Button>
+                    </Grid>
+
+                    <Border Height="1" Background="{ThemeResource IslandBorderBrush}" />
+
+                    <!-- Gateway -->
+                    <Grid ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="72" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="Gateway" Style="{StaticResource NetSubStyle}" VerticalAlignment="Center" />
+                        <TextBlock x:Name="GatewayText" Grid.Column="1" Text="—" Style="{StaticResource NetValueStyle}" VerticalAlignment="Center" />
+                        <Button
+                            x:Name="CopyGatewayButton"
+                            Grid.Column="2"
+                            Style="{StaticResource NetCopyButtonStyle}"
+                            Click="OnCopyGatewayClick"
+                            ToolTipService.ToolTip="Copy default gateway address"
+                            AutomationProperties.Name="Copy default gateway address">
+                            <FontIcon Glyph="&#xE8C8;" FontSize="13" />
+                        </Button>
+                    </Grid>
+
+                    <Border Height="1" Background="{ThemeResource IslandBorderBrush}" />
+
+                    <!-- DNS -->
+                    <Grid ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="72" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="DNS" Style="{StaticResource NetSubStyle}" VerticalAlignment="Center" />
+                        <TextBlock x:Name="DnsText" Grid.Column="1" Text="—" Style="{StaticResource NetValueStyle}" VerticalAlignment="Center" />
+                        <Button
+                            x:Name="CopyDnsButton"
+                            Grid.Column="2"
+                            Style="{StaticResource NetCopyButtonStyle}"
+                            Click="OnCopyDnsClick"
+                            ToolTipService.ToolTip="Copy DNS server addresses"
+                            AutomationProperties.Name="Copy DNS server addresses">
+                            <FontIcon Glyph="&#xE8C8;" FontSize="13" />
+                        </Button>
+                    </Grid>
                 </StackPanel>
             </Border>
 
-            <Border Grid.Column="1" Style="{StaticResource NetCardStyle}">
-                <StackPanel Spacing="8">
-                    <Grid>
-                        <TextBlock Text="UPLOAD" Style="{StaticResource NetLabelStyle}" VerticalAlignment="Center" />
-                        <FontIcon Glyph="&#xE898;" FontSize="11" Foreground="{ThemeResource IslandTextSecondaryBrush}" HorizontalAlignment="Right" />
-                    </Grid>
-                    <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Bottom">
-                        <TextBlock x:Name="UploadValueText" Text="0" Style="{StaticResource NetHeroStyle}" />
-                        <TextBlock x:Name="UploadUnitText" Text="KB/s" Style="{StaticResource NetSubStyle}" Margin="0,0,0,4" VerticalAlignment="Bottom" />
+            <!-- Manual Ping Card -->
+            <Border Grid.Row="3" Style="{StaticResource NetCardStyle}" Padding="16,12">
+                <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2">
+                        <TextBlock Text="Latency test · 1.1.1.1" Style="{StaticResource NetLabelStyle}" />
+                        <TextBlock
+                            x:Name="PingResultText"
+                            Text="Press Ping to test"
+                            FontSize="16"
+                            FontWeight="SemiBold"
+                            Foreground="{ThemeResource IslandTextPrimaryBrush}"
+                            Typography.NumeralAlignment="Tabular"
+                            TextTrimming="CharacterEllipsis" />
                     </StackPanel>
-                    <Polyline
-                        x:Name="UploadSparkline"
-                        Stroke="{ThemeResource IslandTextSecondaryBrush}"
-                        StrokeThickness="1.75"
-                        StrokeLineJoin="Round"
-                        Height="24"
-                        HorizontalAlignment="Stretch" />
-                </StackPanel>
+
+                    <Button
+                        x:Name="PingButton"
+                        Grid.Column="1"
+                        Click="OnPingClick"
+                        Background="{ThemeResource IslandAccentBrush}"
+                        Foreground="{ThemeResource IslandOnAccentBrush}"
+                        BorderThickness="0"
+                        CornerRadius="8"
+                        Padding="16,8"
+                        FontSize="13"
+                        FontWeight="SemiBold"
+                        VerticalAlignment="Center"
+                        AutomationProperties.Name="Run ping test to 1.1.1.1"
+                        Content="Ping" />
+                </Grid>
             </Border>
         </Grid>
-
-        <!-- Addressing Card (Click-to-Copy) -->
-        <Border Grid.Row="2" Style="{StaticResource NetCardStyle}">
-            <StackPanel Spacing="8">
-                <Grid>
-                    <TextBlock Text="ADDRESSING" Style="{StaticResource NetLabelStyle}" VerticalAlignment="Center" />
-                    <TextBlock
-                        x:Name="CopyFeedbackText"
-                        Text="Copied"
-                        FontSize="11"
-                        FontWeight="SemiBold"
-                        Foreground="{ThemeResource IslandAccentBrush}"
-                        HorizontalAlignment="Right"
-                        Visibility="Collapsed" />
-                </Grid>
-
-                <!-- Local IPv4 -->
-                <Grid ColumnSpacing="8">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="72" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <TextBlock Grid.Column="0" Text="IPv4" Style="{StaticResource NetSubStyle}" VerticalAlignment="Center" />
-                    <TextBlock x:Name="Ipv4Text" Grid.Column="1" Text="—" Style="{StaticResource NetValueStyle}" VerticalAlignment="Center" />
-                    <Button
-                        x:Name="CopyIpv4Button"
-                        Grid.Column="2"
-                        Style="{StaticResource NetCopyButtonStyle}"
-                        Click="OnCopyIpv4Click"
-                        ToolTipService.ToolTip="Copy local IPv4 address"
-                        AutomationProperties.Name="Copy local IPv4 address">
-                        <FontIcon Glyph="&#xE8C8;" FontSize="11" />
-                    </Button>
-                </Grid>
-
-                <!-- Gateway -->
-                <Grid ColumnSpacing="8">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="72" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <TextBlock Grid.Column="0" Text="Gateway" Style="{StaticResource NetSubStyle}" VerticalAlignment="Center" />
-                    <TextBlock x:Name="GatewayText" Grid.Column="1" Text="—" Style="{StaticResource NetValueStyle}" VerticalAlignment="Center" />
-                    <Button
-                        x:Name="CopyGatewayButton"
-                        Grid.Column="2"
-                        Style="{StaticResource NetCopyButtonStyle}"
-                        Click="OnCopyGatewayClick"
-                        ToolTipService.ToolTip="Copy default gateway address"
-                        AutomationProperties.Name="Copy default gateway address">
-                        <FontIcon Glyph="&#xE8C8;" FontSize="11" />
-                    </Button>
-                </Grid>
-
-                <!-- DNS -->
-                <Grid ColumnSpacing="8">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="72" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <TextBlock Grid.Column="0" Text="DNS" Style="{StaticResource NetSubStyle}" VerticalAlignment="Center" />
-                    <TextBlock x:Name="DnsText" Grid.Column="1" Text="—" Style="{StaticResource NetValueStyle}" VerticalAlignment="Center" />
-                    <Button
-                        x:Name="CopyDnsButton"
-                        Grid.Column="2"
-                        Style="{StaticResource NetCopyButtonStyle}"
-                        Click="OnCopyDnsClick"
-                        ToolTipService.ToolTip="Copy DNS server addresses"
-                        AutomationProperties.Name="Copy DNS server addresses">
-                        <FontIcon Glyph="&#xE8C8;" FontSize="11" />
-                    </Button>
-                </Grid>
-            </StackPanel>
-        </Border>
-
-        <!-- Manual Ping Card -->
-        <Border Grid.Row="3" Style="{StaticResource NetCardStyle}" Padding="16,12">
-            <Grid ColumnSpacing="8">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-
-                <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="0">
-                    <TextBlock Text="LATENCY TEST (1.1.1.1)" Style="{StaticResource NetLabelStyle}" />
-                    <TextBlock
-                        x:Name="PingResultText"
-                        Text="Press Ping to test"
-                        Style="{StaticResource NetValueStyle}" />
-                </StackPanel>
-
-                <Button
-                    x:Name="PingButton"
-                    Grid.Column="1"
-                    Click="OnPingClick"
-                    Background="{ThemeResource IslandAccentBrush}"
-                    Foreground="{ThemeResource IslandOnAccentBrush}"
-                    BorderThickness="0"
-                    CornerRadius="8"
-                    Padding="16,8"
-                    FontSize="13"
-                    FontWeight="SemiBold"
-                    VerticalAlignment="Center"
-                    AutomationProperties.Name="Run ping test to 1.1.1.1"
-                    Content="Ping" />
-            </Grid>
-        </Border>
-    </Grid>
+    </ScrollViewer>
 </UserControl>

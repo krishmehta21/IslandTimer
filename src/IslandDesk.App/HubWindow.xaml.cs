@@ -75,15 +75,15 @@ public sealed partial class HubWindow : Window
             noActivate: false,
             excludeFromCapture: settings.General.ExcludeFromCapture);
 
-        CenterOnPrimaryMonitor(780, 560);
+        CenterOnPrimaryMonitor(800, 600);
 
         _eventBus.Subscribe<ReadingUpdatedEvent>(_ => DispatcherQueue.TryEnqueue(RefreshTopReadings));
         _eventBus.Subscribe<SettingsChangedEvent>(_ => DispatcherQueue.TryEnqueue(UpdateTaskbarButtonState));
         _eventBus.Subscribe<ThemeChangedEvent>(evt => DispatcherQueue.TryEnqueue(() =>
         {
             var t = string.Equals(evt.Theme.ThemeId, "oled-black", StringComparison.OrdinalIgnoreCase)
-                ? "#000000"
-                : (string.Equals(evt.Theme.ThemeId, "light-glass", StringComparison.OrdinalIgnoreCase) ? "#F5F5FA" : "#17141D");
+                ? "#05040A"
+                : (string.Equals(evt.Theme.ThemeId, "light-glass", StringComparison.OrdinalIgnoreCase) ? "#F6F5FA" : "#1F1A2E");
             _backdrop.UpdateTint(t);
             ApplyElementTheme(evt.Theme.ThemeId);
         }));
@@ -324,23 +324,27 @@ public sealed partial class HubWindow : Window
             {
                 Orientation = Orientation.Horizontal,
                 Spacing = 6,
-                Padding = new Thickness(4, 2, 4, 2)
+                VerticalAlignment = VerticalAlignment.Center
             };
             if (!string.IsNullOrWhiteSpace(r.IconGlyph))
             {
                 sp.Children.Add(new FontIcon
                 {
                     Glyph = r.IconGlyph,
-                    FontSize = 12,
-                    Foreground = (Brush)Application.Current.Resources["IslandTextTertiaryBrush"]
+                    FontSize = 11,
+                    Foreground = (Brush)Application.Current.Resources["IslandTextTertiaryBrush"],
+                    VerticalAlignment = VerticalAlignment.Center
                 });
             }
             var tb = new TextBlock
             {
                 Text = r.DisplayText,
-                FontSize = 12,
+                FontSize = 11,
                 FontWeight = Microsoft.UI.Text.FontWeights.Normal,
-                Foreground = (Brush)Application.Current.Resources["IslandTextSecondaryBrush"]
+                Foreground = (Brush)Application.Current.Resources["IslandTextSecondaryBrush"],
+                VerticalAlignment = VerticalAlignment.Center,
+                MaxLines = 1,
+                TextTrimming = TextTrimming.CharacterEllipsis
             };
             Microsoft.UI.Xaml.Documents.Typography.SetNumeralAlignment(tb, FontNumeralAlignment.Tabular);
             sp.Children.Add(tb);
@@ -362,13 +366,17 @@ public sealed partial class HubWindow : Window
 
         var activeRailBrush = Application.Current.Resources.TryGetValue("IslandActiveRailBrush", out var arb) && arb is Brush b
             ? b
-            : new SolidColorBrush(Windows.UI.Color.FromArgb(0x26, 0xFF, 0xFF, 0xFF));
+            : new SolidColorBrush(Microsoft.UI.Colors.Transparent);
+        var borderBrush = (Brush)Application.Current.Resources["IslandBorderBrush"];
+        var primaryBrush = (Brush)Application.Current.Resources["IslandTextPrimaryBrush"];
+        var secondaryBrush = (Brush)Application.Current.Resources["IslandTextSecondaryBrush"];
         var transparentBrush = new SolidColorBrush(Microsoft.UI.Colors.Transparent);
 
         for (var i = 0; i < widgets.Count; i++)
         {
             var w = widgets[i];
             var isSelected = _activeWidget is not null && string.Equals(_activeWidget.Id, w.Id, StringComparison.OrdinalIgnoreCase);
+            var safeGlyph = string.IsNullOrWhiteSpace(w.IconGlyph) ? "\uE71D" : w.IconGlyph;
 
             var btn = new Button
             {
@@ -378,17 +386,14 @@ public sealed partial class HubWindow : Window
                 Padding = new Thickness(0),
                 CornerRadius = new CornerRadius(10),
                 BorderThickness = new Thickness(isSelected ? 1 : 0),
-                BorderBrush = isSelected
-                    ? (Brush)Application.Current.Resources["IslandBorderBrush"]
-                    : transparentBrush,
+                BorderBrush = isSelected ? borderBrush : transparentBrush,
                 Background = isSelected ? activeRailBrush : transparentBrush,
-                Foreground = isSelected
-                    ? (Brush)Application.Current.Resources["IslandTextPrimaryBrush"]
-                    : (Brush)Application.Current.Resources["IslandTextSecondaryBrush"],
-                Content = new FontIcon { Glyph = w.IconGlyph, FontSize = 15 }
+                Foreground = isSelected ? primaryBrush : secondaryBrush,
+                Content = new FontIcon { Glyph = safeGlyph, FontSize = 15 }
             };
 
             ToolTipService.SetToolTip(btn, w.Title);
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(btn, w.Title);
             btn.Click += (_, _) => SelectWidget(w.Id);
 
             Grid.SetRow(btn, i / columns);

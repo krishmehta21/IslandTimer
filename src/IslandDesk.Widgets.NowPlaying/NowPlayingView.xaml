@@ -1,19 +1,112 @@
 <UserControl
     x:Class="IslandDesk.Widgets.NowPlaying.NowPlayingView"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Loaded="NowPlayingView_Loaded"
+    Unloaded="NowPlayingView_Unloaded"
+    ActualThemeChanged="NowPlayingView_ActualThemeChanged">
 
     <UserControl.Resources>
+        <Storyboard x:Name="EqPlayingStoryboard" RepeatBehavior="Forever">
+            <DoubleAnimation
+                Storyboard.TargetName="EqBar1Scale"
+                Storyboard.TargetProperty="ScaleY"
+                From="0.28"
+                To="0.96"
+                Duration="0:0:0.44"
+                AutoReverse="True">
+                <DoubleAnimation.EasingFunction>
+                    <SineEase EasingMode="EaseInOut" />
+                </DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+            <DoubleAnimation
+                Storyboard.TargetName="EqBar2Scale"
+                Storyboard.TargetProperty="ScaleY"
+                From="0.92"
+                To="0.34"
+                Duration="0:0:0.56"
+                AutoReverse="True">
+                <DoubleAnimation.EasingFunction>
+                    <SineEase EasingMode="EaseInOut" />
+                </DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+            <DoubleAnimation
+                Storyboard.TargetName="EqBar3Scale"
+                Storyboard.TargetProperty="ScaleY"
+                From="0.38"
+                To="1.0"
+                Duration="0:0:0.38"
+                AutoReverse="True">
+                <DoubleAnimation.EasingFunction>
+                    <SineEase EasingMode="EaseInOut" />
+                </DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+            <DoubleAnimation
+                Storyboard.TargetName="EqBar4Scale"
+                Storyboard.TargetProperty="ScaleY"
+                From="0.78"
+                To="0.26"
+                Duration="0:0:0.50"
+                AutoReverse="True">
+                <DoubleAnimation.EasingFunction>
+                    <SineEase EasingMode="EaseInOut" />
+                </DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+        </Storyboard>
+
         <Style x:Key="ThinGlassSliderStyle" TargetType="Slider">
-            <Setter Property="MinHeight" Value="18" />
+            <Setter Property="MinHeight" Value="20" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Slider">
-                        <Grid x:Name="SliderContainer" Background="Transparent" Control.IsTemplateFocusTarget="True">
-                            <Grid.Resources>
-                                <SolidColorBrush x:Key="SliderTrackFill" Color="Transparent" />
-                            </Grid.Resources>
-                            <Grid x:Name="HorizontalTemplate" MinHeight="18">
+                        <Grid
+                            x:Name="SliderContainer"
+                            Background="Transparent"
+                            Control.IsTemplateFocusTarget="True">
+                            <VisualStateManager.VisualStateGroups>
+                                <VisualStateGroup x:Name="CommonStates">
+                                    <VisualState x:Name="Normal" />
+                                    <VisualState x:Name="PointerOver">
+                                        <Storyboard>
+                                            <DoubleAnimation
+                                                Storyboard.TargetName="HorizontalThumbScale"
+                                                Storyboard.TargetProperty="ScaleX"
+                                                To="1.12"
+                                                Duration="0:0:0.12" />
+                                            <DoubleAnimation
+                                                Storyboard.TargetName="HorizontalThumbScale"
+                                                Storyboard.TargetProperty="ScaleY"
+                                                To="1.12"
+                                                Duration="0:0:0.12" />
+                                        </Storyboard>
+                                    </VisualState>
+                                    <VisualState x:Name="Pressed">
+                                        <Storyboard>
+                                            <DoubleAnimation
+                                                Storyboard.TargetName="HorizontalThumbScale"
+                                                Storyboard.TargetProperty="ScaleX"
+                                                To="0.96"
+                                                Duration="0:0:0.08" />
+                                            <DoubleAnimation
+                                                Storyboard.TargetName="HorizontalThumbScale"
+                                                Storyboard.TargetProperty="ScaleY"
+                                                To="0.96"
+                                                Duration="0:0:0.08" />
+                                        </Storyboard>
+                                    </VisualState>
+                                    <VisualState x:Name="Disabled">
+                                        <Storyboard>
+                                            <DoubleAnimation
+                                                Storyboard.TargetName="HorizontalTemplate"
+                                                Storyboard.TargetProperty="Opacity"
+                                                To="0.45"
+                                                Duration="0:0:0.12" />
+                                        </Storyboard>
+                                    </VisualState>
+                                </VisualStateGroup>
+                            </VisualStateManager.VisualStateGroups>
+
+                            <Grid x:Name="HorizontalTemplate" MinHeight="20">
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="*" />
                                     <RowDefinition Height="Auto" />
@@ -52,8 +145,13 @@
                                     Background="{ThemeResource IslandTextPrimaryBrush}"
                                     BorderBrush="{ThemeResource IslandSpecularBorderBrush}"
                                     BorderThickness="1"
+                                    RenderTransformOrigin="0.5,0.5"
                                     DataContext="{x:Null}"
-                                    FocusVisualMargin="-4" />
+                                    FocusVisualMargin="-4">
+                                    <Thumb.RenderTransform>
+                                        <ScaleTransform x:Name="HorizontalThumbScale" ScaleX="1" ScaleY="1" />
+                                    </Thumb.RenderTransform>
+                                </Thumb>
                             </Grid>
                         </Grid>
                     </ControlTemplate>
@@ -62,255 +160,354 @@
         </Style>
     </UserControl.Resources>
 
-    <Border
-        Background="{ThemeResource IslandWarmCardBrush}"
-        BorderBrush="{ThemeResource IslandSpecularBorderBrush}"
-        BorderThickness="1"
-        CornerRadius="16"
-        Padding="20">
+    <ScrollViewer
+        VerticalScrollBarVisibility="Auto"
+        HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Spacing="12">
+            <!-- Album-tinted liquid glass hero card -->
+            <Border
+                x:Name="HeroCardBorder"
+                Background="{ThemeResource IslandWarmCardBrush}"
+                BorderBrush="{ThemeResource IslandSpecularBorderBrush}"
+                BorderThickness="1"
+                CornerRadius="16"
+                Padding="20">
 
-        <Grid RowSpacing="16">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-            </Grid.RowDefinitions>
+                <Grid RowSpacing="16">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
 
-            <!-- Header + Album Art + Track Metadata -->
-            <Grid Grid.Row="0" ColumnSpacing="14">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
+                    <!-- Album Art (88x88) + Track Metadata + 4-Bar Accent Equalizer -->
+                    <Grid Grid.Row="0" ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
 
-                <Border
-                    Grid.Column="0"
-                    Width="76"
-                    Height="76"
-                    CornerRadius="12"
-                    Background="{ThemeResource IslandSubtleBrush}"
-                    BorderBrush="{ThemeResource IslandBorderBrush}"
-                    BorderThickness="1">
-                    <Grid>
-                        <FontIcon
-                            x:Name="AlbumFallbackIcon"
-                            Glyph="&#xE8D6;"
-                            FontSize="26"
-                            Foreground="{ThemeResource IslandTextSecondaryBrush}"
-                            HorizontalAlignment="Center"
-                            VerticalAlignment="Center" />
-                        <Image
-                            x:Name="AlbumArtImage"
-                            Width="76"
-                            Height="76"
-                            Stretch="UniformToFill"
-                            Visibility="Collapsed" />
+                        <Grid Grid.Column="0" Width="88" Height="88">
+                            <Border
+                                CornerRadius="12"
+                                Background="{ThemeResource IslandSubtleBrush}">
+                                <Grid>
+                                    <FontIcon
+                                        x:Name="AlbumFallbackIcon"
+                                        Glyph="&#xE8D6;"
+                                        FontSize="28"
+                                        Foreground="{ThemeResource IslandTextSecondaryBrush}"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center" />
+                                    <Image
+                                        x:Name="AlbumArtImage"
+                                        Width="88"
+                                        Height="88"
+                                        Stretch="UniformToFill"
+                                        Visibility="Collapsed" />
+                                </Grid>
+                            </Border>
+                            <Border
+                                CornerRadius="12"
+                                BorderBrush="{ThemeResource IslandSpecularBorderBrush}"
+                                BorderThickness="1"
+                                IsHitTestVisible="False" />
+                        </Grid>
+
+                        <StackPanel
+                            Grid.Column="1"
+                            VerticalAlignment="Center"
+                            Spacing="4">
+                            <TextBlock
+                                x:Name="TitleText"
+                                Text="Nothing playing"
+                                FontSize="16"
+                                FontWeight="SemiBold"
+                                Foreground="{ThemeResource IslandTextPrimaryBrush}"
+                                TextTrimming="CharacterEllipsis"
+                                MaxLines="2" />
+                            <TextBlock
+                                x:Name="ArtistText"
+                                Text="Start playback to see media info"
+                                FontSize="13"
+                                Foreground="{ThemeResource IslandTextSecondaryBrush}"
+                                TextTrimming="CharacterEllipsis"
+                                MaxLines="1" />
+                            <TextBlock
+                                x:Name="AlbumText"
+                                FontSize="11"
+                                Foreground="{ThemeResource IslandTextTertiaryBrush}"
+                                TextTrimming="CharacterEllipsis"
+                                MaxLines="1"
+                                Visibility="Collapsed" />
+                        </StackPanel>
+
+                        <!-- 4-bar animated accent indicator (active when playing, calm resting when paused) -->
+                        <StackPanel
+                            x:Name="EqIndicator"
+                            Grid.Column="2"
+                            Orientation="Horizontal"
+                            Spacing="3"
+                            Height="16"
+                            VerticalAlignment="Top"
+                            Margin="0,4,0,0"
+                            Opacity="0.35"
+                            AutomationProperties.AccessibilityView="Raw">
+                            <Rectangle
+                                x:Name="EqBar1"
+                                Width="3"
+                                Height="14"
+                                RadiusX="1.5"
+                                RadiusY="1.5"
+                                Fill="{ThemeResource IslandAccentBrush}"
+                                VerticalAlignment="Bottom"
+                                RenderTransformOrigin="0.5,1">
+                                <Rectangle.RenderTransform>
+                                    <ScaleTransform x:Name="EqBar1Scale" ScaleY="0.28" />
+                                </Rectangle.RenderTransform>
+                            </Rectangle>
+                            <Rectangle
+                                x:Name="EqBar2"
+                                Width="3"
+                                Height="14"
+                                RadiusX="1.5"
+                                RadiusY="1.5"
+                                Fill="{ThemeResource IslandAccentBrush}"
+                                VerticalAlignment="Bottom"
+                                RenderTransformOrigin="0.5,1">
+                                <Rectangle.RenderTransform>
+                                    <ScaleTransform x:Name="EqBar2Scale" ScaleY="0.48" />
+                                </Rectangle.RenderTransform>
+                            </Rectangle>
+                            <Rectangle
+                                x:Name="EqBar3"
+                                Width="3"
+                                Height="14"
+                                RadiusX="1.5"
+                                RadiusY="1.5"
+                                Fill="{ThemeResource IslandAccentBrush}"
+                                VerticalAlignment="Bottom"
+                                RenderTransformOrigin="0.5,1">
+                                <Rectangle.RenderTransform>
+                                    <ScaleTransform x:Name="EqBar3Scale" ScaleY="0.32" />
+                                </Rectangle.RenderTransform>
+                            </Rectangle>
+                            <Rectangle
+                                x:Name="EqBar4"
+                                Width="3"
+                                Height="14"
+                                RadiusX="1.5"
+                                RadiusY="1.5"
+                                Fill="{ThemeResource IslandAccentBrush}"
+                                VerticalAlignment="Bottom"
+                                RenderTransformOrigin="0.5,1">
+                                <Rectangle.RenderTransform>
+                                    <ScaleTransform x:Name="EqBar4Scale" ScaleY="0.40" />
+                                </Rectangle.RenderTransform>
+                            </Rectangle>
+                        </StackPanel>
                     </Grid>
-                </Border>
 
-                <StackPanel
-                    Grid.Column="1"
-                    VerticalAlignment="Center"
-                    Spacing="4">
+                    <!-- Seek Slider + Tabular Timestamps -->
+                    <StackPanel Grid.Row="1" Spacing="4">
+                        <Slider
+                            x:Name="SeekSlider"
+                            Style="{StaticResource ThinGlassSliderStyle}"
+                            Minimum="0"
+                            Maximum="100"
+                            IsThumbToolTipEnabled="False"
+                            IsEnabled="False"
+                            AutomationProperties.Name="Track progress"
+                            ValueChanged="SeekSlider_ValueChanged" />
+                        <Grid>
+                            <TextBlock
+                                x:Name="ElapsedText"
+                                Text="0:00"
+                                FontSize="11"
+                                Typography.NumeralAlignment="Tabular"
+                                Foreground="{ThemeResource IslandTextSecondaryBrush}"
+                                HorizontalAlignment="Left" />
+                            <TextBlock
+                                x:Name="TotalText"
+                                Text="0:00"
+                                FontSize="11"
+                                Typography.NumeralAlignment="Tabular"
+                                Foreground="{ThemeResource IslandTextSecondaryBrush}"
+                                HorizontalAlignment="Right" />
+                        </Grid>
+                    </StackPanel>
+
+                    <!-- Output Device Pill (Left) + Centered Transport Controls -->
+                    <Grid Grid.Row="2" ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <Button
+                            x:Name="OutputDeviceButton"
+                            Grid.Column="0"
+                            HorizontalAlignment="Left"
+                            VerticalAlignment="Center"
+                            Padding="12,6"
+                            CornerRadius="16"
+                            Background="{ThemeResource IslandCardBrush}"
+                            BorderBrush="{ThemeResource IslandBorderBrush}"
+                            BorderThickness="1"
+                            ToolTipService.ToolTip="Audio output"
+                            AutomationProperties.Name="Audio output device"
+                            Click="OutputDeviceButton_Click">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <FontIcon
+                                    Glyph="&#xE7F5;"
+                                    FontSize="11"
+                                    Foreground="{ThemeResource IslandTextSecondaryBrush}" />
+                                <TextBlock
+                                    x:Name="OutputDeviceText"
+                                    Text="Speakers"
+                                    FontSize="11"
+                                    FontWeight="Medium"
+                                    Foreground="{ThemeResource IslandTextSecondaryBrush}"
+                                    TextTrimming="CharacterEllipsis"
+                                    MaxWidth="88" />
+                            </StackPanel>
+                        </Button>
+
+                        <StackPanel
+                            Grid.Column="1"
+                            Orientation="Horizontal"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Spacing="12">
+                            <Button
+                                x:Name="PrevButton"
+                                Width="36"
+                                Height="36"
+                                Padding="0"
+                                CornerRadius="18"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                ToolTipService.ToolTip="Previous"
+                                AutomationProperties.Name="Previous track"
+                                Click="PrevButton_Click">
+                                <FontIcon
+                                    Glyph="&#xE892;"
+                                    FontSize="16"
+                                    Foreground="{ThemeResource IslandTextPrimaryBrush}" />
+                            </Button>
+
+                            <Button
+                                x:Name="PlayPauseButton"
+                                Width="44"
+                                Height="44"
+                                Padding="0"
+                                CornerRadius="22"
+                                Background="{ThemeResource IslandAccentBrush}"
+                                BorderThickness="0"
+                                ToolTipService.ToolTip="Play / Pause"
+                                AutomationProperties.Name="Play or pause"
+                                Click="PlayPauseButton_Click">
+                                <FontIcon
+                                    x:Name="PlayPauseIcon"
+                                    Glyph="&#xE768;"
+                                    FontSize="16"
+                                    Foreground="{ThemeResource IslandOnAccentBrush}" />
+                            </Button>
+
+                            <Button
+                                x:Name="NextButton"
+                                Width="36"
+                                Height="36"
+                                Padding="0"
+                                CornerRadius="18"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                ToolTipService.ToolTip="Next"
+                                AutomationProperties.Name="Next track"
+                                Click="NextButton_Click">
+                                <FontIcon
+                                    Glyph="&#xE893;"
+                                    FontSize="16"
+                                    Foreground="{ThemeResource IslandTextPrimaryBrush}" />
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Master Volume Slider + % -->
+                    <Grid Grid.Row="3" ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="40" />
+                        </Grid.ColumnDefinitions>
+
+                        <Button
+                            x:Name="MuteButton"
+                            Grid.Column="0"
+                            Width="32"
+                            Height="32"
+                            Padding="0"
+                            CornerRadius="16"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            ToolTipService.ToolTip="Mute"
+                            AutomationProperties.Name="Mute audio"
+                            Click="MuteButton_Click">
+                            <FontIcon
+                                x:Name="VolumeIcon"
+                                Glyph="&#xE767;"
+                                FontSize="13"
+                                Foreground="{ThemeResource IslandTextSecondaryBrush}" />
+                        </Button>
+
+                        <Slider
+                            x:Name="VolumeSlider"
+                            Style="{StaticResource ThinGlassSliderStyle}"
+                            Grid.Column="1"
+                            Minimum="0"
+                            Maximum="100"
+                            VerticalAlignment="Center"
+                            IsThumbToolTipEnabled="False"
+                            AutomationProperties.Name="Master volume"
+                            ValueChanged="VolumeSlider_ValueChanged" />
+
+                        <TextBlock
+                            x:Name="VolumePercentText"
+                            Grid.Column="2"
+                            Text="50%"
+                            FontSize="11"
+                            Typography.NumeralAlignment="Tabular"
+                            Foreground="{ThemeResource IslandTextSecondaryBrush}"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Center" />
+                    </Grid>
+                </Grid>
+            </Border>
+
+            <!-- Quiet synced-lyrics-ready glass card (no invented/fake lyrics) -->
+            <Border
+                Background="{ThemeResource IslandCardBrush}"
+                BorderBrush="{ThemeResource IslandSpecularBorderBrush}"
+                BorderThickness="1"
+                CornerRadius="16"
+                Padding="20,16">
+                <StackPanel Spacing="6">
                     <TextBlock
-                        Text="Now playing"
+                        Text="Lyrics"
                         FontSize="11"
                         FontWeight="SemiBold"
                         Foreground="{ThemeResource IslandTextTertiaryBrush}" />
                     <TextBlock
-                        x:Name="TitleText"
-                        Text="Nothing playing"
-                        FontSize="16"
-                        FontWeight="SemiBold"
-                        Foreground="{ThemeResource IslandTextPrimaryBrush}"
-                        TextTrimming="CharacterEllipsis"
-                        MaxLines="1" />
-                    <TextBlock
-                        x:Name="ArtistText"
-                        Text="Start playback to see media info"
+                        x:Name="LyricsStatusText"
+                        Text="Play a track to check for synced lyrics"
                         FontSize="13"
                         Foreground="{ThemeResource IslandTextSecondaryBrush}"
-                        TextTrimming="CharacterEllipsis"
-                        MaxLines="1" />
-                    <TextBlock
-                        x:Name="AlbumText"
-                        FontSize="11"
-                        Foreground="{ThemeResource IslandTextTertiaryBrush}"
-                        TextTrimming="CharacterEllipsis"
-                        MaxLines="1"
-                        Visibility="Collapsed" />
+                        TextWrapping="Wrap" />
                 </StackPanel>
-            </Grid>
-
-            <!-- Seek Slider + Tabular Timestamps -->
-            <StackPanel Grid.Row="1" Spacing="4">
-                <Slider
-                    x:Name="SeekSlider"
-                    Style="{StaticResource ThinGlassSliderStyle}"
-                    Minimum="0"
-                    Maximum="100"
-                    IsThumbToolTipEnabled="False"
-                    IsEnabled="False"
-                    ValueChanged="SeekSlider_ValueChanged" />
-                <Grid>
-                    <TextBlock
-                        x:Name="ElapsedText"
-                        Text="0:00"
-                        FontSize="11"
-                        Typography.NumeralAlignment="Tabular"
-                        Foreground="{ThemeResource IslandTextSecondaryBrush}"
-                        HorizontalAlignment="Left" />
-                    <TextBlock
-                        x:Name="TotalText"
-                        Text="0:00"
-                        FontSize="11"
-                        Typography.NumeralAlignment="Tabular"
-                        Foreground="{ThemeResource IslandTextSecondaryBrush}"
-                        HorizontalAlignment="Right" />
-                </Grid>
-            </StackPanel>
-
-            <!-- Output Device Pill (Left) + Centered Transport Controls -->
-            <Grid Grid.Row="2" ColumnSpacing="8">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
-
-                <Button
-                    x:Name="OutputDeviceButton"
-                    Grid.Column="0"
-                    HorizontalAlignment="Left"
-                    VerticalAlignment="Center"
-                    Padding="10,5"
-                    CornerRadius="14"
-                    Background="{ThemeResource IslandCardBrush}"
-                    BorderBrush="{ThemeResource IslandBorderBrush}"
-                    BorderThickness="1"
-                    ToolTipService.ToolTip="Audio output"
-                    Click="OutputDeviceButton_Click">
-                    <StackPanel Orientation="Horizontal" Spacing="6">
-                        <FontIcon Glyph="&#xE7F5;" FontSize="11" Foreground="{ThemeResource IslandTextSecondaryBrush}" />
-                        <TextBlock
-                            x:Name="OutputDeviceText"
-                            Text="Speakers"
-                            FontSize="11"
-                            FontWeight="Medium"
-                            Foreground="{ThemeResource IslandTextSecondaryBrush}"
-                            TextTrimming="CharacterEllipsis"
-                            MaxWidth="80" />
-                    </StackPanel>
-                </Button>
-
-                <StackPanel
-                    Grid.Column="1"
-                    Orientation="Horizontal"
-                    HorizontalAlignment="Center"
-                    VerticalAlignment="Center"
-                    Spacing="14">
-                    <Button
-                        x:Name="PrevButton"
-                        Width="36"
-                        Height="36"
-                        Padding="0"
-                        CornerRadius="18"
-                        Background="Transparent"
-                        BorderThickness="0"
-                        ToolTipService.ToolTip="Previous"
-                        AutomationProperties.Name="Previous track"
-                        Click="PrevButton_Click">
-                        <FontIcon
-                            Glyph="&#xE892;"
-                            FontSize="15"
-                            Foreground="{ThemeResource IslandTextPrimaryBrush}" />
-                    </Button>
-
-                    <Button
-                        x:Name="PlayPauseButton"
-                        Width="44"
-                        Height="44"
-                        Padding="0"
-                        CornerRadius="22"
-                        Background="{ThemeResource IslandAccentBrush}"
-                        BorderThickness="0"
-                        ToolTipService.ToolTip="Play / Pause"
-                        AutomationProperties.Name="Play or pause"
-                        Click="PlayPauseButton_Click">
-                        <FontIcon
-                            x:Name="PlayPauseIcon"
-                            Glyph="&#xE768;"
-                            FontSize="16"
-                            Foreground="{ThemeResource IslandOnAccentBrush}" />
-                    </Button>
-
-                    <Button
-                        x:Name="NextButton"
-                        Width="36"
-                        Height="36"
-                        Padding="0"
-                        CornerRadius="18"
-                        Background="Transparent"
-                        BorderThickness="0"
-                        ToolTipService.ToolTip="Next"
-                        AutomationProperties.Name="Next track"
-                        Click="NextButton_Click">
-                        <FontIcon
-                            Glyph="&#xE893;"
-                            FontSize="15"
-                            Foreground="{ThemeResource IslandTextPrimaryBrush}" />
-                    </Button>
-                </StackPanel>
-            </Grid>
-
-            <!-- Master Volume Slider + % -->
-            <Grid Grid.Row="3" ColumnSpacing="10">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="40" />
-                </Grid.ColumnDefinitions>
-
-                <Button
-                    x:Name="MuteButton"
-                    Grid.Column="0"
-                    Width="30"
-                    Height="30"
-                    Padding="0"
-                    CornerRadius="15"
-                    Background="Transparent"
-                    BorderThickness="0"
-                    ToolTipService.ToolTip="Mute"
-                    AutomationProperties.Name="Mute audio"
-                    Click="MuteButton_Click">
-                    <FontIcon
-                        x:Name="VolumeIcon"
-                        Glyph="&#xE767;"
-                        FontSize="14"
-                        Foreground="{ThemeResource IslandTextSecondaryBrush}" />
-                </Button>
-
-                <Slider
-                    x:Name="VolumeSlider"
-                    Style="{StaticResource ThinGlassSliderStyle}"
-                    Grid.Column="1"
-                    Minimum="0"
-                    Maximum="100"
-                    VerticalAlignment="Center"
-                    IsThumbToolTipEnabled="False"
-                    ValueChanged="VolumeSlider_ValueChanged" />
-
-                <TextBlock
-                    x:Name="VolumePercentText"
-                    Grid.Column="2"
-                    Text="50%"
-                    FontSize="11"
-                    Typography.NumeralAlignment="Tabular"
-                    Foreground="{ThemeResource IslandTextSecondaryBrush}"
-                    HorizontalAlignment="Right"
-                    VerticalAlignment="Center" />
-            </Grid>
-        </Grid>
-    </Border>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
 </UserControl>

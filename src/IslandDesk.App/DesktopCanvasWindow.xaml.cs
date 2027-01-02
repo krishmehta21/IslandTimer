@@ -606,9 +606,37 @@ public sealed partial class DesktopCanvasWindow : Window
         }
 
         WireCardInteractions(entry, headerGrid, resizeGrip, zoomOutBtn, zoomInBtn, pinOnTopBtn, collapseBtn, closeBtn);
-        WindowHelper.AnimateEntrance(cardBorder, _settingsService.Current.Theme.Motion, fromScale: 0.94f, fromOffsetY: 8f);
+        var (swooshDx, swooshDy) = ComputeIslandCenterDelta(placement.X, placement.Y, scaled.Width, scaled.Height);
+        WindowHelper.AnimateMagicSwooshIn(cardBorder, swooshDx, swooshDy, EffectiveMotion());
         UpdateHitTestRegion();
         _ = PersistCardStateAsync(entry);
+    }
+
+    private (double DeltaX, double DeltaY) ComputeIslandCenterDelta(double cardX, double cardY, double cardWidth, double cardHeight)
+    {
+        var containerW = (_isQuickCardOpen || _quickCardMorphActive) ? Math.Max(_pillWidthDip, QuickCardWidthDip) : _pillWidthDip;
+        var pillCenterX = _islandLeftDip + containerW / 2.0;
+        var pillCenterY = _islandTopDip + _pillHeightDip / 2.0;
+        var cardCenterX = cardX + cardWidth / 2.0;
+        var cardCenterY = cardY + cardHeight / 2.0;
+        return (
+            PinnedCardGeometry.SanitizeFinite(pillCenterX - cardCenterX, 0.0),
+            PinnedCardGeometry.SanitizeFinite(pillCenterY - cardCenterY, 0.0));
+    }
+
+    private async Task PersistUnpinAsync(string widgetId)
+    {
+        try
+        {
+            await _settingsService.UpdateAsync(s =>
+            {
+                s.PinnedWindows.RemoveAll(p => string.Equals(p.WidgetId, widgetId, StringComparison.OrdinalIgnoreCase));
+            });
+        }
+        catch (Exception ex)
+        {
+            LogCardError($"Unpin.Persist({widgetId})", ex);
+        }
     }
 
     private void FocusExistingCard(CardEntry existing)
@@ -953,27 +981,47 @@ public sealed partial class DesktopCanvasWindow : Window
 
         collapseBtn.Click += (_, _) => ToggleCardCollapse();
 
-        closeBtn.Click += async (_, _) =>
+        closeBtn.Click += (_, _) =>
         {
             if (entry.IsClosed) return;
             entry.IsClosed = true;
             try { entry.CancelActiveInteraction?.Invoke(); } catch { }
-            try { entry.Widget.OnDeactivate(); } catch (Exception ex) { LogCardError($"Unpin.OnDeactivate({entry.Widget.Id})", ex); }
-            try { WidgetsCanvas.Children.Remove(entry.RootBorder); } catch { }
-            _cards.Remove(entry.Widget.Id);
-            UpdateHitTestRegion();
 
-            try
+            var cardHeight = entry.IsCollapsed ? PinnedCardGeometry.CollapsedHeightDip : entry.ExpandedHeight;
+            var (swooshDx, swooshDy) = ComputeIslandCenterDelta(entry.X, entry.Y, entry.Width, cardHeight);
+            var completed = false;
+
+            void CompleteClose()
             {
-                await _settingsService.UpdateAsync(s =>
+                if (completed || _isClosing) return;
+                completed = true;
+
+                var hasCurrent = _cards.TryGetValue(entry.Widget.Id, out var current);
+                var isStillUnpinned = !hasCurrent || ReferenceEquals(current, entry);
+
+                if (isStillUnpinned)
                 {
-                    s.PinnedWindows.RemoveAll(p => string.Equals(p.WidgetId, entry.Widget.Id, StringComparison.OrdinalIgnoreCase));
-                });
+                    try { entry.Widget.OnDeactivate(); } catch (Exception ex) { LogCardError($"Unpin.OnDeactivate({entry.Widget.Id})", ex); }
+                }
+
+                try { WidgetsCanvas.Children.Remove(entry.RootBorder); } catch { }
+                try { entry.ContentPresenter.Content = null; } catch { }
+
+                if (hasCurrent && ReferenceEquals(current, entry))
+                {
+                    _cards.Remove(entry.Widget.Id);
+                }
+
+                UpdateHitTestRegion();
+
+                if (isStillUnpinned)
+                {
+                    _ = PersistUnpinAsync(entry.Widget.Id);
+                    ProcessOptimizer.TrimWorkingSet();
+                }
             }
-            catch (Exception ex)
-            {
-                LogCardError($"Unpin.Persist({entry.Widget.Id})", ex);
-            }
+
+            WindowHelper.AnimateMagicSwooshOut(entry.RootBorder, swooshDx, swooshDy, EffectiveMotion(), CompleteClose);
         };
     }
 

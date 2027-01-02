@@ -10,23 +10,23 @@
                 <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
             </ResourceDictionary.MergedDictionaries>
 
-            <SolidColorBrush x:Key="IslandSurfaceBrush" Color="#C21F1928" />
-            <SolidColorBrush x:Key="IslandPillSurfaceBrush" Color="#D414111C" />
-            <SolidColorBrush x:Key="IslandCardBrush" Color="#1FFFFFFF" />
-            <SolidColorBrush x:Key="IslandWarmCardBrush" Color="#38442937" />
-            <SolidColorBrush x:Key="IslandActiveRailBrush" Color="#2BFFFFFF" />
-            <SolidColorBrush x:Key="IslandSubtleBrush" Color="#14FFFFFF" />
-            <SolidColorBrush x:Key="IslandTrackBrush" Color="#30FFFFFF" />
-            <SolidColorBrush x:Key="IslandBorderBrush" Color="#24FFFFFF" />
+            <SolidColorBrush x:Key="IslandSurfaceBrush" Color="#B81F1A2E" />
+            <SolidColorBrush x:Key="IslandPillSurfaceBrush" Color="#C8191526" />
+            <SolidColorBrush x:Key="IslandCardBrush" Color="#24FFFFFF" />
+            <SolidColorBrush x:Key="IslandWarmCardBrush" Color="#38402A42" />
+            <SolidColorBrush x:Key="IslandActiveRailBrush" Color="#30FFFFFF" />
+            <SolidColorBrush x:Key="IslandSubtleBrush" Color="#18FFFFFF" />
+            <SolidColorBrush x:Key="IslandTrackBrush" Color="#34FFFFFF" />
+            <SolidColorBrush x:Key="IslandBorderBrush" Color="#2BFFFFFF" />
             <LinearGradientBrush x:Key="IslandSpecularBorderBrush" StartPoint="0.5,0" EndPoint="0.5,1">
-                <GradientStop Color="#66FFFFFF" Offset="0" />
-                <GradientStop Color="#24FFFFFF" Offset="1" />
+                <GradientStop Color="#7AFFFFFF" Offset="0" />
+                <GradientStop Color="#2BFFFFFF" Offset="1" />
             </LinearGradientBrush>
             <SolidColorBrush x:Key="IslandTextPrimaryBrush" Color="#FFFFFFFF" />
-            <SolidColorBrush x:Key="IslandTextSecondaryBrush" Color="#DBEAE4F4" />
-            <SolidColorBrush x:Key="IslandTextTertiaryBrush" Color="#94CFC7DF" />
-            <SolidColorBrush x:Key="IslandAccentBrush" Color="#FFE28A7C" />
-            <SolidColorBrush x:Key="IslandOnAccentBrush" Color="#FF17131E" />
+            <SolidColorBrush x:Key="IslandTextSecondaryBrush" Color="#DBEBE6F5" />
+            <SolidColorBrush x:Key="IslandTextTertiaryBrush" Color="#94CFC8E0" />
+            <SolidColorBrush x:Key="IslandAccentBrush" Color="#FFB89BE6" />
+            <SolidColorBrush x:Key="IslandOnAccentBrush" Color="#FF14101C" />
             <CornerRadius x:Key="IslandHubCornerRadius">20</CornerRadius>
             <CornerRadius x:Key="IslandCardCornerRadius">16</CornerRadius>
         </ResourceDictionary>

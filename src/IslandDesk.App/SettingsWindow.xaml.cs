@@ -45,7 +45,7 @@ public sealed partial class SettingsWindow : Window
         _hwnd = WindowHelper.GetHwnd(this);
         _appWindow = WindowHelper.GetAppWindow(this);
         WindowHelper.ConfigureBorderless(_appWindow);
-        WindowHelper.ApplyDwmNoRoundCorners(_hwnd);
+        WindowHelper.StripWin32Frame(_hwnd);
 
         var settings = _settingsService.Current;
         _backdrop.TryAttach(this, ResolveBackdropTint(settings.Theme.ThemeId));
@@ -92,7 +92,7 @@ public sealed partial class SettingsWindow : Window
         var x = mon.Left + (mon.Width - width) / 2;
         var y = mon.Top + (mon.Height - height) / 2;
         _appWindow.MoveAndResize(new RectInt32(x, y, width, height));
-        WindowHelper.ApplyPillRegion(_hwnd, width, height, WindowHelper.ScaleDip(_hwnd, 22));
+        WindowHelper.ApplyPillRegionFromWindowRect(_hwnd, 20);
     }
 
     private void LoadFromSettings()

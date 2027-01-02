@@ -11,6 +11,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Windows.Graphics;
+using Windows.System;
 
 namespace IslandDesk.App;
 
@@ -23,6 +24,7 @@ public sealed partial class HubWindow : Window
     private readonly WindowInteropService _windowInterop;
     private readonly AppShellController _shell;
     private readonly GlassBackdropHelper _backdrop = new();
+    private readonly OutsideClickWatcher _outsideClickWatcher = new();
     private readonly AppWindow _appWindow;
     private readonly IntPtr _hwnd;
 
@@ -51,7 +53,7 @@ public sealed partial class HubWindow : Window
         _hwnd = WindowHelper.GetHwnd(this);
         _appWindow = WindowHelper.GetAppWindow(this);
         WindowHelper.ConfigureBorderless(_appWindow);
-        WindowHelper.ApplyDwmNoRoundCorners(_hwnd);
+        WindowHelper.StripWin32Frame(_hwnd);
 
         var settings = _settingsService.Current;
         // Rely on semantic IslandSurfaceBrush (updated live on theme switch) to avoid
@@ -77,8 +79,22 @@ public sealed partial class HubWindow : Window
             ApplyElementTheme(evt.Theme.ThemeId);
         }));
 
+        _outsideClickWatcher.OutsideClicked += OnOutsideClicked;
+        HubRootBorder.AddHandler(UIElement.KeyDownEvent, new KeyEventHandler(OnHubKeyDown), true);
+        Activated += (_, args) =>
+        {
+            if (args.WindowActivationState != WindowActivationState.Deactivated && Visible)
+            {
+                WindowHelper.StripWin32Frame(_hwnd);
+                WindowHelper.ApplyPillRegionFromWindowRect(_hwnd, 20);
+                AttachOutsideClickWatcher();
+            }
+        };
+
         Closed += (_, _) =>
         {
+            _outsideClickWatcher.OutsideClicked -= OnOutsideClicked;
+            _outsideClickWatcher.Dispose();
             _activeWidget?.OnDeactivate();
             _backdrop.Dispose();
         };
@@ -108,16 +124,50 @@ public sealed partial class HubWindow : Window
     public void ShowHub()
     {
         _appWindow.Show(true);
+        WindowHelper.StripWin32Frame(_hwnd);
+        WindowHelper.ApplyPillRegionFromWindowRect(_hwnd, 20);
         _activeWidget?.OnActivate();
         RefreshTopReadings();
+        AttachOutsideClickWatcher();
         WindowHelper.AnimateEntrance(HubRootBorder, _settingsService.Current.Theme.Motion, 0.96f, -8f);
     }
 
     public void HideHub()
     {
+        _outsideClickWatcher.Stop();
         _activeWidget?.OnDeactivate();
         _appWindow.Hide();
         ProcessOptimizer.TrimWorkingSet();
+    }
+
+    private void AttachOutsideClickWatcher()
+    {
+        _outsideClickWatcher.Start(() =>
+        {
+            var pos = _appWindow.Position;
+            var size = _appWindow.Size;
+            return new OutsideClickWatcher.ScreenRect(pos.X, pos.Y, pos.X + size.Width, pos.Y + size.Height);
+        });
+    }
+
+    private void OnOutsideClicked()
+    {
+        DispatcherQueue.TryEnqueue(() =>
+        {
+            if (Visible)
+            {
+                HideHub();
+            }
+        });
+    }
+
+    private void OnHubKeyDown(object sender, KeyRoutedEventArgs e)
+    {
+        if (e.Key == VirtualKey.Escape && Visible)
+        {
+            e.Handled = true;
+            HideHub();
+        }
     }
 
     public void SelectWidget(string widgetId)
@@ -172,7 +222,7 @@ public sealed partial class HubWindow : Window
         var x = mon.Left + (mon.Width - width) / 2;
         var y = mon.Top + topOffset;
         _appWindow.MoveAndResize(new RectInt32(x, y, width, height));
-        WindowHelper.ApplyPillRegion(_hwnd, width, height, WindowHelper.ScaleDip(_hwnd, 22));
+        WindowHelper.ApplyPillRegionFromWindowRect(_hwnd, 20);
     }
 
     private void RefreshTopReadings()

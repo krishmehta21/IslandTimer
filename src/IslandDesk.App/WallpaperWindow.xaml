@@ -10,43 +10,130 @@
                 <TranslateTransform x:Name="PixelShiftTransform" />
             </Grid.RenderTransform>
 
-            <!-- Aurora Silk Layer -->
+            <!-- Full-Bleed Liquid-Silk Aurora Hero Layer -->
             <Canvas x:Name="AuroraCanvas">
-                <Ellipse x:Name="Blob1" Width="760" Height="760" Opacity="0.28">
+                <!-- Deep Indigo-Plum Atmospheric Base -->
+                <Rectangle Width="2800" Height="1600">
+                    <Rectangle.Fill>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#FF131024" Offset="0.0" />
+                            <GradientStop Color="#FF211738" Offset="0.32" />
+                            <GradientStop Color="#FF2A1935" Offset="0.62" />
+                            <GradientStop Color="#FF14112B" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Rectangle.Fill>
+                </Rectangle>
+
+                <!-- Ambient Color Washes (animated gently via code-behind transforms) -->
+                <Ellipse x:Name="Blob1" Width="1180" Height="980" Opacity="0.46">
                     <Ellipse.RenderTransform>
                         <TranslateTransform x:Name="Blob1Transform" X="120" Y="80" />
                     </Ellipse.RenderTransform>
                     <Ellipse.Fill>
                         <RadialGradientBrush>
-                            <GradientStop Color="#FFFF7A59" Offset="0" />
-                            <GradientStop Color="#00FF7A59" Offset="1" />
+                            <GradientStop Color="#FFE3969B" Offset="0.0" />
+                            <GradientStop Color="#88A44E6A" Offset="0.45" />
+                            <GradientStop Color="#00A44E6A" Offset="1.0" />
                         </RadialGradientBrush>
                     </Ellipse.Fill>
                 </Ellipse>
 
-                <Ellipse x:Name="Blob2" Width="820" Height="820" Opacity="0.24">
+                <Ellipse x:Name="Blob2" Width="1340" Height="1060" Opacity="0.44">
                     <Ellipse.RenderTransform>
                         <TranslateTransform x:Name="Blob2Transform" X="860" Y="260" />
                     </Ellipse.RenderTransform>
                     <Ellipse.Fill>
                         <RadialGradientBrush>
-                            <GradientStop Color="#FF7C6CF0" Offset="0" />
-                            <GradientStop Color="#007C6CF0" Offset="1" />
+                            <GradientStop Color="#FF7B73FF" Offset="0.0" />
+                            <GradientStop Color="#80433899" Offset="0.48" />
+                            <GradientStop Color="#00433899" Offset="1.0" />
                         </RadialGradientBrush>
                     </Ellipse.Fill>
                 </Ellipse>
 
-                <Ellipse x:Name="Blob3" Width="680" Height="680" Opacity="0.20">
+                <Ellipse x:Name="Blob3" Width="1080" Height="920" Opacity="0.38">
                     <Ellipse.RenderTransform>
                         <TranslateTransform x:Name="Blob3Transform" X="420" Y="440" />
                     </Ellipse.RenderTransform>
                     <Ellipse.Fill>
                         <RadialGradientBrush>
-                            <GradientStop Color="#FF2EC4B6" Offset="0" />
-                            <GradientStop Color="#002EC4B6" Offset="1" />
+                            <GradientStop Color="#FFFF7A59" Offset="0.0" />
+                            <GradientStop Color="#77C94B5B" Offset="0.42" />
+                            <GradientStop Color="#00C94B5B" Offset="1.0" />
                         </RadialGradientBrush>
                     </Ellipse.Fill>
                 </Ellipse>
+
+                <!-- Sculpted Silk Ribbon 1: Upper Warm Rose-Blush Wave -->
+                <Path Data="M -120,-80 L 2200,-80 L 2200,520 C 1860,640 1560,260 1240,390 C 900,528 620,160 280,320 C 90,410 -40,300 -120,240 Z" Opacity="0.92">
+                    <Path.Fill>
+                        <LinearGradientBrush StartPoint="0.1,0" EndPoint="0.85,1">
+                            <GradientStop Color="#FF3E293D" Offset="0.0" />
+                            <GradientStop Color="#FF7B4B5F" Offset="0.28" />
+                            <GradientStop Color="#FFDCA2A4" Offset="0.58" />
+                            <GradientStop Color="#FF8F546A" Offset="0.86" />
+                            <GradientStop Color="#FF34223B" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Path.Fill>
+                </Path>
+
+                <!-- Sculpted Silk Ribbon 2: Deep Midnight-Violet Central Fold -->
+                <Path Data="M -140,290 C 180,450 540,120 940,290 C 1320,450 1640,180 2200,360 L 2200,1280 L -140,1280 Z" Opacity="0.90">
+                    <Path.Fill>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0.9">
+                            <GradientStop Color="#FF212456" Offset="0.0" />
+                            <GradientStop Color="#FF13132B" Offset="0.34" />
+                            <GradientStop Color="#FF2E2252" Offset="0.64" />
+                            <GradientStop Color="#FF5A2A4A" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Path.Fill>
+                </Path>
+
+                <!-- Sculpted Silk Ribbon 3: Coral-Crimson Diagonal Accent Fold -->
+                <Path Data="M 980,680 C 1180,440 1440,240 1760,180 C 1940,145 2080,190 2220,260 L 2220,860 C 1880,780 1560,640 1240,860 Z" Opacity="0.82">
+                    <Path.Fill>
+                        <LinearGradientBrush StartPoint="0,1" EndPoint="1,0">
+                            <GradientStop Color="#FF4D1F34" Offset="0.0" />
+                            <GradientStop Color="#FFB94458" Offset="0.45" />
+                            <GradientStop Color="#FFEB8277" Offset="0.78" />
+                            <GradientStop Color="#FF6D3048" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Path.Fill>
+                </Path>
+
+                <!-- Sculpted Silk Ribbon 4: Luminous Royal Violet-Blue Lower Sweep -->
+                <Path Data="M -140,780 C 200,590 560,460 980,600 C 1380,735 1740,420 2220,560 L 2220,1320 L -140,1320 Z" Opacity="0.96">
+                    <Path.Fill>
+                        <LinearGradientBrush StartPoint="0.1,0.1" EndPoint="0.9,0.95">
+                            <GradientStop Color="#FF3E38B5" Offset="0.0" />
+                            <GradientStop Color="#FF7B73FF" Offset="0.34" />
+                            <GradientStop Color="#FF9A8CFF" Offset="0.54" />
+                            <GradientStop Color="#FF4F46C9" Offset="0.78" />
+                            <GradientStop Color="#FF292166" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Path.Fill>
+                </Path>
+
+                <!-- Sculpted Silk Ribbon 5: Specular Pearl-Lavender Foreground Crest -->
+                <Path Data="M -100,980 C 260,820 680,720 1120,830 C 1540,935 1860,720 2240,840 L 2240,1360 L -100,1360 Z" Opacity="0.48">
+                    <Path.Fill>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0.8,1">
+                            <GradientStop Color="#FFC5BAFF" Offset="0.0" />
+                            <GradientStop Color="#FF7065E8" Offset="0.38" />
+                            <GradientStop Color="#FF231D54" Offset="0.88" />
+                        </LinearGradientBrush>
+                    </Path.Fill>
+                </Path>
+
+                <!-- Soft Top Vignette for Pill Readability -->
+                <Rectangle Width="2800" Height="220">
+                    <Rectangle.Fill>
+                        <LinearGradientBrush StartPoint="0.5,0" EndPoint="0.5,1">
+                            <GradientStop Color="#590B0914" Offset="0.0" />
+                            <GradientStop Color="#000B0914" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Rectangle.Fill>
+                </Rectangle>
             </Canvas>
 
             <!-- Custom Image Layer -->

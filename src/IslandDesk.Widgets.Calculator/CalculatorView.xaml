@@ -60,8 +60,7 @@
                 <TextBlock
                     x:Name="ExpressionText"
                     MinHeight="18"
-                    Foreground="{ThemeResource IslandTextSecondaryBrush}"
-                    Opacity="0.85"
+                    Foreground="{ThemeResource IslandTextTertiaryBrush}"
                     FontSize="13"
                     HorizontalAlignment="Right"
                     TextAlignment="Right"
@@ -129,7 +128,7 @@
             <!-- Row 4: 0, ., ⌫, = -->
             <Button Grid.Row="4" Grid.Column="0" Content="0" Style="{StaticResource CalcKeyButtonStyle}" Tag="0" Click="OnTokenClick" />
             <Button Grid.Row="4" Grid.Column="1" Content="." Style="{StaticResource CalcKeyButtonStyle}" Tag="." Click="OnTokenClick" />
-            <Button Grid.Row="4" Grid.Column="2" Content="⌫" Style="{StaticResource CalcUtilityButtonStyle}" Click="OnBackspaceClick" />
+            <Button Grid.Row="4" Grid.Column="2" Content="⌫" Style="{StaticResource CalcUtilityButtonStyle}" AutomationProperties.Name="Backspace" Click="OnBackspaceClick" />
             <Button Grid.Row="4" Grid.Column="3" Content="=" Style="{StaticResource CalcEqualsButtonStyle}" Click="OnEqualsClick" />
         </Grid>
     </Grid>

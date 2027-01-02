@@ -6,17 +6,16 @@
     <UserControl.Resources>
         <Style x:Key="MetricCardStyle" TargetType="Border">
             <Setter Property="Background" Value="{ThemeResource IslandCardBrush}" />
-            <Setter Property="BorderBrush" Value="{ThemeResource IslandBorderBrush}" />
+            <Setter Property="BorderBrush" Value="{ThemeResource IslandSpecularBorderBrush}" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="CornerRadius" Value="14" />
-            <Setter Property="Padding" Value="14,12" />
+            <Setter Property="Padding" Value="16,12" />
         </Style>
 
         <Style x:Key="MetricHeaderStyle" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="10" />
+            <Setter Property="FontSize" Value="11" />
             <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="CharacterSpacing" Value="90" />
-            <Setter Property="Foreground" Value="{ThemeResource IslandTextSecondaryBrush}" />
+            <Setter Property="Foreground" Value="{ThemeResource IslandTextTertiaryBrush}" />
         </Style>
 
         <Style x:Key="MetricHeroStyle" TargetType="TextBlock">
@@ -35,7 +34,7 @@
         </Style>
     </UserControl.Resources>
 
-    <Grid RowSpacing="10" Padding="2">
+    <Grid RowSpacing="8" Padding="4">
         <Grid.RowDefinitions>
             <RowDefinition Height="*" />
             <RowDefinition Height="*" />

@@ -43,6 +43,7 @@
                     Grid.Column="2"
                     Click="RefreshButton_Click"
                     ToolTipService.ToolTip="Refresh weather"
+                    AutomationProperties.Name="Refresh weather"
                     Background="{ThemeResource IslandCardBrush}"
                     BorderBrush="{ThemeResource IslandBorderBrush}"
                     BorderThickness="1"
@@ -142,11 +143,10 @@
                 Padding="10,8">
                 <StackPanel Spacing="6">
                     <TextBlock
-                        Text="HOURLY FORECAST"
-                        Foreground="{ThemeResource IslandTextSecondaryBrush}"
-                        FontSize="10"
-                        FontWeight="SemiBold"
-                        CharacterSpacing="80" />
+                        Text="Hourly forecast"
+                        Foreground="{ThemeResource IslandTextTertiaryBrush}"
+                        FontSize="11"
+                        FontWeight="SemiBold" />
                     <ScrollViewer
                         HorizontalScrollBarVisibility="Auto"
                         VerticalScrollBarVisibility="Disabled">
@@ -193,11 +193,10 @@
                 Padding="12,10">
                 <StackPanel Spacing="6">
                     <TextBlock
-                        Text="7-DAY FORECAST"
-                        Foreground="{ThemeResource IslandTextSecondaryBrush}"
-                        FontSize="10"
-                        FontWeight="SemiBold"
-                        CharacterSpacing="80" />
+                        Text="7-day forecast"
+                        Foreground="{ThemeResource IslandTextTertiaryBrush}"
+                        FontSize="11"
+                        FontWeight="SemiBold" />
                     <ItemsControl x:Name="DailyItemsControl">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="local:DailyDisplayItem">

@@ -13,8 +13,29 @@ namespace IslandDesk.App.Helpers;
 
 public static class WindowHelper
 {
+    private const int GwlStyle = -16;
+    private const int GwlExStyle = -20;
+    private const int WsPopup = unchecked((int)0x80000000);
+    private const int WsCaption = 0x00C00000;
+    private const int WsThickFrame = 0x00040000;
+    private const int WsMinimizeBox = 0x00020000;
+    private const int WsMaximizeBox = 0x00010000;
+    private const int WsSysMenu = 0x00080000;
+    private const int WsBorder = 0x00800000;
+    private const int WsDlgFrame = 0x00400000;
+    private const int WsExDlgModalFrame = 0x00000001;
+    private const int WsExWindowEdge = 0x00000100;
+    private const int WsExClientEdge = 0x00000200;
+    private const int WsExStaticEdge = 0x00020000;
+    private const uint SwpNoSize = 0x0001;
+    private const uint SwpNoMove = 0x0002;
+    private const uint SwpNoZOrder = 0x0004;
+    private const uint SwpNoActivate = 0x0010;
+    private const uint SwpFrameChanged = 0x0020;
+
     private const int DwmwaWindowCornerPreference = 33;
     private const int DwmwaBorderColor = 34;
+    private const int DwmwaCaptionColor = 35;
     private const int DwmwcpDoNotRound = 1;
     private const int DwmwcpRound = 2;
     private const uint DwmwaColorNone = 0xFFFFFFFE;
@@ -26,11 +47,38 @@ public static class WindowHelper
         public int Y;
     }
 
+    [StructLayout(LayoutKind.Sequential)]
+    private struct RectNative
+    {
+        public int Left, Top, Right, Bottom;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct MarginsNative
+    {
+        public int Left, Right, Top, Bottom;
+    }
+
     [DllImport("dwmapi.dll")]
     private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int attrValue, int attrSize);
 
     [DllImport("dwmapi.dll")]
     private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref uint attrValue, int attrSize);
+
+    [DllImport("dwmapi.dll")]
+    private static extern int DwmExtendFrameIntoClientArea(IntPtr hwnd, ref MarginsNative pMarInset);
+
+    [DllImport("user32.dll")]
+    private static extern int GetWindowLong(IntPtr hWnd, int nIndex);
+
+    [DllImport("user32.dll")]
+    private static extern int SetWindowLong(IntPtr hWnd, int nIndex, int dwNewLong);
+
+    [DllImport("user32.dll")]
+    private static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int x, int y, int cx, int cy, uint uFlags);
+
+    [DllImport("user32.dll")]
+    private static extern bool GetWindowRect(IntPtr hWnd, out RectNative lpRect);
 
     [DllImport("gdi32.dll")]
     private static extern IntPtr CreateRoundRectRgn(int nLeftRect, int nTopRect, int nRightRect, int nBottomRect, int nWidthEllipse, int nHeightEllipse);
@@ -131,6 +179,27 @@ public static class WindowHelper
         }
     }
 
+    public static void StripWin32Frame(IntPtr hwnd)
+    {
+        if (hwnd == IntPtr.Zero) return;
+
+        var style = GetWindowLong(hwnd, GwlStyle);
+        style &= ~(WsCaption | WsThickFrame | WsMinimizeBox | WsMaximizeBox | WsSysMenu | WsBorder | WsDlgFrame);
+        style |= WsPopup;
+        _ = SetWindowLong(hwnd, GwlStyle, style);
+
+        var exStyle = GetWindowLong(hwnd, GwlExStyle);
+        exStyle &= ~(WsExDlgModalFrame | WsExWindowEdge | WsExClientEdge | WsExStaticEdge);
+        _ = SetWindowLong(hwnd, GwlExStyle, exStyle);
+
+        var margins = new MarginsNative { Left = 0, Right = 0, Top = 0, Bottom = 0 };
+        try { _ = DwmExtendFrameIntoClientArea(hwnd, ref margins); } catch { }
+
+        ApplyDwmCornerPreference(hwnd, round: false);
+
+        _ = SetWindowPos(hwnd, IntPtr.Zero, 0, 0, 0, 0, SwpNoMove | SwpNoSize | SwpNoZOrder | SwpNoActivate | SwpFrameChanged);
+    }
+
     public static void ApplyDwmRoundCorners(IntPtr hwnd) => ApplyDwmCornerPreference(hwnd, round: true);
 
     public static void ApplyDwmNoRoundCorners(IntPtr hwnd) => ApplyDwmCornerPreference(hwnd, round: false);
@@ -143,11 +212,22 @@ public static class WindowHelper
             _ = DwmSetWindowAttribute(hwnd, DwmwaWindowCornerPreference, ref preference, sizeof(int));
             var noBorder = DwmwaColorNone;
             _ = DwmSetWindowAttribute(hwnd, DwmwaBorderColor, ref noBorder, sizeof(uint));
+            var noCaption = DwmwaColorNone;
+            _ = DwmSetWindowAttribute(hwnd, DwmwaCaptionColor, ref noCaption, sizeof(uint));
         }
         catch
         {
             // Ignore on older Windows 10 builds.
         }
+    }
+
+    public static void ApplyPillRegionFromWindowRect(IntPtr hwnd, double cornerRadiusDip)
+    {
+        if (hwnd == IntPtr.Zero || !GetWindowRect(hwnd, out var wr)) return;
+        var w = wr.Right - wr.Left;
+        var h = wr.Bottom - wr.Top;
+        var r = (int)Math.Round(cornerRadiusDip * GetDpiScale(hwnd));
+        ApplyPillRegion(hwnd, w, h, r);
     }
 
     public static void ApplyCombinedRgn(IntPtr hwnd, IReadOnlyList<(int X, int Y, int Width, int Height, int Radius)> rects)
@@ -189,7 +269,8 @@ public static class WindowHelper
     {
         if (widthPx <= 0 || heightPx <= 0) return;
         var diameter = Math.Clamp(cornerRadiusPx * 2, 2, Math.Min(widthPx, heightPx));
-        var rgn = CreateRoundRectRgn(0, 0, widthPx, heightPx, diameter, diameter);
+        // CreateRoundRectRgn excludes the bottom/right boundary pixel, so pass widthPx+1 / heightPx+1.
+        var rgn = CreateRoundRectRgn(0, 0, widthPx + 1, heightPx + 1, diameter, diameter);
         if (rgn != IntPtr.Zero)
         {
             // SetWindowRgn takes ownership of rgn on success.

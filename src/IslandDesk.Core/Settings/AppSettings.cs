@@ -65,7 +65,7 @@ public sealed class ThemeSettings
 
 public sealed class WallpaperSettings
 {
-    public WallpaperMode Mode { get; set; } = WallpaperMode.SolidGray;
+    public WallpaperMode Mode { get; set; } = WallpaperMode.AuroraSilk;
     public string CustomImagePath { get; set; } = "";
     public bool EnablePixelShift { get; set; } = true;
 }

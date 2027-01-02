@@ -1,6 +1,7 @@
 using IslandDesk.App.Helpers;
 using IslandDesk.Core.Events;
 using IslandDesk.Core.Settings;
+using IslandDesk.Core.Theming;
 using IslandDesk.Platform.Windows;
 using Microsoft.UI;
 using Microsoft.UI.Windowing;
@@ -13,12 +14,14 @@ namespace IslandDesk.App;
 public sealed partial class WallpaperWindow : Window
 {
     private readonly ISettingsService _settingsService;
+    private readonly IThemeService _themeService;
     private readonly WindowInteropService _windowInterop;
     private readonly BatteryService _batteryService;
     private readonly AppWindow _appWindow;
     private readonly IntPtr _hwnd;
     private readonly DispatcherTimer _auroraTimer;
     private readonly DispatcherTimer _pixelShiftTimer;
+    private readonly List<IDisposable> _subscriptions = [];
 
     private double _phase;
     private int _shiftStep;
@@ -29,11 +32,13 @@ public sealed partial class WallpaperWindow : Window
 
     public WallpaperWindow(
         ISettingsService settingsService,
+        IThemeService themeService,
         WindowInteropService windowInterop,
         BatteryService batteryService,
         IEventBus eventBus)
     {
         _settingsService = settingsService;
+        _themeService = themeService;
         _windowInterop = windowInterop;
         _batteryService = batteryService;
 
@@ -56,19 +61,24 @@ public sealed partial class WallpaperWindow : Window
 
         _pixelShiftTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(60) };
         _pixelShiftTimer.Tick += OnPixelShiftTick;
-        _pixelShiftTimer.Start();
 
-        eventBus.Subscribe<SettingsChangedEvent>(_ => DispatcherQueue.TryEnqueue(ApplyWallpaperSettings));
-        eventBus.Subscribe<FullscreenStateChangedEvent>(evt => DispatcherQueue.TryEnqueue(() =>
+        _subscriptions.Add(eventBus.Subscribe<SettingsChangedEvent>(_ => DispatcherQueue.TryEnqueue(ApplyWallpaperSettings)));
+        _subscriptions.Add(eventBus.Subscribe<ThemeChangedEvent>(_ => DispatcherQueue.TryEnqueue(UpdateAnimationState)));
+        _subscriptions.Add(eventBus.Subscribe<FullscreenStateChangedEvent>(evt => DispatcherQueue.TryEnqueue(() =>
         {
             _isFullscreenPaused = evt.IsFullscreen;
             UpdateAnimationState();
-        }));
+        })));
 
         Closed += (_, _) =>
         {
             _auroraTimer.Stop();
             _pixelShiftTimer.Stop();
+            foreach (var sub in _subscriptions)
+            {
+                sub.Dispose();
+            }
+            _subscriptions.Clear();
         };
 
         ApplyWallpaperSettings();
@@ -128,8 +138,13 @@ public sealed partial class WallpaperWindow : Window
                 break;
         }
 
-        if (!wp.EnablePixelShift)
+        if (wp.EnablePixelShift)
         {
+            if (!_pixelShiftTimer.IsEnabled) _pixelShiftTimer.Start();
+        }
+        else
+        {
+            _pixelShiftTimer.Stop();
             PixelShiftTransform.X = 0;
             PixelShiftTransform.Y = 0;
         }
@@ -140,7 +155,7 @@ public sealed partial class WallpaperWindow : Window
     private void UpdateAnimationState()
     {
         var wp = _settingsService.Current.Wallpaper;
-        var motionOff = _settingsService.Current.Theme.Motion == MotionLevel.Off;
+        var motionOff = _themeService.CurrentTokens.FastMotion == TimeSpan.Zero;
         var (_, _, isBatterySaver, _, _) = _batteryService.GetStatus();
 
         var shouldAnimate = wp.Mode == WallpaperMode.AuroraSilk &&
@@ -156,6 +171,15 @@ public sealed partial class WallpaperWindow : Window
         else
         {
             _auroraTimer.Stop();
+        }
+
+        if (wp.EnablePixelShift && !_isFullscreenPaused && !_isSystemPaused)
+        {
+            if (!_pixelShiftTimer.IsEnabled) _pixelShiftTimer.Start();
+        }
+        else
+        {
+            _pixelShiftTimer.Stop();
         }
     }
 

@@ -1,4 +1,5 @@
 using IslandDesk.App.Helpers;
+using IslandDesk.App.Readings;
 using IslandDesk.Core.Events;
 using IslandDesk.Core.Readings;
 using IslandDesk.Core.Settings;
@@ -13,22 +14,33 @@ using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Windows.Foundation;
 using Windows.Graphics;
+using Windows.System;
 
 namespace IslandDesk.App;
 
 public sealed partial class DesktopCanvasWindow : Window
 {
+    private const double EdgeSnapThresholdDip = 20.0;
+    private const double EdgeSnapMarginDip = 16.0;
+    private const double EdgeTuckTriggerDip = 8.0;
+    private const double EdgeTuckPeekDip = 6.0;
+
     private sealed class CardEntry
     {
         public required IWidget Widget { get; init; }
         public required Border RootBorder { get; init; }
         public required Grid ContentContainer { get; init; }
         public required FontIcon CollapseIcon { get; init; }
+        public required FontIcon PinOnTopIcon { get; init; }
         public double X { get; set; }
         public double Y { get; set; }
         public double Width { get; set; }
         public double ExpandedHeight { get; set; }
         public bool IsCollapsed { get; set; }
+        public bool AlwaysOnTop { get; set; }
+        public bool IsTucked { get; set; }
+        public int TuckSide { get; set; } // -1 = left, 1 = right, 0 = none
+        public double UntuckedX { get; set; }
     }
 
     private readonly IReadingScheduler _scheduler;
@@ -44,11 +56,17 @@ public sealed partial class DesktopCanvasWindow : Window
     private readonly IntPtr _hwnd;
     private readonly DispatcherTimer _eqTimer;
     private readonly DispatcherTimer _fullscreenExitTimer;
+    private readonly DispatcherTimer _toastHideTimer;
+    private readonly OutsideClickWatcher _outsideClickWatcher = new();
+    private readonly ToastNotificationService _toastService;
+    private readonly List<IDisposable> _eventSubscriptions = [];
     private readonly IDisposable _fgSubscription;
     private readonly Random _rng = new();
     private readonly Dictionary<string, CardEntry> _cards = new(StringComparer.OrdinalIgnoreCase);
 
     private MonitorBounds _primaryMonitor;
+    private double _lastMonitorWidthDip;
+    private double _lastMonitorHeightDip;
     private bool _islandManualHidden;
     private bool _isFullscreenHidden;
     private bool _isSystemPaused;
@@ -91,6 +109,10 @@ public sealed partial class DesktopCanvasWindow : Window
 
         var monitors = _windowInterop.GetAllMonitors();
         _primaryMonitor = monitors.Count > 0 ? monitors[0] : new MonitorBounds("DISPLAY1", 0, 0, 1920, 1080, 96);
+        var initialScale = WindowHelper.GetDpiScale(_hwnd);
+        if (initialScale <= 0.1) initialScale = 1.0;
+        _lastMonitorWidthDip = _primaryMonitor.Width / initialScale;
+        _lastMonitorHeightDip = _primaryMonitor.Height / initialScale;
 
         _appWindow.MoveAndResize(new RectInt32(_primaryMonitor.Left, _primaryMonitor.Top, _primaryMonitor.Width, _primaryMonitor.Height));
         _windowInterop.AttachToProgman(_hwnd);
@@ -101,6 +123,15 @@ public sealed partial class DesktopCanvasWindow : Window
             noActivate: true,
             excludeFromCapture: _settingsService.Current.General.ExcludeFromCapture);
 
+        _toastService = new ToastNotificationService(_eventBus);
+        _toastHideTimer = new DispatcherTimer();
+        _toastHideTimer.Tick += (_, _) =>
+        {
+            _toastHideTimer.Stop();
+            TaskAlertBadge.Visibility = Visibility.Collapsed;
+            UpdateIslandLayout();
+        };
+
         _eqTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(160) };
         _eqTimer.Tick += OnEqualizerTick;
 
@@ -110,6 +141,12 @@ public sealed partial class DesktopCanvasWindow : Window
             _fullscreenExitTimer.Stop();
             ApplyFullscreenHidden(false);
         };
+
+        _outsideClickWatcher.OutsideClicked += OnOutsideClicked;
+        RootCanvas.AddHandler(UIElement.KeyDownEvent, new KeyEventHandler(OnCanvasKeyDown), true);
+        QuickVolumeSlider.AddHandler(UIElement.PointerPressedEvent, new PointerEventHandler((_, _) => _toastService.SuppressVolumeToasts = true), true);
+        QuickVolumeSlider.AddHandler(UIElement.PointerReleasedEvent, new PointerEventHandler((_, _) => _toastService.SuppressVolumeToasts = false), true);
+        QuickVolumeSlider.PointerCaptureLost += (_, _) => _toastService.SuppressVolumeToasts = false;
 
         RootCanvas.SizeChanged += (_, _) => UpdateIslandLayout();
         PillBorder.SizeChanged += (_, _) => UpdateIslandLayout();
@@ -125,19 +162,28 @@ public sealed partial class DesktopCanvasWindow : Window
             }
         };
 
-        _eventBus.Subscribe<ReadingUpdatedEvent>(_ => DispatcherQueue.TryEnqueue(RefreshReadings));
-        _eventBus.Subscribe<MediaChangedEvent>(evt => DispatcherQueue.TryEnqueue(() => ApplyMediaState(evt)));
-        _eventBus.Subscribe<VolumeChangedEvent>(evt => DispatcherQueue.TryEnqueue(() => ApplyVolumeState(evt)));
-        _eventBus.Subscribe<TaskDueEvent>(evt => DispatcherQueue.TryEnqueue(() => ShowTaskDueAlert(evt)));
-        _eventBus.Subscribe<SettingsChangedEvent>(_ => DispatcherQueue.TryEnqueue(ApplySettings));
-        _eventBus.Subscribe<FullscreenStateChangedEvent>(evt => DispatcherQueue.TryEnqueue(() => HandleFullscreenChanged(evt.IsFullscreen)));
-        _eventBus.Subscribe<ThemeChangedEvent>(evt => DispatcherQueue.TryEnqueue(() => ApplyElementTheme(evt.Theme.ThemeId)));
+        _eventSubscriptions.Add(_eventBus.Subscribe<ReadingUpdatedEvent>(_ => DispatcherQueue.TryEnqueue(RefreshReadings)));
+        _eventSubscriptions.Add(_eventBus.Subscribe<MediaChangedEvent>(evt => DispatcherQueue.TryEnqueue(() => ApplyMediaState(evt))));
+        _eventSubscriptions.Add(_eventBus.Subscribe<VolumeChangedEvent>(evt => DispatcherQueue.TryEnqueue(() => ApplyVolumeState(evt))));
+        _eventSubscriptions.Add(_eventBus.Subscribe<ToastEvent>(evt => DispatcherQueue.TryEnqueue(() => ShowToast(evt))));
+        _eventSubscriptions.Add(_eventBus.Subscribe<SettingsChangedEvent>(_ => DispatcherQueue.TryEnqueue(ApplySettings)));
+        _eventSubscriptions.Add(_eventBus.Subscribe<FullscreenStateChangedEvent>(evt => DispatcherQueue.TryEnqueue(() => HandleFullscreenChanged(evt.IsFullscreen))));
+        _eventSubscriptions.Add(_eventBus.Subscribe<ThemeChangedEvent>(evt => DispatcherQueue.TryEnqueue(() => ApplyElementTheme(evt.Theme.ThemeId))));
 
         Closed += (_, _) =>
         {
             _eqTimer.Stop();
             _fullscreenExitTimer.Stop();
+            _toastHideTimer.Stop();
+            _outsideClickWatcher.OutsideClicked -= OnOutsideClicked;
+            _outsideClickWatcher.Dispose();
+            _toastService.Dispose();
             _fgSubscription.Dispose();
+            foreach (var sub in _eventSubscriptions)
+            {
+                sub.Dispose();
+            }
+            _eventSubscriptions.Clear();
             foreach (var card in _cards.Values)
             {
                 card.Widget.OnDeactivate();
@@ -178,16 +224,28 @@ public sealed partial class DesktopCanvasWindow : Window
         if (scale <= 0.1) scale = 1.0;
         var monW = _primaryMonitor.Width / scale;
         var monH = _primaryMonitor.Height / scale;
+        var ratioX = _lastMonitorWidthDip > 100 ? monW / _lastMonitorWidthDip : 1.0;
+        var ratioY = _lastMonitorHeightDip > 100 ? monH / _lastMonitorHeightDip : 1.0;
 
         foreach (var card in _cards.Values)
         {
             var h = card.IsCollapsed ? 48 : card.ExpandedHeight;
-            card.X = Math.Clamp(card.X, 0, Math.Max(0, monW - card.Width));
-            card.Y = Math.Clamp(card.Y, 0, Math.Max(0, monH - h));
+            if (card.IsTucked)
+            {
+                card.UntuckedX = card.TuckSide < 0 ? EdgeSnapMarginDip : Math.Max(EdgeSnapMarginDip, monW - card.Width - EdgeSnapMarginDip);
+                card.X = card.TuckSide < 0 ? -card.Width + EdgeTuckPeekDip : monW - EdgeTuckPeekDip;
+            }
+            else
+            {
+                card.X = Math.Clamp(card.X * ratioX, 0, Math.Max(0, monW - card.Width));
+            }
+            card.Y = Math.Clamp(card.Y * ratioY, 0, Math.Max(0, monH - h));
             Canvas.SetLeft(card.RootBorder, card.X);
             Canvas.SetTop(card.RootBorder, card.Y);
         }
 
+        _lastMonitorWidthDip = monW;
+        _lastMonitorHeightDip = monH;
         UpdateIslandLayout();
     }
 
@@ -272,6 +330,7 @@ public sealed partial class DesktopCanvasWindow : Window
         var x = saved is not null && saved.X > 0 ? Math.Clamp(saved.X, 8, Math.Max(8, monW - w - 8)) : Math.Max(16, monW - w - 24);
         var y = saved is not null && saved.Y > 0 ? Math.Clamp(saved.Y, 8, Math.Max(8, monH - h - 8)) : 68;
         var isCollapsed = saved?.IsCollapsed ?? false;
+        var alwaysOnTop = saved?.AlwaysOnTop ?? false;
 
         var cardBorder = new Border
         {
@@ -318,6 +377,25 @@ public sealed partial class DesktopCanvasWindow : Window
         headerGrid.Children.Add(title);
 
         var btnPanel = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 2 };
+
+        var pinOnTopIcon = new FontIcon
+        {
+            Glyph = alwaysOnTop ? "\uE840" : "\uE718",
+            FontSize = 12,
+            Foreground = alwaysOnTop
+                ? (Brush)Application.Current.Resources["IslandAccentBrush"]
+                : (Brush)Application.Current.Resources["IslandTextSecondaryBrush"]
+        };
+        var pinOnTopBtn = new Button
+        {
+            Content = pinOnTopIcon,
+            Padding = new Thickness(6, 4, 6, 4),
+            CornerRadius = new CornerRadius(8),
+            Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent),
+            BorderThickness = new Thickness(0)
+        };
+        ToolTipService.SetToolTip(pinOnTopBtn, alwaysOnTop ? "Pinned: Always on Top" : "Pinned: Desktop Layer");
+
         var gearBtn = CreateHeaderButton("\uE713", "Settings");
         gearBtn.Click += (_, _) => _shell.ShowSettings();
 
@@ -334,6 +412,7 @@ public sealed partial class DesktopCanvasWindow : Window
 
         var closeBtn = CreateHeaderButton("\uE711", "Unpin");
 
+        btnPanel.Children.Add(pinOnTopBtn);
         btnPanel.Children.Add(gearBtn);
         btnPanel.Children.Add(collapseBtn);
         btnPanel.Children.Add(closeBtn);
@@ -398,27 +477,46 @@ public sealed partial class DesktopCanvasWindow : Window
             RootBorder = cardBorder,
             ContentContainer = contentGrid,
             CollapseIcon = collapseIcon,
+            PinOnTopIcon = pinOnTopIcon,
             X = x,
             Y = y,
             Width = w,
             ExpandedHeight = h,
-            IsCollapsed = isCollapsed
+            IsCollapsed = isCollapsed,
+            AlwaysOnTop = alwaysOnTop,
+            UntuckedX = x
         };
         _cards[widget.Id] = entry;
         widget.OnActivate();
 
-        WireCardInteractions(entry, headerGrid, resizeGrip, collapseBtn, closeBtn);
+        WireCardInteractions(entry, headerGrid, resizeGrip, pinOnTopBtn, collapseBtn, closeBtn);
         WindowHelper.AnimateEntrance(cardBorder, _settingsService.Current.Theme.Motion, fromScale: 0.94f, fromOffsetY: 8f);
         UpdateHitTestRegion();
         _ = PersistCardStateAsync(entry);
     }
 
-    private void WireCardInteractions(CardEntry entry, Grid headerGrid, Border resizeGrip, Button collapseBtn, Button closeBtn)
+    private void WireCardInteractions(CardEntry entry, Grid headerGrid, Border resizeGrip, Button pinOnTopBtn, Button collapseBtn, Button closeBtn)
     {
         var dragging = false;
         var resizing = false;
         WindowHelper.PointInt32Native startCursor = default;
         double startX = 0, startY = 0, startW = 0, startH = 0;
+
+        void ToggleCardCollapse()
+        {
+            entry.IsCollapsed = !entry.IsCollapsed;
+            entry.ContentContainer.Visibility = entry.IsCollapsed ? Visibility.Collapsed : Visibility.Visible;
+            entry.RootBorder.Height = entry.IsCollapsed ? 48 : entry.ExpandedHeight;
+            entry.CollapseIcon.Glyph = entry.IsCollapsed ? "\uE70D" : "\uE70E";
+            UpdateHitTestRegion();
+            _ = PersistCardStateAsync(entry);
+        }
+
+        headerGrid.DoubleTapped += (_, e) =>
+        {
+            e.Handled = true;
+            ToggleCardCollapse();
+        };
 
         headerGrid.PointerPressed += (_, e) =>
         {
@@ -434,11 +532,13 @@ public sealed partial class DesktopCanvasWindow : Window
         {
             if (!dragging || !WindowHelper.GetCursorPos(out var pt)) return;
             var scale = WindowHelper.GetDpiScale(_hwnd);
+            if (scale <= 0.1) scale = 1.0;
             var monW = _primaryMonitor.Width / scale;
             var monH = _primaryMonitor.Height / scale;
             var h = entry.IsCollapsed ? 48 : entry.ExpandedHeight;
 
-            entry.X = Math.Clamp(startX + (pt.X - startCursor.X) / scale, 0, Math.Max(0, monW - entry.Width));
+            // Allow dragging slightly past left/right edges so edge-tuck can engage cleanly.
+            entry.X = Math.Clamp(startX + (pt.X - startCursor.X) / scale, -entry.Width + EdgeTuckPeekDip, monW - EdgeTuckPeekDip);
             entry.Y = Math.Clamp(startY + (pt.Y - startCursor.Y) / scale, 0, Math.Max(0, monH - h));
             Canvas.SetLeft(entry.RootBorder, entry.X);
             Canvas.SetTop(entry.RootBorder, entry.Y);
@@ -450,8 +550,73 @@ public sealed partial class DesktopCanvasWindow : Window
             if (!dragging) return;
             dragging = false;
             headerGrid.ReleasePointerCapture(e.Pointer);
+
+            var scale = WindowHelper.GetDpiScale(_hwnd);
+            if (scale <= 0.1) scale = 1.0;
+            var monW = _primaryMonitor.Width / scale;
+            var monH = _primaryMonitor.Height / scale;
+            var h = entry.IsCollapsed ? 48 : entry.ExpandedHeight;
+
+            if (entry.X <= -EdgeTuckTriggerDip)
+            {
+                entry.IsTucked = true;
+                entry.TuckSide = -1;
+                entry.UntuckedX = EdgeSnapMarginDip;
+                entry.X = -entry.Width + EdgeTuckPeekDip;
+            }
+            else if (entry.X + entry.Width >= monW + EdgeTuckTriggerDip)
+            {
+                entry.IsTucked = true;
+                entry.TuckSide = 1;
+                entry.UntuckedX = Math.Max(EdgeSnapMarginDip, monW - entry.Width - EdgeSnapMarginDip);
+                entry.X = monW - EdgeTuckPeekDip;
+            }
+            else
+            {
+                entry.IsTucked = false;
+                entry.TuckSide = 0;
+
+                // Edge snap within 20 DIP with 16 DIP screen margin.
+                if (entry.X <= EdgeSnapThresholdDip)
+                    entry.X = EdgeSnapMarginDip;
+                else if (Math.Abs((entry.X + entry.Width) - monW) <= EdgeSnapThresholdDip)
+                    entry.X = Math.Max(EdgeSnapMarginDip, monW - entry.Width - EdgeSnapMarginDip);
+                else
+                    entry.X = Math.Clamp(entry.X, 0, Math.Max(0, monW - entry.Width));
+
+                if (entry.Y <= EdgeSnapThresholdDip)
+                    entry.Y = EdgeSnapMarginDip;
+                else if (Math.Abs((entry.Y + h) - monH) <= EdgeSnapThresholdDip)
+                    entry.Y = Math.Max(EdgeSnapMarginDip, monH - h - EdgeSnapMarginDip);
+                else
+                    entry.Y = Math.Clamp(entry.Y, 0, Math.Max(0, monH - h));
+
+                entry.UntuckedX = entry.X;
+            }
+
+            Canvas.SetLeft(entry.RootBorder, entry.X);
+            Canvas.SetTop(entry.RootBorder, entry.Y);
             UpdateHitTestRegion();
             _ = PersistCardStateAsync(entry);
+        };
+
+        entry.RootBorder.PointerEntered += (_, _) =>
+        {
+            if (!entry.IsTucked || dragging) return;
+            entry.X = entry.UntuckedX;
+            Canvas.SetLeft(entry.RootBorder, entry.X);
+            UpdateHitTestRegion();
+        };
+
+        entry.RootBorder.PointerExited += (_, _) =>
+        {
+            if (!entry.IsTucked || dragging) return;
+            var scale = WindowHelper.GetDpiScale(_hwnd);
+            if (scale <= 0.1) scale = 1.0;
+            var monW = _primaryMonitor.Width / scale;
+            entry.X = entry.TuckSide < 0 ? -entry.Width + EdgeTuckPeekDip : monW - EdgeTuckPeekDip;
+            Canvas.SetLeft(entry.RootBorder, entry.X);
+            UpdateHitTestRegion();
         };
 
         resizeGrip.PointerPressed += (_, e) =>
@@ -468,6 +633,7 @@ public sealed partial class DesktopCanvasWindow : Window
         {
             if (!resizing || !WindowHelper.GetCursorPos(out var pt)) return;
             var scale = WindowHelper.GetDpiScale(_hwnd);
+            if (scale <= 0.1) scale = 1.0;
             entry.Width = Math.Clamp(startW + (pt.X - startCursor.X) / scale, 260, 760);
             entry.ExpandedHeight = Math.Clamp(startH + (pt.Y - startCursor.Y) / scale, 220, 820);
             entry.RootBorder.Width = entry.Width;
@@ -484,15 +650,18 @@ public sealed partial class DesktopCanvasWindow : Window
             _ = PersistCardStateAsync(entry);
         };
 
-        collapseBtn.Click += (_, _) =>
+        pinOnTopBtn.Click += (_, _) =>
         {
-            entry.IsCollapsed = !entry.IsCollapsed;
-            entry.ContentContainer.Visibility = entry.IsCollapsed ? Visibility.Collapsed : Visibility.Visible;
-            entry.RootBorder.Height = entry.IsCollapsed ? 48 : entry.ExpandedHeight;
-            entry.CollapseIcon.Glyph = entry.IsCollapsed ? "\uE70D" : "\uE70E";
-            UpdateHitTestRegion();
+            entry.AlwaysOnTop = !entry.AlwaysOnTop;
+            entry.PinOnTopIcon.Glyph = entry.AlwaysOnTop ? "\uE840" : "\uE718";
+            entry.PinOnTopIcon.Foreground = entry.AlwaysOnTop
+                ? (Brush)Application.Current.Resources["IslandAccentBrush"]
+                : (Brush)Application.Current.Resources["IslandTextSecondaryBrush"];
+            ToolTipService.SetToolTip(pinOnTopBtn, entry.AlwaysOnTop ? "Pinned: Always on Top" : "Pinned: Desktop Layer");
             _ = PersistCardStateAsync(entry);
         };
+
+        collapseBtn.Click += (_, _) => ToggleCardCollapse();
 
         closeBtn.Click += async (_, _) =>
         {
@@ -534,11 +703,11 @@ public sealed partial class DesktopCanvasWindow : Window
             }
 
             existing.MonitorId = _primaryMonitor.DeviceName;
-            existing.X = entry.X;
+            existing.X = entry.IsTucked ? entry.UntuckedX : entry.X;
             existing.Y = entry.Y;
             existing.Width = entry.Width;
             existing.Height = entry.ExpandedHeight;
-            existing.AlwaysOnTop = false;
+            existing.AlwaysOnTop = entry.AlwaysOnTop;
             existing.IsCollapsed = entry.IsCollapsed;
         });
     }
@@ -723,6 +892,7 @@ public sealed partial class DesktopCanvasWindow : Window
             QuickCardBorder.InvalidateMeasure();
             QuickCardBorder.UpdateLayout();
             UpdateIslandLayout();
+            _outsideClickWatcher.Start(IsPointInsideQuickCardOrPill);
             var motion = _themeService.CurrentTokens.FastMotion == TimeSpan.Zero
                 ? MotionLevel.Off
                 : _settingsService.Current.Theme.Motion;
@@ -731,10 +901,64 @@ public sealed partial class DesktopCanvasWindow : Window
         }
         else
         {
+            _outsideClickWatcher.Stop();
             QuickCardBorder.Visibility = Visibility.Collapsed;
         }
 
         UpdateIslandLayout();
+    }
+
+    private bool IsPointInsideQuickCardOrPill(int screenX, int screenY)
+    {
+        if (_islandManualHidden || IslandContainer.Visibility != Visibility.Visible)
+        {
+            return false;
+        }
+
+        var containerW = _isQuickCardOpen ? Math.Max(_pillWidthDip, 340) : _pillWidthDip;
+        var pillLeft = _primaryMonitor.Left + WindowHelper.ScaleDip(_hwnd, _islandLeftDip + (containerW - _pillWidthDip) / 2.0);
+        var pillTop = _primaryMonitor.Top + WindowHelper.ScaleDip(_hwnd, _islandTopDip);
+        var pillRight = pillLeft + WindowHelper.ScaleDip(_hwnd, _pillWidthDip);
+        var pillBottom = pillTop + WindowHelper.ScaleDip(_hwnd, _pillHeightDip);
+        if (screenX >= pillLeft && screenX < pillRight && screenY >= pillTop && screenY < pillBottom)
+        {
+            return true;
+        }
+
+        if (_isQuickCardOpen)
+        {
+            var cardH = Math.Max(120, Math.Ceiling(QuickCardBorder.ActualHeight > 10 ? QuickCardBorder.ActualHeight : QuickCardBorder.DesiredSize.Height));
+            var cardLeft = _primaryMonitor.Left + WindowHelper.ScaleDip(_hwnd, _islandLeftDip + (containerW - 340) / 2.0);
+            var cardTop = _primaryMonitor.Top + WindowHelper.ScaleDip(_hwnd, _islandTopDip + _pillHeightDip + 8);
+            var cardRight = cardLeft + WindowHelper.ScaleDip(_hwnd, 340);
+            var cardBottom = cardTop + WindowHelper.ScaleDip(_hwnd, cardH);
+            if (screenX >= cardLeft && screenX < cardRight && screenY >= cardTop && screenY < cardBottom)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private void OnOutsideClicked()
+    {
+        DispatcherQueue.TryEnqueue(() =>
+        {
+            if (_isQuickCardOpen)
+            {
+                SetQuickCardOpen(false);
+            }
+        });
+    }
+
+    private void OnCanvasKeyDown(object sender, KeyRoutedEventArgs e)
+    {
+        if (e.Key == VirtualKey.Escape && _isQuickCardOpen)
+        {
+            e.Handled = true;
+            SetQuickCardOpen(false);
+        }
     }
 
     private void OpenQuickCardSection(string providerId)
@@ -835,20 +1059,18 @@ public sealed partial class DesktopCanvasWindow : Window
         QuickVolumeIcon.Glyph = evt.IsMuted ? "\uE74F" : "\uE767";
     }
 
-    private void ShowTaskDueAlert(TaskDueEvent evt)
+    private void ShowToast(ToastEvent evt)
     {
-        TaskAlertText.Text = $"Due: {(evt.Title.Length > 18 ? evt.Title[..17] + "…" : evt.Title)}";
+        var label = string.IsNullOrWhiteSpace(evt.Subtitle)
+            ? evt.Title
+            : $"{evt.Title} · {evt.Subtitle}";
+        TaskAlertText.Text = label;
         TaskAlertBadge.Visibility = Visibility.Visible;
         UpdateIslandLayout();
 
-        var hideTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(12) };
-        hideTimer.Tick += (_, _) =>
-        {
-            hideTimer.Stop();
-            TaskAlertBadge.Visibility = Visibility.Collapsed;
-            UpdateIslandLayout();
-        };
-        hideTimer.Start();
+        _toastHideTimer.Stop();
+        _toastHideTimer.Interval = evt.Duration > TimeSpan.Zero ? evt.Duration : TimeSpan.FromMilliseconds(2500);
+        _toastHideTimer.Start();
     }
 
     private void OnEqualizerTick(object? sender, object e)

@@ -37,3 +37,5 @@ public sealed record NavigateWidgetEvent(string WidgetId);
 public sealed record ReadingUpdatedEvent(ReadingValue Value);
 
 public sealed record FullscreenStateChangedEvent(bool IsFullscreen);
+
+public sealed record ToastEvent(string Title, string Subtitle, string IconGlyph, TimeSpan Duration);

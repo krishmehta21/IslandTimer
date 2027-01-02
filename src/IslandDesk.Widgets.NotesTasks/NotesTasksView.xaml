@@ -4,7 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:local="using:IslandDesk.Widgets.NotesTasks">
 
-    <Grid RowSpacing="10" Padding="4">
+    <Grid RowSpacing="12" Padding="4">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
@@ -88,14 +88,15 @@
                     Grid.Column="1"
                     Click="NewNoteButton_Click"
                     ToolTipService.ToolTip="New Note"
+                    AutomationProperties.Name="New note"
                     Background="{ThemeResource IslandAccentBrush}"
                     BorderThickness="0"
-                    Foreground="White"
+                    Foreground="{ThemeResource IslandOnAccentBrush}"
                     CornerRadius="16"
                     Padding="12,6"
                     FontSize="12"
                     FontWeight="SemiBold">
-                    <StackPanel Orientation="Horizontal" Spacing="5">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
                         <FontIcon Glyph="&#xE710;" FontSize="11" />
                         <TextBlock Text="New" />
                     </StackPanel>
@@ -106,6 +107,7 @@
                     Grid.Column="2"
                     Click="DeleteNoteButton_Click"
                     ToolTipService.ToolTip="Delete Note"
+                    AutomationProperties.Name="Delete note"
                     Background="{ThemeResource IslandCardBrush}"
                     BorderBrush="{ThemeResource IslandBorderBrush}"
                     BorderThickness="1"
@@ -120,6 +122,7 @@
                     Grid.Column="3"
                     Click="OpenFolderButton_Click"
                     ToolTipService.ToolTip="Open Notes Folder"
+                    AutomationProperties.Name="Open notes folder"
                     Background="{ThemeResource IslandCardBrush}"
                     BorderBrush="{ThemeResource IslandBorderBrush}"
                     BorderThickness="1"
@@ -226,7 +229,7 @@
                     Content="Add"
                     Click="AddTaskButton_Click"
                     Background="{ThemeResource IslandAccentBrush}"
-                    Foreground="White"
+                    Foreground="{ThemeResource IslandOnAccentBrush}"
                     BorderThickness="0"
                     CornerRadius="16"
                     Padding="14,6"
@@ -391,6 +394,7 @@
                                     Tag="{x:Bind Id}"
                                     Click="DeleteTaskButton_Click"
                                     ToolTipService.ToolTip="Delete task"
+                                    AutomationProperties.Name="Delete task"
                                     Background="Transparent"
                                     BorderThickness="0"
                                     Foreground="{ThemeResource IslandTextSecondaryBrush}"

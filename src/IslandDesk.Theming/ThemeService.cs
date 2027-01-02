@@ -41,6 +41,7 @@ public sealed class ThemeService : IThemeService
         UpdateBrush(resources, "IslandBorderBrush", tokens.BorderHex);
         UpdateBrush(resources, "IslandTextPrimaryBrush", tokens.TextPrimaryHex);
         UpdateBrush(resources, "IslandTextSecondaryBrush", tokens.TextSecondaryHex);
+        UpdateBrush(resources, "IslandTextTertiaryBrush", tokens.IsLight ? "#944A5266" : "#94CFC7DF");
         UpdateBrush(resources, "IslandAccentBrush", tokens.AccentHex);
         UpdateBrush(resources, "IslandOnAccentBrush", tokens.OnAccentHex);
 
@@ -89,21 +90,21 @@ public sealed class ThemeService : IThemeService
         if (isLight)
         {
             return new ThemeTokens(
-                SurfaceHex: "#EBF5F5FA",
+                SurfaceHex: "#DCF5F5FA",
                 PillSurfaceHex: "#E6FFFFFF",
-                CardSurfaceHex: "#B8FFFFFF",
-                WarmCardHex: "#D9FFF4F0",
+                CardSurfaceHex: "#A8FFFFFF",
+                WarmCardHex: "#CCFFF2EE",
                 ActiveRailHex: "#1A000000",
                 SubtleSurfaceHex: "#12000000",
                 TrackHex: "#24000000",
                 BorderHex: "#1F000000",
                 BorderTopHighlightHex: "#FFFFFFFF",
                 TextPrimaryHex: "#FF11131A",
-                TextSecondaryHex: "#A6333845",
+                TextSecondaryHex: "#D1262B38",
                 AccentHex: accent,
                 OnAccentHex: "#FFFFFFFF",
                 IslandCornerRadius: 19,
-                HubCornerRadius: 22,
+                HubCornerRadius: 20,
                 CardCornerRadius: 14,
                 FastMotion: fast,
                 NormalMotion: normal,
@@ -111,21 +112,21 @@ public sealed class ThemeService : IThemeService
         }
 
         return new ThemeTokens(
-            SurfaceHex: isTrueBlack ? "#EB000000" : "#E817141D",
-            PillSurfaceHex: isTrueBlack ? "#EB050508" : "#D917141D",
-            CardSurfaceHex: isTrueBlack ? "#1EFFFFFF" : "#1AFFFFFF",
-            WarmCardHex: isTrueBlack ? "#24281B22" : "#26331E26",
-            ActiveRailHex: "#26FFFFFF",
+            SurfaceHex: isTrueBlack ? "#EC050508" : "#CC191522",
+            PillSurfaceHex: isTrueBlack ? "#EE050508" : "#D414111B",
+            CardSurfaceHex: isTrueBlack ? "#1EFFFFFF" : "#20FFFFFF",
+            WarmCardHex: isTrueBlack ? "#28281A22" : "#2E3A202D",
+            ActiveRailHex: "#28FFFFFF",
             SubtleSurfaceHex: "#14FFFFFF",
-            TrackHex: "#28FFFFFF",
-            BorderHex: "#24FFFFFF",
-            BorderTopHighlightHex: "#42FFFFFF",
+            TrackHex: "#2BFFFFFF",
+            BorderHex: "#1FFFFFFF",
+            BorderTopHighlightHex: "#59FFFFFF",
             TextPrimaryHex: "#FFFFFFFF",
-            TextSecondaryHex: "#A6E2DCF0",
+            TextSecondaryHex: "#D1EAE4F4",
             AccentHex: accent,
             OnAccentHex: "#FFFFFFFF",
             IslandCornerRadius: 19,
-            HubCornerRadius: 22,
+            HubCornerRadius: 20,
             CardCornerRadius: 14,
             FastMotion: fast,
             NormalMotion: normal,

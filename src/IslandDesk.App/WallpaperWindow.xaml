@@ -262,6 +262,11 @@
                 Visibility="Collapsed" />
 
             <!-- Ambient Tint & Dim Overlays -->
+            <Rectangle x:Name="BlurOverlay" IsHitTestVisible="False" Visibility="Collapsed" Opacity="0.0">
+                <Rectangle.Fill>
+                    <AcrylicBrush TintColor="#FF12101C" TintOpacity="0.35" TintLuminosityOpacity="0.35" FallbackColor="#8012101C" />
+                </Rectangle.Fill>
+            </Rectangle>
             <Rectangle x:Name="TintOverlay" Fill="#FF181428" Opacity="0.2" IsHitTestVisible="False" />
             <Rectangle x:Name="DimOverlay" Fill="#FF000000" Opacity="0.0" IsHitTestVisible="False" />
         </Grid>

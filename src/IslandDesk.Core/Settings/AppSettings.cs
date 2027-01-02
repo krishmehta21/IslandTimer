@@ -44,6 +44,8 @@ public sealed class AppSettings
     public ThemeSettings Theme { get; set; } = new();
     public WallpaperSettings Wallpaper { get; set; } = new();
     public GeneralSettings General { get; set; } = new();
+    public DockSettings Dock { get; set; } = new();
+    public TopBarSettings TopBar { get; set; } = new();
     public List<string> WidgetOrder { get; set; } = ["now-playing", "notes-tasks", "calculator", "timer", "weather", "calendar", "system"];
     public List<PinnedWindowState> PinnedWindows { get; set; } = [];
     public Dictionary<string, Dictionary<string, string?>> WidgetSettings { get; set; } = new();
@@ -83,6 +85,27 @@ public sealed class GeneralSettings
 {
     public bool StartWithWindows { get; set; } = false;
     public bool ExcludeFromCapture { get; set; } = false;
+}
+
+public sealed class DockSettings
+{
+    public bool Enabled { get; set; } = false;
+    public string Edge { get; set; } = "Bottom";
+    public int IconSize { get; set; } = 44;
+    public double Magnification { get; set; } = 1.35;
+    public bool SmartHide { get; set; } = true;
+    public List<string> PinnedAppPaths { get; set; } = [];
+}
+
+public sealed class TopBarSettings
+{
+    public bool Enabled { get; set; } = false;
+    public bool ShowAppMenu { get; set; } = true;
+    public bool ShowClock { get; set; } = true;
+    public bool ShowBattery { get; set; } = true;
+    public bool ShowVolume { get; set; } = true;
+    public bool ShowNetwork { get; set; } = true;
+    public List<string> SegmentOrder { get; set; } = ["menu", "island", "clock", "battery", "volume", "network"];
 }
 
 public sealed class PinnedWindowState

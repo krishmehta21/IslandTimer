@@ -120,6 +120,9 @@ public sealed partial class WallpaperWindow : Window
     {
         var wp = _settingsService.Current.Wallpaper;
         var ambient = Math.Clamp(wp.AmbientIntensity, 0.0, 1.0);
+        var blur = Math.Clamp(wp.BlurAmount, 0.0, 1.0);
+        BlurOverlay.Visibility = blur > 0.005 ? Visibility.Visible : Visibility.Collapsed;
+        BlurOverlay.Opacity = blur;
         TintOverlay.Opacity = Math.Clamp(wp.TintStrength, 0.0, 0.85);
         DimOverlay.Opacity = Math.Clamp(wp.DimAmount, 0.0, 0.90);
 
@@ -339,6 +342,16 @@ public sealed partial class WallpaperWindow : Window
             IsLoopingEnabled = true,
             IsMuted = true,
             Source = MediaSource.CreateFromUri(new Uri(path))
+        };
+        _videoPlayer.MediaFailed += (_, _) =>
+        {
+            DispatcherQueue.TryEnqueue(() =>
+            {
+                DisposeVideoPlayer();
+                CustomWallpaperVideo.Visibility = Visibility.Collapsed;
+                AuroraCanvas.Visibility = Visibility.Visible;
+                AuroraCanvas.Opacity = Math.Clamp(_settingsService.Current.Wallpaper.AmbientIntensity, 0.0, 1.0);
+            });
         };
         _loadedVideoPath = path;
         CustomWallpaperVideo.SetMediaPlayer(_videoPlayer);

@@ -320,36 +320,31 @@ public sealed partial class HubWindow : Window
         TopReadingsStrip.Children.Clear();
         foreach (var r in readings)
         {
-            var chip = new Border
+            var sp = new StackPanel
             {
-                Background = (Brush)Application.Current.Resources["IslandCardBrush"],
-                BorderBrush = (Brush)Application.Current.Resources["IslandBorderBrush"],
-                BorderThickness = new Thickness(1),
-                CornerRadius = new CornerRadius(14),
-                Padding = new Thickness(10, 4, 10, 4)
+                Orientation = Orientation.Horizontal,
+                Spacing = 6,
+                Padding = new Thickness(4, 2, 4, 2)
             };
-
-            var sp = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
             if (!string.IsNullOrWhiteSpace(r.IconGlyph))
             {
                 sp.Children.Add(new FontIcon
                 {
                     Glyph = r.IconGlyph,
                     FontSize = 12,
-                    Foreground = (Brush)Application.Current.Resources["IslandTextSecondaryBrush"]
+                    Foreground = (Brush)Application.Current.Resources["IslandTextTertiaryBrush"]
                 });
             }
             var tb = new TextBlock
             {
                 Text = r.DisplayText,
                 FontSize = 12,
-                FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
-                Foreground = (Brush)Application.Current.Resources["IslandTextPrimaryBrush"]
+                FontWeight = Microsoft.UI.Text.FontWeights.Normal,
+                Foreground = (Brush)Application.Current.Resources["IslandTextSecondaryBrush"]
             };
             Microsoft.UI.Xaml.Documents.Typography.SetNumeralAlignment(tb, FontNumeralAlignment.Tabular);
             sp.Children.Add(tb);
-            chip.Child = sp;
-            TopReadingsStrip.Children.Add(chip);
+            TopReadingsStrip.Children.Add(sp);
         }
     }
 

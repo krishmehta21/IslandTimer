@@ -84,50 +84,60 @@ public sealed class ThemeService : IThemeService
         };
 
         var accent = string.IsNullOrWhiteSpace(settings.AccentHex) ? "#E28A7C" : settings.AccentHex;
+        var accentColor = ParseColor(accent);
         var isTrueBlack = string.Equals(settings.ThemeId, "oled-black", StringComparison.OrdinalIgnoreCase);
         var isLight = string.Equals(settings.ThemeId, "light-glass", StringComparison.OrdinalIgnoreCase);
 
         if (isLight)
         {
+            var lightBase = ParseColor("#DCF6F5FA");
+            var lightTinted = SpectralColorMixer.Mix(lightBase, accentColor, 0.04);
+            var lightWarm = SpectralColorMixer.Mix(ParseColor("#D8FFFFFF"), accentColor, 0.12);
             return new ThemeTokens(
-                SurfaceHex: "#DCF5F5FA",
-                PillSurfaceHex: "#E6FFFFFF",
-                CardSurfaceHex: "#A8FFFFFF",
-                WarmCardHex: "#CCFFF2EE",
-                ActiveRailHex: "#1A000000",
+                SurfaceHex: SpectralColorMixer.ToHex(lightTinted),
+                PillSurfaceHex: "#E8FFFFFF",
+                CardSurfaceHex: "#B5FFFFFF",
+                WarmCardHex: SpectralColorMixer.ToHex(lightWarm),
+                ActiveRailHex: "#1C000000",
                 SubtleSurfaceHex: "#12000000",
                 TrackHex: "#24000000",
-                BorderHex: "#1F000000",
+                BorderHex: "#20000000",
                 BorderTopHighlightHex: "#FFFFFFFF",
                 TextPrimaryHex: "#FF11131A",
-                TextSecondaryHex: "#D1262B38",
+                TextSecondaryHex: "#DB262B38",   // ~86% brightness role
                 AccentHex: accent,
-                OnAccentHex: "#FFFFFFFF",
-                IslandCornerRadius: 19,
+                OnAccentHex: "#FF14121A",
+                IslandCornerRadius: 20,
                 HubCornerRadius: 20,
-                CardCornerRadius: 14,
+                CardCornerRadius: 16,
                 FastMotion: fast,
                 NormalMotion: normal,
                 IsLight: true);
         }
 
+        // Spectral tinting: subtly infuse glass surfaces with active accent + ambient time-of-day warmth.
+        var darkBase = isTrueBlack ? ParseColor("#EC050508") : ParseColor("#C21B1726");
+        var darkAmbient = isTrueBlack ? darkBase : SpectralColorMixer.ApplyAmbientTimeTint(darkBase, DateTime.Now, isLight: false);
+        var darkSurface = isTrueBlack ? darkBase : SpectralColorMixer.Mix(darkAmbient, accentColor, 0.06);
+        var darkWarm = SpectralColorMixer.Mix(isTrueBlack ? ParseColor("#2A241A22") : ParseColor("#383A2432"), accentColor, 0.14);
+
         return new ThemeTokens(
-            SurfaceHex: isTrueBlack ? "#EC050508" : "#C41B1726",
-            PillSurfaceHex: isTrueBlack ? "#EE050508" : "#CC14111C",
-            CardSurfaceHex: isTrueBlack ? "#1EFFFFFF" : "#22FFFFFF",
-            WarmCardHex: isTrueBlack ? "#28281A22" : "#343B2432",
-            ActiveRailHex: "#2CFFFFFF",
-            SubtleSurfaceHex: "#16FFFFFF",
-            TrackHex: "#2EFFFFFF",
+            SurfaceHex: SpectralColorMixer.ToHex(darkSurface),
+            PillSurfaceHex: isTrueBlack ? "#EE050508" : "#D414111C",
+            CardSurfaceHex: isTrueBlack ? "#1EFFFFFF" : "#1FFFFFFF",
+            WarmCardHex: SpectralColorMixer.ToHex(darkWarm),
+            ActiveRailHex: "#2BFFFFFF",
+            SubtleSurfaceHex: "#14FFFFFF",
+            TrackHex: "#30FFFFFF",
             BorderHex: "#24FFFFFF",
             BorderTopHighlightHex: "#66FFFFFF",
-            TextPrimaryHex: "#FFFFFFFF",
-            TextSecondaryHex: "#D1EAE4F4",
+            TextPrimaryHex: "#FFFFFFFF",         // 100% brightness role
+            TextSecondaryHex: "#DBEAE4F4",       // ~86% brightness role
             AccentHex: accent,
-            OnAccentHex: "#FFFFFFFF",
-            IslandCornerRadius: 19,
+            OnAccentHex: "#FF17131E",
+            IslandCornerRadius: 20,
             HubCornerRadius: 20,
-            CardCornerRadius: 14,
+            CardCornerRadius: 16,
             FastMotion: fast,
             NormalMotion: normal,
             IsLight: false);

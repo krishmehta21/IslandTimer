@@ -6,12 +6,12 @@
 
     <Border
         Background="{ThemeResource IslandSurfaceBrush}"
-        BorderBrush="{ThemeResource IslandBorderBrush}"
+        BorderBrush="{ThemeResource IslandSpecularBorderBrush}"
         BorderThickness="1"
         CornerRadius="{ThemeResource IslandHubCornerRadius}"
-        Padding="20">
+        Padding="24">
 
-        <Grid RowSpacing="14">
+        <Grid RowSpacing="16">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
@@ -53,7 +53,7 @@
                     <!-- Island Section -->
                     <Border Background="{ThemeResource IslandCardBrush}" BorderBrush="{ThemeResource IslandBorderBrush}" BorderThickness="1" CornerRadius="{ThemeResource IslandCardCornerRadius}" Padding="14">
                         <StackPanel Spacing="12">
-                            <TextBlock Text="ISLAND" FontSize="11" FontWeight="SemiBold" CharacterSpacing="80" Foreground="{ThemeResource IslandTextSecondaryBrush}" />
+                            <TextBlock Text="Island" FontSize="11" FontWeight="SemiBold" Foreground="{ThemeResource IslandTextTertiaryBrush}" />
 
                             <Grid ColumnSpacing="12">
                                 <Grid.ColumnDefinitions>
@@ -99,7 +99,7 @@
                     <!-- Appearance Section -->
                     <Border Background="{ThemeResource IslandCardBrush}" BorderBrush="{ThemeResource IslandBorderBrush}" BorderThickness="1" CornerRadius="{ThemeResource IslandCardCornerRadius}" Padding="14">
                         <StackPanel Spacing="12">
-                            <TextBlock Text="APPEARANCE" FontSize="11" FontWeight="SemiBold" CharacterSpacing="80" Foreground="{ThemeResource IslandTextSecondaryBrush}" />
+                            <TextBlock Text="Appearance" FontSize="11" FontWeight="SemiBold" Foreground="{ThemeResource IslandTextTertiaryBrush}" />
 
                             <Grid ColumnSpacing="12">
                                 <Grid.ColumnDefinitions>
@@ -117,12 +117,12 @@
                             <StackPanel Spacing="6">
                                 <TextBlock Text="Accent color" Foreground="{ThemeResource IslandTextPrimaryBrush}" />
                                 <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <Button Click="AccentPreset_Click" Tag="#FF7A59" Width="30" Height="30" CornerRadius="15" Background="#FFFF7A59" BorderThickness="1" BorderBrush="#40FFFFFF" ToolTipService.ToolTip="Coral" />
-                                    <Button Click="AccentPreset_Click" Tag="#7C6CF0" Width="30" Height="30" CornerRadius="15" Background="#FF7C6CF0" BorderThickness="1" BorderBrush="#40FFFFFF" ToolTipService.ToolTip="Indigo" />
-                                    <Button Click="AccentPreset_Click" Tag="#2EC4B6" Width="30" Height="30" CornerRadius="15" Background="#FF2EC4B6" BorderThickness="1" BorderBrush="#40FFFFFF" ToolTipService.ToolTip="Mint" />
-                                    <Button Click="AccentPreset_Click" Tag="#F4A261" Width="30" Height="30" CornerRadius="15" Background="#FFF4A261" BorderThickness="1" BorderBrush="#40FFFFFF" ToolTipService.ToolTip="Amber" />
-                                    <Button Click="AccentPreset_Click" Tag="#E76F51" Width="30" Height="30" CornerRadius="15" Background="#FFE76F51" BorderThickness="1" BorderBrush="#40FFFFFF" ToolTipService.ToolTip="Terracotta" />
-                                    <Button Click="AccentPreset_Click" Tag="#38BDF8" Width="30" Height="30" CornerRadius="15" Background="#FF38BDF8" BorderThickness="1" BorderBrush="#40FFFFFF" ToolTipService.ToolTip="Sky" />
+                                    <Button Click="AccentPreset_Click" Tag="#E28A7C" Width="28" Height="28" CornerRadius="14" Background="#FFE28A7C" BorderThickness="1" BorderBrush="{ThemeResource IslandSpecularBorderBrush}" ToolTipService.ToolTip="Rose Coral" AutomationProperties.Name="Accent Rose Coral" />
+                                    <Button Click="AccentPreset_Click" Tag="#8E86D8" Width="28" Height="28" CornerRadius="14" Background="#FF8E86D8" BorderThickness="1" BorderBrush="{ThemeResource IslandSpecularBorderBrush}" ToolTipService.ToolTip="Soft Indigo" AutomationProperties.Name="Accent Soft Indigo" />
+                                    <Button Click="AccentPreset_Click" Tag="#68B5AC" Width="28" Height="28" CornerRadius="14" Background="#FF68B5AC" BorderThickness="1" BorderBrush="{ThemeResource IslandSpecularBorderBrush}" ToolTipService.ToolTip="Seafoam" AutomationProperties.Name="Accent Seafoam" />
+                                    <Button Click="AccentPreset_Click" Tag="#D4A67C" Width="28" Height="28" CornerRadius="14" Background="#FFD4A67C" BorderThickness="1" BorderBrush="{ThemeResource IslandSpecularBorderBrush}" ToolTipService.ToolTip="Muted Amber" AutomationProperties.Name="Accent Muted Amber" />
+                                    <Button Click="AccentPreset_Click" Tag="#C87D87" Width="28" Height="28" CornerRadius="14" Background="#FFC87D87" BorderThickness="1" BorderBrush="{ThemeResource IslandSpecularBorderBrush}" ToolTipService.ToolTip="Dusty Rose" AutomationProperties.Name="Accent Dusty Rose" />
+                                    <Button Click="AccentPreset_Click" Tag="#78AED3" Width="28" Height="28" CornerRadius="14" Background="#FF78AED3" BorderThickness="1" BorderBrush="{ThemeResource IslandSpecularBorderBrush}" ToolTipService.ToolTip="Slate Sky" AutomationProperties.Name="Accent Slate Sky" />
                                 </StackPanel>
                             </StackPanel>
 
@@ -145,7 +145,7 @@
                     <!-- Live Wallpaper & Canvas Section -->
                     <Border Background="{ThemeResource IslandCardBrush}" BorderBrush="{ThemeResource IslandBorderBrush}" BorderThickness="1" CornerRadius="{ThemeResource IslandCardCornerRadius}" Padding="14">
                         <StackPanel Spacing="12">
-                            <TextBlock Text="LIVE WALLPAPER &amp; CANVAS" FontSize="11" FontWeight="SemiBold" CharacterSpacing="80" Foreground="{ThemeResource IslandTextSecondaryBrush}" />
+                            <TextBlock Text="Live wallpaper &amp; canvas" FontSize="11" FontWeight="SemiBold" Foreground="{ThemeResource IslandTextTertiaryBrush}" />
 
                             <Grid ColumnSpacing="12">
                                 <Grid.ColumnDefinitions>
@@ -193,7 +193,7 @@
                     <!-- General Section -->
                     <Border Background="{ThemeResource IslandCardBrush}" BorderBrush="{ThemeResource IslandBorderBrush}" BorderThickness="1" CornerRadius="{ThemeResource IslandCardCornerRadius}" Padding="14">
                         <StackPanel Spacing="12">
-                            <TextBlock Text="GENERAL &amp; BACKUP" FontSize="11" FontWeight="SemiBold" CharacterSpacing="80" Foreground="{ThemeResource IslandTextSecondaryBrush}" />
+                            <TextBlock Text="General &amp; backup" FontSize="11" FontWeight="SemiBold" Foreground="{ThemeResource IslandTextTertiaryBrush}" />
 
                             <ToggleSwitch
                                 x:Name="StartWithWindowsToggle"

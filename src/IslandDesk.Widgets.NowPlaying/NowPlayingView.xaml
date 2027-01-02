@@ -28,29 +28,29 @@
                                     x:Name="HorizontalTrackRect"
                                     Grid.Row="1"
                                     Grid.ColumnSpan="3"
-                                    Height="3"
-                                    RadiusX="1.5"
-                                    RadiusY="1.5"
+                                    Height="5"
+                                    RadiusX="2.5"
+                                    RadiusY="2.5"
                                     Fill="{ThemeResource IslandTrackBrush}"
                                     VerticalAlignment="Center" />
                                 <Rectangle
                                     x:Name="HorizontalDecreaseRect"
                                     Grid.Row="1"
                                     Grid.Column="0"
-                                    Height="3"
-                                    RadiusX="1.5"
-                                    RadiusY="1.5"
+                                    Height="5"
+                                    RadiusX="2.5"
+                                    RadiusY="2.5"
                                     Fill="{ThemeResource IslandAccentBrush}"
                                     VerticalAlignment="Center" />
                                 <Thumb
                                     x:Name="HorizontalThumb"
                                     Grid.Row="1"
                                     Grid.Column="1"
-                                    Width="10"
-                                    Height="10"
-                                    CornerRadius="5"
-                                    Background="{ThemeResource IslandOnAccentBrush}"
-                                    BorderBrush="{ThemeResource IslandBorderBrush}"
+                                    Width="12"
+                                    Height="12"
+                                    CornerRadius="6"
+                                    Background="{ThemeResource IslandTextPrimaryBrush}"
+                                    BorderBrush="{ThemeResource IslandSpecularBorderBrush}"
                                     BorderThickness="1"
                                     DataContext="{x:Null}"
                                     FocusVisualMargin="-4" />
@@ -67,7 +67,7 @@
         BorderBrush="{ThemeResource IslandSpecularBorderBrush}"
         BorderThickness="1"
         CornerRadius="16"
-        Padding="16">
+        Padding="20">
 
         <Grid RowSpacing="16">
             <Grid.RowDefinitions>

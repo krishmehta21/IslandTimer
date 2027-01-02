@@ -10,7 +10,7 @@
         BorderBrush="{ThemeResource IslandSpecularBorderBrush}"
         BorderThickness="1"
         CornerRadius="{ThemeResource IslandHubCornerRadius}"
-        Padding="16">
+        Padding="24">
 
         <Grid RowSpacing="16">
             <Grid.RowDefinitions>
@@ -178,15 +178,7 @@
                     </StackPanel>
                 </Grid>
 
-                <Border
-                    Grid.Row="1"
-                    Background="{ThemeResource IslandCardBrush}"
-                    BorderBrush="{ThemeResource IslandSpecularBorderBrush}"
-                    BorderThickness="1"
-                    CornerRadius="16"
-                    Padding="12">
-                    <ContentPresenter x:Name="WidgetHostPresenter" />
-                </Border>
+                <ContentPresenter Grid.Row="1" x:Name="WidgetHostPresenter" />
             </Grid>
         </Grid>
     </Border>

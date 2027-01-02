@@ -48,7 +48,8 @@ public sealed partial class SettingsWindow : Window
         WindowHelper.StripWin32Frame(_hwnd);
 
         var settings = _settingsService.Current;
-        _backdrop.TryAttach(this, ResolveBackdropTint(settings.Theme.ThemeId));
+        // Rely on semantic IslandSurfaceBrush instead of DesktopAcrylicController,
+        // which crashes secondary WinUI 3 HWNDs on Windows 11 24H2 (CoreMessagingXP).
 
         _windowInterop.ConfigureOverlayWindow(
             _hwnd,
@@ -61,7 +62,6 @@ public sealed partial class SettingsWindow : Window
 
         eventBus.Subscribe<ThemeChangedEvent>(evt => DispatcherQueue.TryEnqueue(() =>
         {
-            _backdrop.UpdateTint(ResolveBackdropTint(evt.Theme.ThemeId));
             ApplyElementTheme(evt.Theme.ThemeId);
         }));
 
@@ -165,6 +165,25 @@ public sealed partial class SettingsWindow : Window
         }
     }
 
+    private async void LookCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_loading || LookCombo.SelectedItem is not ComboBoxItem item) return;
+        var lookId = item.Tag?.ToString();
+        if (string.IsNullOrWhiteSpace(lookId)) return;
+        var look = IslandDesk.Core.Theming.LookCatalog.GetById(lookId);
+        if (look is null) return;
+        await _settingsService.UpdateAsync(s =>
+        {
+            var theme = IslandDesk.Core.Theming.LookCatalog.ToThemeSettings(look);
+            s.Theme.ThemeId = theme.ThemeId;
+            s.Theme.AccentHex = theme.AccentHex;
+            s.Theme.Motion = theme.Motion;
+            s.Wallpaper.Mode = look.WallpaperModeHint;
+        });
+        LoadFromSettings();
+        ShowStatus($"Applied look: {look.Name}");
+    }
+
     private async void BrowseWallpaper_Click(object sender, RoutedEventArgs e)
     {
         var picker = new FileOpenPicker
@@ -228,9 +247,8 @@ public sealed partial class SettingsWindow : Window
 
     private static string ResolveBackdropTint(string? themeId)
     {
-        if (string.Equals(themeId, "oled-black", StringComparison.OrdinalIgnoreCase)) return "#000000";
-        if (string.Equals(themeId, "light-glass", StringComparison.OrdinalIgnoreCase)) return "#F5F5FA";
-        return "#17141D";
+        _ = themeId;
+        return "#1F1A2E";
     }
 
     private async void AccentPreset_Click(object sender, RoutedEventArgs e)

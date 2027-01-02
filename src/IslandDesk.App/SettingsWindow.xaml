@@ -165,10 +165,35 @@
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Text="Mode" FontSize="13" VerticalAlignment="Center" Foreground="{ThemeResource IslandTextPrimaryBrush}" />
                                 <ComboBox x:Name="WallpaperModeCombo" Grid.Column="1" Width="152" CornerRadius="8" SelectionChanged="WallpaperModeCombo_SelectionChanged" AutomationProperties.Name="Wallpaper mode">
-                                    <ComboBoxItem Content="Slate Gray" Tag="SolidGray" />
-                                    <ComboBoxItem Content="OLED Black" Tag="OledBlack" />
                                     <ComboBoxItem Content="Aurora Silk" Tag="AuroraSilk" />
+                                    <ComboBoxItem Content="Cloud Drift" Tag="CloudDrift" />
+                                    <ComboBoxItem Content="Gradient Waves" Tag="GradientWaves" />
+                                    <ComboBoxItem Content="Star Particles" Tag="StarParticles" />
+                                    <ComboBoxItem Content="OLED Black" Tag="OledBlack" />
+                                    <ComboBoxItem Content="Slate Gray" Tag="SolidGray" />
                                     <ComboBoxItem Content="Custom Image" Tag="CustomImage" />
+                                </ComboBox>
+                            </Grid>
+
+                            <Grid ColumnSpacing="16">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="One-click look" FontSize="13" VerticalAlignment="Center" Foreground="{ThemeResource IslandTextPrimaryBrush}" />
+                                <ComboBox x:Name="LookCombo" Grid.Column="1" Width="152" CornerRadius="8" PlaceholderText="Choose look" SelectionChanged="LookCombo_SelectionChanged" AutomationProperties.Name="One-click look">
+                                    <ComboBoxItem Content="Silk Plum" Tag="silk-plum" />
+                                    <ComboBoxItem Content="Liquid Glass" Tag="liquid-glass" />
+                                    <ComboBoxItem Content="Material Tonal" Tag="material-tonal" />
+                                    <ComboBoxItem Content="Mica Slate" Tag="mica-slate" />
+                                    <ComboBoxItem Content="Matte Charcoal" Tag="matte-charcoal" />
+                                    <ComboBoxItem Content="Red Forest" Tag="red-forest" />
+                                    <ComboBoxItem Content="Peach Fog" Tag="peach-fog" />
+                                    <ComboBoxItem Content="Pink Sunset" Tag="pink-sunset" />
+                                    <ComboBoxItem Content="Snow Walk" Tag="snow-walk" />
+                                    <ComboBoxItem Content="Violet Hour" Tag="violet-hour" />
+                                    <ComboBoxItem Content="Deep Space" Tag="deep-space" />
+                                    <ComboBoxItem Content="Rain Walk" Tag="rain-walk" />
                                 </ComboBox>
                             </Grid>
 

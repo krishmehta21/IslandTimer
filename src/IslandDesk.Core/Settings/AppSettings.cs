@@ -30,6 +30,9 @@ public enum WallpaperMode
     SolidGray,
     OledBlack,
     AuroraSilk,
+    CloudDrift,
+    GradientWaves,
+    StarParticles,
     CustomImage
 }
 
@@ -68,6 +71,7 @@ public sealed class WallpaperSettings
     public WallpaperMode Mode { get; set; } = WallpaperMode.AuroraSilk;
     public string CustomImagePath { get; set; } = "";
     public bool EnablePixelShift { get; set; } = true;
+    public double DimAmount { get; set; } = 0.0;
 }
 
 public sealed class GeneralSettings

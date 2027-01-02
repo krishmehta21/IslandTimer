@@ -132,9 +132,31 @@ public sealed partial class WallpaperWindow : Window
                 CustomWallpaperImage.Visibility = Visibility.Visible;
                 break;
 
+            case WallpaperMode.CloudDrift:
+                WallpaperRoot.Background = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(0xFF, 0x10, 0x17, 0x28));
+                AuroraCanvas.Visibility = Visibility.Visible;
+                AuroraCanvas.Opacity = 0.78;
+                CustomWallpaperImage.Visibility = Visibility.Collapsed;
+                break;
+
+            case WallpaperMode.GradientWaves:
+                WallpaperRoot.Background = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(0xFF, 0x12, 0x0E, 0x20));
+                AuroraCanvas.Visibility = Visibility.Visible;
+                AuroraCanvas.Opacity = 0.92;
+                CustomWallpaperImage.Visibility = Visibility.Collapsed;
+                break;
+
+            case WallpaperMode.StarParticles:
+                WallpaperRoot.Background = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(0xFF, 0x07, 0x08, 0x12));
+                AuroraCanvas.Visibility = Visibility.Visible;
+                AuroraCanvas.Opacity = 0.55;
+                CustomWallpaperImage.Visibility = Visibility.Collapsed;
+                break;
+
             default:
                 WallpaperRoot.Background = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(0xFF, 0x08, 0x07, 0x0D));
                 AuroraCanvas.Visibility = Visibility.Visible;
+                AuroraCanvas.Opacity = 1.0;
                 CustomWallpaperImage.Visibility = Visibility.Collapsed;
                 break;
         }
@@ -159,7 +181,12 @@ public sealed partial class WallpaperWindow : Window
         var motionOff = _themeService.CurrentTokens.FastMotion == TimeSpan.Zero;
         var (_, _, isBatterySaver, _, _) = _batteryService.GetStatus();
 
-        var shouldAnimate = wp.Mode == WallpaperMode.AuroraSilk &&
+        var isAnimatedMode = wp.Mode is WallpaperMode.AuroraSilk
+            or WallpaperMode.CloudDrift
+            or WallpaperMode.GradientWaves
+            or WallpaperMode.StarParticles;
+
+        var shouldAnimate = isAnimatedMode &&
                             !motionOff &&
                             !_isFullscreenPaused &&
                             !_isSystemPaused &&

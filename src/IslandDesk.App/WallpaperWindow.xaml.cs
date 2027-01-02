@@ -47,7 +47,7 @@ public sealed partial class WallpaperWindow : Window
         _hwnd = WindowHelper.GetHwnd(this);
         _appWindow = WindowHelper.GetAppWindow(this);
         WindowHelper.ConfigureBorderless(_appWindow);
-        WindowHelper.ApplyDwmNoRoundCorners(_hwnd);
+        WindowHelper.StripWin32Frame(_hwnd);
 
         var monitors = _windowInterop.GetAllMonitors();
         var mon = monitors.Count > 0 ? monitors[0] : new MonitorBounds("DISPLAY1", 0, 0, 1920, 1080, 96);
@@ -98,6 +98,7 @@ public sealed partial class WallpaperWindow : Window
         _canvasWidth = mon.Width;
         _canvasHeight = mon.Height;
         _windowInterop.AttachToDesktopWorkerW(_hwnd, mon.Width, mon.Height);
+        WindowHelper.StripWin32Frame(_hwnd);
     }
 
     public void SetSystemPaused(bool paused)

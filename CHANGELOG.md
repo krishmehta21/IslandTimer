@@ -2,6 +2,12 @@
 
 All notable changes to **Tessera** (formerly IslandDesk) will be documented in this file.
 
+## [0.2.3] - Borderless Frame Fix, AuroraSilk Glass UI & P1 Features
+- **White DWM Border Fix (All Windows):** Added `WindowHelper.StripWin32Frame(_hwnd)` (`WS_POPUP`, zero `DwmExtendFrameIntoClientArea`, `DWMWCP_DONOTROUND`, `DWMWA_BORDER_COLOR`/`DWMWA_CAPTION_COLOR = NONE`, `SWP_FRAMECHANGED`) and `ApplyPillRegionFromWindowRect(_hwnd, 20)` on `HubWindow`, `SettingsWindow`, `WallpaperWindow`, and `DesktopCanvasWindow`. Verified 400% corner crops at 125% DPI (`hub_verify/corner_*_400.png`).
+- **AuroraSilk Glass UI Redesign:** Replaced flat `SolidGray` default with layered liquid-silk aurora vector wallpaper (`WallpaperWindow.xaml`), added `IslandTextTertiaryBrush` + translucent plum-charcoal tokens + `#59FFFFFF → #1FFFFFFF` specular rims (`ThemeService.cs`, `App.xaml`), and updated `DesktopCanvasWindow.xaml`, `HubWindow.xaml`, and all 7 widget XAMLs to the 8pt grid and 4-size type scale with zero hard-coded hex colors.
+- **P1 Features:** Added `OutsideClickWatcher` (`WH_MOUSE_LL`) + `Esc` dismiss (**P1-1**), `IThemeService` reduced-motion + conditional `_pixelShiftTimer` in `WallpaperWindow` (**P1-4**), `ToastNotificationService` transient volume (`2.5s`) and due-task (`10 min`) toasts (**P1-5**), and pinned-widget edge snap, double-click fold, left/right edge tuck (`6 DIP` hover restore), and persisted AoT toggle (**P1-6**).
+- **Build Reliability:** Unstaged all 1,315 tracked `bin/`/`obj/` files from the git index (`TRACKED_BUILD_FILES_LEFT=0`), eliminating transient `user-mapped section open` build locks.
+
 ## [0.2.2] - P0 Behavior & Stability Fixes
 - **G-P0-1 (`NowPlayingView`):** Removed XAML initial `Value="0"`/`"50"` and added initialization null guards in `ValueChanged` handlers, fixing the `XamlParseException` (`RangeBase.Value`).
 - **G-P0-2 (Fullscreen Step-Aside):** Wired `FullscreenStateChangedEvent` into `DesktopCanvasWindow` to hide Island/pinned cards/equalizer during fullscreen when `StepAsideOnFullscreen` is enabled, restoring with a `350 ms` debounce on exit.

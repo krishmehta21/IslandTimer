@@ -32,16 +32,17 @@
 
 ## 2. Current App Audit (Ranked P0 / P1 / P2)
 
-### Baseline vs After Measurements (Host: Win11 24H2, 120 DPI)
-| Metric | Before Fixes | After Fixes | Target |
-|---|---|---|---|
-| **WorkingSet64** | `195.93 MB` | **`42.92 MB`** (-78%) | `<50 MB` idle (met) |
-| **PrivateMemorySize64** | `122.35 MB` | `125.17 MB` | WinUI 3 runtime floor (vs Ember WinForms `62.96 MB`) |
-| **Idle CPU (3s sample)** | `0.39%` | **`0.22%`** (-44%) | `<1%` idle (met) |
-| **Threads** | `79` | `82` | — |
-| **Priority Class** | `Normal` | **`BelowNormal`** (+ EcoQoS) | `BelowNormal` |
-| **Focus Steal** | — | **`False`** | Must not steal focus |
-| **Crash Log** | `NO_CRASH_LOG` | **`NEW_CRASH_BYTES=0`** | Clean |
+### Latest Verified Measurements (Host: Win11 24H2, 120 DPI)
+| Metric | Before Fixes | v0.2.2 (Idle) | v0.2.3 (AuroraSilk) | Target |
+|---|---|---|---|---|
+| **WorkingSet64** | `195.93 MB` | **`33.92 MB`** (-83%) | `57.31 MB` | `<50 MB` idle |
+| **PrivateMemorySize64** | `122.35 MB` | `111.10 MB` | `129.21 MB` | WinUI 3 floor (vs Ember WinForms `62.96 MB`) |
+| **Idle CPU (3s sample)** | `0.39%` | **`0.04%`** (-90%) | **`0.33%`** | `<1%` idle (met) |
+| **Threads** | `79` | `80` | `80` | — |
+| **Priority Class** | `Normal` | **`BelowNormal`** (+ EcoQoS) | **`BelowNormal`** (+ EcoQoS) | `BelowNormal` |
+| **Focus Steal** | — | **`False`** | Explorer transition on `.lnk` | Must not steal focus |
+| **Crash Log** | `NO_CRASH_LOG` | **`NEW_CRASH_BYTES=0`** | **`NEW_CRASH_BYTES=0`** | Clean |
+| **Unit Tests** | `4/4` | **`5/5`** | **`5/5`** | All passing |
 
 ### P0 — Critical Bugs, Architecture Gaps & Performance Budget
 | ID | Issue | Location | Fix |
@@ -60,9 +61,12 @@
 | **P1-3** | `HubWindow` top readings chips are slightly boxed vs `02-hub-system.webp` muted minimal strip. | `HubWindow.xaml(.cs)` | Clean muted strip, `780px` width, `22px` outer radius, consistent icon rail + header spacing. |
 | **P1-4** | Icon-only buttons missing `AutomationProperties.Name` for accessibility/UIA. | `DesktopCanvasWindow.xaml`, `HubWindow.xaml` | Add explicit `AutomationProperties.Name` attributes. |
 
-### P2 — Cleanup & Noted Limitations
-| ID | Issue | Notes |
+### P2 — Cleanup & Remaining Roadmap
+| ID | Issue | Status / Notes |
 |---|---|---|
-| **P2-1** | Legacy `IslandWindow.xaml` & `PinnedWidgetWindow.xaml` still present alongside `DesktopCanvasWindow`. | Kept untouched to avoid unnecessary churn; `DesktopCanvasWindow` is the active shell. |
+| **P2-1** | Legacy `IslandWindow.xaml` & `PinnedWidgetWindow.xaml` still present alongside `DesktopCanvasWindow`. | Kept untouched for now; `DesktopCanvasWindow` is the active shell. |
 | **P2-2** | Windows 11 24H2 (`26100`) `SetParent(workerW)` crashes `CoreMessagingXP.dll` (`0xc000027b`). | Resolved via `WS_EX_LAYERED \| WS_EX_TRANSPARENT` + `GWLP_HWNDPARENT=Progman`. |
-| **P2-3** | `winapp` CLI not installed on this machine. | Documented; verification uses `dotnet build` (`TreatWarningsAsErrors`), `dotnet test`, and PowerShell captures. |
+| **P2-3** | `winapp` CLI not installed on this machine. | Verification uses `dotnet build` (`TreatWarningsAsErrors`), `dotnet test`, and DPI-aware PowerShell captures. |
+| **P2-4** | `bin/` & `obj/` previously tracked in git (1,315 files), causing `user-mapped section open` build locks. | **Resolved** (`TRACKED_BUILD_FILES_LEFT=0`). |
+| **P2-5** | White DWM 1px border on `HubWindow`, `SettingsWindow`, `WallpaperWindow`, and `DesktopCanvasWindow`. | **Resolved** via `WindowHelper.StripWin32Frame(_hwnd)` + `ApplyPillRegionFromWindowRect`. |
+| **P2-6** | **Still To Build (GOD Version Roadmap):** 14 remaining widgets, floating dock/top bar, `Alt+Space` launcher, 18 one-click looks, `spectral.js` wallpaper palette mixing, video wallpapers, companion cat, custom sign-in. | Scheduled after P1 manual verification pass. |

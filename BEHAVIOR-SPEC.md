@@ -186,12 +186,12 @@ stateDiagram-v2
 ### P1 — UX / Coexistence / Performance Parity
 | ID | Gap | File / Line | Planned Fix |
 |---|---|---|---|
-| **G-P1-1** | No `Esc` key dismissal or `WH_MOUSE_LL` outside-click hook on `HubWindow` / `QuickCard` (currently relies on `Deactivated`, which can miss clicks on non-activating surfaces). | `HubWindow.xaml.cs`, `DesktopCanvasWindow.xaml.cs` | Add `KeyDown` `Escape` handler + clean `WH_MOUSE_LL` outside-click watcher while Hub/QuickCard is open (detached immediately on close). |
-| **G-P1-2** | `QuickCard` black-box fix & `QuickVolumeSlider` accent fix are built (`task-835`) but need live screenshot verification. | `DesktopCanvasWindow.xaml(.cs)` | Capture live screenshots of every reading card + Hub widgets. |
-| **G-P1-3** | Idle RAM/CPU **AFTER** measurement completed: `42.92 MB WS` (target `<50 MB` met), `0.22% CPU` (target `<1%` met), `BelowNormal` + EcoQoS, `125.17 MB Priv` (WinUI 3 runtime floor). | `App.xaml.cs`, `ProcessOptimizer.cs` | Done; note WinUI 3 private memory floor vs Ember's WinForms (`62.96 MB Priv`). |
-| **G-P1-4** | `WallpaperWindow` checks `Motion == MotionLevel.Off` instead of `IThemeService` reduced motion; `_pixelShiftTimer` runs even when `EnablePixelShift == false`. | `WallpaperWindow.xaml.cs:54,132` | Inject `IThemeService` (or listen to `ThemeChangedEvent`) & start/stop `_pixelShiftTimer` only when enabled. |
-| **G-P1-5** | Missing Island transient toast bar (volume change toast, Bluetooth connect, Caps/Num/Scroll Lock, 10-min due task auto-clear). | `DesktopCanvasWindow.xaml(.cs)` | Phase after P0/P1 fixes stabilize. |
-| **G-P1-6** | Missing pinned widget desktop-vs-AoT toggle, edge snap, tuck-to-edge thin line, and proportional `60–200%` scaling on `DesktopCanvasWindow` cards. | `DesktopCanvasWindow.xaml.cs` | Implement after P0 coexistence fixes. |
+| **G-P1-1** | No `Esc` key dismissal or `WH_MOUSE_LL` outside-click hook on `HubWindow` / `QuickCard`. | `HubWindow.xaml.cs`, `DesktopCanvasWindow.xaml.cs` | **Implemented (`v0.2.3`)** — `OutsideClickWatcher` (`WH_MOUSE_LL`) + `Esc` handler wired; manual test pending. |
+| **G-P1-2** | `QuickCard` black-box fix, `HubWindow` white border & `QuickVolumeSlider` accent fix. | `DesktopCanvasWindow.xaml(.cs)`, `HubWindow.xaml(.cs)`, `WindowHelper.cs` | **Verified live** (`hub_verify/corner_*_400.png`); `StripWin32Frame` now also applied to `WallpaperWindow` & `DesktopCanvasWindow`. |
+| **G-P1-3** | Idle RAM/CPU **AFTER** measurement completed: `33.92 MB WS` / `0.04% CPU` (v0.2.2) and `57.31 MB WS` / `0.33% CPU` (v0.2.3 `AuroraSilk`), `BelowNormal` + EcoQoS. | `App.xaml.cs`, `ProcessOptimizer.cs` | Done; WinUI 3 private memory floor vs Ember WinForms (`62.96 MB`). |
+| **G-P1-4** | `WallpaperWindow` reduced-motion & conditional `_pixelShiftTimer`. | `WallpaperWindow.xaml.cs` | **Implemented (`v0.2.3`)** — injects `IThemeService`, listens to `ThemeChangedEvent`, runs `_pixelShiftTimer` only when enabled. |
+| **G-P1-5** | Transient toast bar (volume, due task 10-min auto-clear). | `ToastNotificationService.cs`, `DesktopCanvasWindow.xaml.cs` | **Implemented (`v0.2.3`)** — volume `2.5s` & due-task `10 min` via single reusable timer. (BT / lock-key toast hook still open.) |
+| **G-P1-6** | Pinned widget edge snap, fold, edge tuck, AoT toggle. | `DesktopCanvasWindow.xaml.cs` | **Implemented (`v0.2.3`)** — `20 DIP` snap (`16 DIP` margin), double-click fold, left/right `6 DIP` tuck + hover, persisted `AlwaysOnTop` toggle. |
 
 ### P2 — Nice-to-Have / Future
 | ID | Gap | Notes |

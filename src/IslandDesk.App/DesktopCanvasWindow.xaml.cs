@@ -105,7 +105,7 @@ public sealed partial class DesktopCanvasWindow : Window
         _hwnd = WindowHelper.GetHwnd(this);
         _appWindow = WindowHelper.GetAppWindow(this);
         WindowHelper.ConfigureBorderless(_appWindow);
-        WindowHelper.ApplyDwmNoRoundCorners(_hwnd);
+        WindowHelper.StripWin32Frame(_hwnd);
 
         var monitors = _windowInterop.GetAllMonitors();
         _primaryMonitor = monitors.Count > 0 ? monitors[0] : new MonitorBounds("DISPLAY1", 0, 0, 1920, 1080, 96);
@@ -115,6 +115,7 @@ public sealed partial class DesktopCanvasWindow : Window
         _lastMonitorHeightDip = _primaryMonitor.Height / initialScale;
 
         _appWindow.MoveAndResize(new RectInt32(_primaryMonitor.Left, _primaryMonitor.Top, _primaryMonitor.Width, _primaryMonitor.Height));
+        WindowHelper.StripWin32Frame(_hwnd);
         _windowInterop.AttachToProgman(_hwnd);
         _windowInterop.ConfigureOverlayWindow(
             _hwnd,
@@ -219,6 +220,7 @@ public sealed partial class DesktopCanvasWindow : Window
         var monitors = _windowInterop.GetAllMonitors();
         _primaryMonitor = monitors.Count > 0 ? monitors[0] : new MonitorBounds("DISPLAY1", 0, 0, 1920, 1080, 96);
         _appWindow.MoveAndResize(new RectInt32(_primaryMonitor.Left, _primaryMonitor.Top, _primaryMonitor.Width, _primaryMonitor.Height));
+        WindowHelper.StripWin32Frame(_hwnd);
 
         var scale = WindowHelper.GetDpiScale(_hwnd);
         if (scale <= 0.1) scale = 1.0;

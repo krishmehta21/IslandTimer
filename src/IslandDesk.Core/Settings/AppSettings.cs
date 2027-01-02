@@ -86,6 +86,9 @@ public sealed class PinnedWindowState
     public double Height { get; set; } = 420;
     public bool AlwaysOnTop { get; set; } = true;
     public bool IsCollapsed { get; set; } = false;
+    public double ScaleFactor { get; set; } = 1.0;
+    public bool IsTucked { get; set; } = false;
+    public int TuckSide { get; set; } = 0;
 }
 
 public interface ISettingsService

@@ -2,6 +2,14 @@
 
 All notable changes to **Tessera** (formerly IslandDesk) will be documented in this file.
 
+## [0.3.0] - Swarm Feature Wave (14 Widgets, Alt+Space Launcher, 18 Looks, Pin P0 Fix)
+- **Pin Crash P0 (`pin-hardening`):** Root-caused cached widget views (`Calculator`, `Calendar`, `System`, `Timer`) already parented in `HubWindow.WidgetHostPresenter`; added safe view cloning/detach guards, `PinnedCardGeometry` pure math + 9 xUnit tests, `60%–200%` scale controls (`-`/`+` & `Ctrl+Wheel`), and persisted `ScaleFactor`/`IsTucked`/`TuckSide`.
+- **Coexistence (`coexistence`):** Added generic `HotkeyService.Register(...)` (`Alt+Space`), opt-in `LockKeyWatcher` (Caps/Num/Scroll Lock), safe `BluetoothWatcher`, and `ToastNotificationService` Quiet/Streamer Mode flags + durations (Volume `2.5s`, BT `3.5s`, Lock `1.8s`, Task `10m`).
+- **7 New Original Widgets (14 Total, Zero Hard-Coded Hex):** `QuickLaunch`, `Shelf`, `Clipboard`, `Network`, `HealthCheck`, `Notifications`, and `Companion` (18×14 semantic pixel-art cat inspired by `pixelcore`).
+- **Alt+Space Universal Launcher (`dock-launcher`):** Added `LauncherWindow` with instant widget/tool search, inline safe arithmetic evaluator, `Up`/`Down`/`Enter`/`Escape` navigation, and `OutsideClickWatcher` dismissal.
+- **18 Original Looks (`looks-engine`):** Added `LookPreset` + `LookCatalog` (18 original looks, WCAG contrast-verified via 6 xUnit tests in `LookCatalogTests`).
+- **Verification:** 10/10 projects built cleanly (**0 warnings, 0 errors**), `IslandDesk.Tests` **20/20 passed**, all 14 widget `.xbf`s packaged into `resources.pri`.
+
 ## [0.2.3] - Borderless Frame Fix, AuroraSilk Glass UI & P1 Features
 - **White DWM Border Fix (All Windows):** Added `WindowHelper.StripWin32Frame(_hwnd)` (`WS_POPUP`, zero `DwmExtendFrameIntoClientArea`, `DWMWCP_DONOTROUND`, `DWMWA_BORDER_COLOR`/`DWMWA_CAPTION_COLOR = NONE`, `SWP_FRAMECHANGED`) and `ApplyPillRegionFromWindowRect(_hwnd, 20)` on `HubWindow`, `SettingsWindow`, `WallpaperWindow`, and `DesktopCanvasWindow`. Verified 400% corner crops at 125% DPI (`hub_verify/corner_*_400.png`).
 - **AuroraSilk Glass UI Redesign:** Replaced flat `SolidGray` default with layered liquid-silk aurora vector wallpaper (`WallpaperWindow.xaml`), added `IslandTextTertiaryBrush` + translucent plum-charcoal tokens + `#59FFFFFF → #1FFFFFFF` specular rims (`ThemeService.cs`, `App.xaml`), and updated `DesktopCanvasWindow.xaml`, `HubWindow.xaml`, and all 7 widget XAMLs to the 8pt grid and 4-size type scale with zero hard-coded hex colors.

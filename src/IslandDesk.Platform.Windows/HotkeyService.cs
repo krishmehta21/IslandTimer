@@ -5,16 +5,26 @@ namespace IslandDesk.Platform.Windows;
 
 public sealed class HotkeyService : IDisposable
 {
+    public const uint ModAlt = 0x0001;
+    public const uint ModControl = 0x0002;
+    public const uint ModShift = 0x0004;
+    public const uint ModWin = 0x0008;
+    public const uint ModNoRepeat = 0x4000;
+    public const uint VkSpace = 0x20;
+
     private const int WmHotkey = 0x0312;
-    private const uint ModAlt = 0x0001;
-    private const uint ModControl = 0x0002;
-    private const uint ModNoRepeat = 0x4000;
+    private const uint WmRegisterHotkey = 0x0401;
+    private const uint WmQuit = 0x0012;
 
     private readonly ConcurrentDictionary<int, Action> _callbacks = new();
+    private readonly ConcurrentDictionary<int, (uint Modifiers, uint Vk)> _registrations = new();
+    private readonly List<(int Id, uint Modifiers, uint Vk)> _pending = [];
+    private readonly ManualResetEventSlim _ready = new(false);
+
     private Thread? _thread;
     private uint _threadId;
     private int _nextId = 1;
-    private bool _disposed;
+    private volatile bool _disposed;
 
     [StructLayout(LayoutKind.Sequential)]
     private struct Msg
@@ -43,57 +53,91 @@ public sealed class HotkeyService : IDisposable
     [DllImport("kernel32.dll")]
     private static extern uint GetCurrentThreadId();
 
-    private readonly List<(int Id, uint Vk, Action Callback)> _pending = [];
-    private readonly ManualResetEventSlim _ready = new(false);
-
     public void Start()
     {
-        if (_thread is not null) return;
+        if (_disposed || _thread is not null) return;
         _thread = new Thread(MessageLoop) { IsBackground = true, Name = "IslandDesk.Hotkeys" };
         _thread.Start();
         _ready.Wait(TimeSpan.FromSeconds(2));
     }
 
-    public void RegisterCtrlAlt(uint virtualKey, Action callback)
+    /// <summary>
+    /// Registers a global hotkey with arbitrary Win32 modifiers (e.g. ModAlt | VkSpace,
+    /// ModControl | ModAlt | key). ModNoRepeat is always applied to prevent key-repeat spam.
+    /// </summary>
+    public void Register(uint modifiers, uint vk, Action callback)
     {
+        ArgumentNullException.ThrowIfNull(callback);
+        if (_disposed) return;
+
+        var effectiveModifiers = modifiers | ModNoRepeat;
         var id = Interlocked.Increment(ref _nextId);
         _callbacks[id] = callback;
+        _registrations[id] = (effectiveModifiers, vk);
+
+        uint threadId;
         lock (_pending)
         {
-            _pending.Add((id, virtualKey, callback));
+            threadId = _threadId;
+            if (threadId == 0)
+            {
+                _pending.Add((id, effectiveModifiers, vk));
+            }
         }
 
-        if (_threadId != 0)
+        if (threadId != 0)
         {
-            PostThreadMessage(_threadId, 0x0401, new IntPtr(id), new IntPtr(virtualKey));
+            PostThreadMessage(threadId, WmRegisterHotkey, new IntPtr(id), IntPtr.Zero);
         }
+    }
+
+    public void RegisterCtrlAlt(uint virtualKey, Action callback)
+    {
+        Register(ModControl | ModAlt, virtualKey, callback);
     }
 
     private void MessageLoop()
     {
-        _threadId = GetCurrentThreadId();
         lock (_pending)
         {
+            _threadId = GetCurrentThreadId();
             foreach (var item in _pending)
             {
-                RegisterHotKey(IntPtr.Zero, item.Id, ModControl | ModAlt | ModNoRepeat, item.Vk);
+                _ = RegisterHotKey(IntPtr.Zero, item.Id, item.Modifiers, item.Vk);
+            }
+            _pending.Clear();
+        }
+
+        try { _ready.Set(); } catch (ObjectDisposedException) { }
+
+        try
+        {
+            while (GetMessage(out var msg, IntPtr.Zero, 0, 0) > 0)
+            {
+                if (msg.message == WmRegisterHotkey)
+                {
+                    var id = msg.wParam.ToInt32();
+                    if (_registrations.TryGetValue(id, out var reg))
+                    {
+                        _ = RegisterHotKey(IntPtr.Zero, id, reg.Modifiers, reg.Vk);
+                    }
+                }
+                else if (msg.message == WmHotkey)
+                {
+                    var id = msg.wParam.ToInt32();
+                    if (_callbacks.TryGetValue(id, out var cb))
+                    {
+                        try { cb(); } catch { }
+                    }
+                }
             }
         }
-        _ready.Set();
-
-        while (GetMessage(out var msg, IntPtr.Zero, 0, 0) > 0)
+        finally
         {
-            if (msg.message == 0x0401)
+            // UnregisterHotKey must run on the thread that registered thread-owned hotkeys.
+            foreach (var id in _registrations.Keys)
             {
-                RegisterHotKey(IntPtr.Zero, msg.wParam.ToInt32(), ModControl | ModAlt | ModNoRepeat, (uint)msg.lParam.ToInt32());
-            }
-            else if (msg.message == WmHotkey)
-            {
-                var id = msg.wParam.ToInt32();
-                if (_callbacks.TryGetValue(id, out var cb))
-                {
-                    try { cb(); } catch { }
-                }
+                _ = UnregisterHotKey(IntPtr.Zero, id);
             }
         }
     }
@@ -102,14 +146,23 @@ public sealed class HotkeyService : IDisposable
     {
         if (_disposed) return;
         _disposed = true;
-        foreach (var id in _callbacks.Keys)
+
+        uint threadId;
+        lock (_pending)
         {
-            UnregisterHotKey(IntPtr.Zero, id);
+            threadId = _threadId;
+            _pending.Clear();
         }
-        if (_threadId != 0)
+
+        if (threadId != 0)
         {
-            PostThreadMessage(_threadId, 0x0012, IntPtr.Zero, IntPtr.Zero); // WM_QUIT
+            PostThreadMessage(threadId, WmQuit, IntPtr.Zero, IntPtr.Zero);
         }
+
+        _thread?.Join(TimeSpan.FromSeconds(1));
+        _thread = null;
+        _callbacks.Clear();
+        _registrations.Clear();
         _ready.Dispose();
     }
 }

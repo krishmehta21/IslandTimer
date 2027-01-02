@@ -23,6 +23,7 @@ public sealed class AppShellController
     private WallpaperWindow? _wallpaperWindow;
     private DesktopCanvasWindow? _desktopCanvas;
     private HubWindow? _hubWindow;
+    private LauncherWindow? _launcherWindow;
     private SettingsWindow? _settingsWindow;
 
     public IReadOnlySet<IntPtr> OwnWindowHandles => _ownHandles;
@@ -233,6 +234,30 @@ public sealed class AppShellController
         _dispatcherQueue?.TryEnqueue(() => _desktopCanvas?.ToggleIslandVisibility());
     }
 
+    public void ToggleLauncher()
+    {
+        _dispatcherQueue?.TryEnqueue(() =>
+        {
+            if (_launcherWindow is null)
+            {
+                _launcherWindow = _services.GetRequiredService<LauncherWindow>();
+                _ownHandles.Add(WindowHelper.GetHwnd(_launcherWindow));
+                _launcherWindow.Closed += (_, _) =>
+                {
+                    if (_launcherWindow is not null)
+                    {
+                        _ownHandles.Remove(WindowHelper.GetHwnd(_launcherWindow));
+                        _launcherWindow = null;
+                    }
+                };
+                _launcherWindow.ShowLauncher();
+                return;
+            }
+
+            _launcherWindow.ToggleLauncher();
+        });
+    }
+
     public void ShowSettings()
     {
         _dispatcherQueue?.TryEnqueue(() =>
@@ -324,6 +349,9 @@ public sealed class AppShellController
 
             try { _settingsWindow?.Close(); } catch { }
             _settingsWindow = null;
+
+            try { _launcherWindow?.Close(); } catch { }
+            _launcherWindow = null;
 
             try { _hubWindow?.Close(); } catch { }
             _hubWindow = null;

@@ -1,0 +1,273 @@
+<UserControl
+    x:Class="IslandDesk.Widgets.Shelf.ShelfView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:IslandDesk.Widgets.Shelf">
+
+    <UserControl.Resources>
+        <Style x:Key="ShelfActionButtonStyle" TargetType="Button">
+            <Setter Property="Width" Value="32" />
+            <Setter Property="Height" Value="32" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Foreground" Value="{ThemeResource IslandTextSecondaryBrush}" />
+        </Style>
+
+        <Style x:Key="ShelfClearButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="{ThemeResource IslandSubtleBrush}" />
+            <Setter Property="Foreground" Value="{ThemeResource IslandTextPrimaryBrush}" />
+            <Setter Property="BorderBrush" Value="{ThemeResource IslandBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="16" />
+            <Setter Property="Padding" Value="16,8" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid
+        AllowDrop="True"
+        Background="Transparent"
+        DragOver="OnZoneDragOver"
+        DragEnter="OnZoneDragEnter"
+        DragLeave="OnZoneDragLeave"
+        Drop="OnZoneDrop"
+        RowSpacing="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Grid Grid.Row="0" ColumnSpacing="8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="4">
+                <TextBlock
+                    Text="Shelf"
+                    FontSize="16"
+                    FontWeight="SemiBold"
+                    Foreground="{ThemeResource IslandTextPrimaryBrush}" />
+                <TextBlock
+                    x:Name="SummaryText"
+                    Text="0 staged · Originals untouched"
+                    FontSize="11"
+                    Foreground="{ThemeResource IslandTextTertiaryBrush}" />
+            </StackPanel>
+
+            <Button
+                x:Name="ClearAllButton"
+                Grid.Column="1"
+                Content="Clear all"
+                IsEnabled="False"
+                Style="{StaticResource ShelfClearButtonStyle}"
+                Click="OnClearAllClick"
+                VerticalAlignment="Center"
+                AutomationProperties.Name="Clear all staged items"
+                ToolTipService.ToolTip="Clear staging list (originals are never deleted)" />
+        </Grid>
+
+        <!-- Empty Full Drop Zone -->
+        <Grid
+            x:Name="EmptyDropZone"
+            Grid.Row="1"
+            AllowDrop="True"
+            DragOver="OnZoneDragOver"
+            DragEnter="OnZoneDragEnter"
+            DragLeave="OnZoneDragLeave"
+            Drop="OnZoneDrop">
+            <Border
+                Background="{ThemeResource IslandSubtleBrush}"
+                BorderBrush="{ThemeResource IslandSpecularBorderBrush}"
+                BorderThickness="1"
+                CornerRadius="16"
+                Padding="24">
+                <StackPanel
+                    VerticalAlignment="Center"
+                    HorizontalAlignment="Center"
+                    Spacing="8">
+                    <FontIcon
+                        Glyph="&#xE7B8;"
+                        FontSize="28"
+                        Foreground="{ThemeResource IslandAccentBrush}"
+                        HorizontalAlignment="Center" />
+                    <TextBlock
+                        Text="Drop files or folders here"
+                        FontSize="16"
+                        FontWeight="SemiBold"
+                        Foreground="{ThemeResource IslandTextPrimaryBrush}"
+                        TextAlignment="Center" />
+                    <TextBlock
+                        Text="Paths are staged temporarily. Original files are never moved or deleted."
+                        FontSize="13"
+                        Foreground="{ThemeResource IslandTextSecondaryBrush}"
+                        TextWrapping="Wrap"
+                        TextAlignment="Center" />
+                </StackPanel>
+            </Border>
+
+            <Border
+                x:Name="EmptyDropHighlightBorder"
+                IsHitTestVisible="False"
+                Background="Transparent"
+                BorderBrush="{ThemeResource IslandAccentBrush}"
+                BorderThickness="2"
+                CornerRadius="16"
+                Opacity="0" />
+        </Grid>
+
+        <!-- Populated State: Compact Drop Strip + Staged File List -->
+        <Grid
+            x:Name="PopulatedPanel"
+            Grid.Row="1"
+            Visibility="Collapsed"
+            RowSpacing="8">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <Grid
+                Grid.Row="0"
+                AllowDrop="True"
+                DragOver="OnZoneDragOver"
+                DragEnter="OnZoneDragEnter"
+                DragLeave="OnZoneDragLeave"
+                Drop="OnZoneDrop">
+                <Border
+                    Background="{ThemeResource IslandSubtleBrush}"
+                    BorderBrush="{ThemeResource IslandBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="16"
+                    Padding="16,8">
+                    <StackPanel
+                        Orientation="Horizontal"
+                        HorizontalAlignment="Center"
+                        Spacing="8">
+                        <FontIcon
+                            Glyph="&#xE896;"
+                            FontSize="13"
+                            Foreground="{ThemeResource IslandAccentBrush}"
+                            VerticalAlignment="Center" />
+                        <TextBlock
+                            Text="Drop more files or folders to stage"
+                            FontSize="13"
+                            Foreground="{ThemeResource IslandTextSecondaryBrush}"
+                            VerticalAlignment="Center" />
+                    </StackPanel>
+                </Border>
+
+                <Border
+                    x:Name="CompactDropHighlightBorder"
+                    IsHitTestVisible="False"
+                    Background="Transparent"
+                    BorderBrush="{ThemeResource IslandAccentBrush}"
+                    BorderThickness="2"
+                    CornerRadius="16"
+                    Opacity="0" />
+            </Grid>
+
+            <ListView
+                x:Name="ShelfListView"
+                Grid.Row="1"
+                SelectionMode="None">
+                <ListView.ItemContainerStyle>
+                    <Style TargetType="ListViewItem">
+                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                        <Setter Property="Padding" Value="0" />
+                        <Setter Property="Margin" Value="0,0,0,8" />
+                        <Setter Property="MinHeight" Value="0" />
+                    </Style>
+                </ListView.ItemContainerStyle>
+                <ListView.ItemTemplate>
+                    <DataTemplate x:DataType="local:ShelfItem">
+                        <Border
+                            Background="{ThemeResource IslandCardBrush}"
+                            BorderBrush="{ThemeResource IslandSpecularBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="16"
+                            Padding="16,8"
+                            ToolTipService.ToolTip="{x:Bind FullPath}">
+                            <Grid ColumnSpacing="8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <FontIcon
+                                    Grid.Column="0"
+                                    Glyph="{x:Bind IconGlyph}"
+                                    FontSize="16"
+                                    Foreground="{ThemeResource IslandAccentBrush}"
+                                    VerticalAlignment="Center" />
+
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
+                                    <TextBlock
+                                        Text="{x:Bind Name}"
+                                        FontSize="13"
+                                        FontWeight="SemiBold"
+                                        Foreground="{ThemeResource IslandTextPrimaryBrush}"
+                                        TextTrimming="CharacterEllipsis"
+                                        MaxLines="1" />
+                                    <TextBlock
+                                        Text="{x:Bind DetailText}"
+                                        FontSize="11"
+                                        Foreground="{ThemeResource IslandTextTertiaryBrush}"
+                                        TextTrimming="CharacterEllipsis"
+                                        MaxLines="1" />
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Spacing="4">
+                                    <Button
+                                        Tag="{x:Bind Id}"
+                                        Style="{StaticResource ShelfActionButtonStyle}"
+                                        Click="OnCopyPathClick"
+                                        ToolTipService.ToolTip="Copy path"
+                                        AutomationProperties.Name="{x:Bind CopyAutomationName}">
+                                        <FontIcon Glyph="&#xE8C8;" FontSize="13" />
+                                    </Button>
+
+                                    <Button
+                                        Tag="{x:Bind Id}"
+                                        Style="{StaticResource ShelfActionButtonStyle}"
+                                        Click="OnOpenFolderClick"
+                                        ToolTipService.ToolTip="Open folder"
+                                        AutomationProperties.Name="{x:Bind OpenFolderAutomationName}">
+                                        <FontIcon Glyph="&#xE8E5;" FontSize="13" />
+                                    </Button>
+
+                                    <Button
+                                        Tag="{x:Bind Id}"
+                                        Style="{StaticResource ShelfActionButtonStyle}"
+                                        Click="OnRemoveItemClick"
+                                        ToolTipService.ToolTip="Remove from shelf"
+                                        AutomationProperties.Name="{x:Bind RemoveAutomationName}">
+                                        <FontIcon Glyph="&#xE74D;" FontSize="13" />
+                                    </Button>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ListView.ItemTemplate>
+            </ListView>
+        </Grid>
+
+        <!-- Inline Status Message -->
+        <TextBlock
+            x:Name="StatusText"
+            Grid.Row="2"
+            Visibility="Collapsed"
+            FontSize="11"
+            Foreground="{ThemeResource IslandTextSecondaryBrush}"
+            TextTrimming="CharacterEllipsis"
+            MaxLines="1" />
+    </Grid>
+</UserControl>

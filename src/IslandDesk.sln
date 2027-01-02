@@ -19,6 +19,20 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "IslandDesk.Widgets.Calendar
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "IslandDesk.Widgets.System", "IslandDesk.Widgets.System\IslandDesk.Widgets.System.csproj", "{C3F76C0B-CE39-4940-ACFF-0F6E390D6D95}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "IslandDesk.Widgets.QuickLaunch", "IslandDesk.Widgets.QuickLaunch\IslandDesk.Widgets.QuickLaunch.csproj", "{3A2F02AD-40F9-437F-A5E0-45A36D157B11}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "IslandDesk.Widgets.Shelf", "IslandDesk.Widgets.Shelf\IslandDesk.Widgets.Shelf.csproj", "{895EFA2B-4EAE-4DA3-9ECB-4E3B86A4890E}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "IslandDesk.Widgets.Clipboard", "IslandDesk.Widgets.Clipboard\IslandDesk.Widgets.Clipboard.csproj", "{204FE075-728E-4914-AEDF-ECAFE05A9C43}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "IslandDesk.Widgets.Network", "IslandDesk.Widgets.Network\IslandDesk.Widgets.Network.csproj", "{693AD7E4-C047-46E0-A935-5BAED9C1A00A}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "IslandDesk.Widgets.HealthCheck", "IslandDesk.Widgets.HealthCheck\IslandDesk.Widgets.HealthCheck.csproj", "{C7B14882-584B-44F1-B769-E689FA0E293F}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "IslandDesk.Widgets.Notifications", "IslandDesk.Widgets.Notifications\IslandDesk.Widgets.Notifications.csproj", "{C53B7E5B-5935-426F-B65D-8A8A929B2AAA}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "IslandDesk.Widgets.Companion", "IslandDesk.Widgets.Companion\IslandDesk.Widgets.Companion.csproj", "{ECB0DD5D-7A32-4720-934A-D40BB1D3914C}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -60,5 +74,33 @@ Global
 		{C3F76C0B-CE39-4940-ACFF-0F6E390D6D95}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{C3F76C0B-CE39-4940-ACFF-0F6E390D6D95}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{C3F76C0B-CE39-4940-ACFF-0F6E390D6D95}.Release|Any CPU.Build.0 = Release|Any CPU
+		{3A2F02AD-40F9-437F-A5E0-45A36D157B11}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3A2F02AD-40F9-437F-A5E0-45A36D157B11}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3A2F02AD-40F9-437F-A5E0-45A36D157B11}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3A2F02AD-40F9-437F-A5E0-45A36D157B11}.Release|Any CPU.Build.0 = Release|Any CPU
+		{895EFA2B-4EAE-4DA3-9ECB-4E3B86A4890E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{895EFA2B-4EAE-4DA3-9ECB-4E3B86A4890E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{895EFA2B-4EAE-4DA3-9ECB-4E3B86A4890E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{895EFA2B-4EAE-4DA3-9ECB-4E3B86A4890E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{204FE075-728E-4914-AEDF-ECAFE05A9C43}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{204FE075-728E-4914-AEDF-ECAFE05A9C43}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{204FE075-728E-4914-AEDF-ECAFE05A9C43}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{204FE075-728E-4914-AEDF-ECAFE05A9C43}.Release|Any CPU.Build.0 = Release|Any CPU
+		{693AD7E4-C047-46E0-A935-5BAED9C1A00A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{693AD7E4-C047-46E0-A935-5BAED9C1A00A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{693AD7E4-C047-46E0-A935-5BAED9C1A00A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{693AD7E4-C047-46E0-A935-5BAED9C1A00A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C7B14882-584B-44F1-B769-E689FA0E293F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C7B14882-584B-44F1-B769-E689FA0E293F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C7B14882-584B-44F1-B769-E689FA0E293F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C7B14882-584B-44F1-B769-E689FA0E293F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C53B7E5B-5935-426F-B65D-8A8A929B2AAA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C53B7E5B-5935-426F-B65D-8A8A929B2AAA}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C53B7E5B-5935-426F-B65D-8A8A929B2AAA}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C53B7E5B-5935-426F-B65D-8A8A929B2AAA}.Release|Any CPU.Build.0 = Release|Any CPU
+		{ECB0DD5D-7A32-4720-934A-D40BB1D3914C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{ECB0DD5D-7A32-4720-934A-D40BB1D3914C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{ECB0DD5D-7A32-4720-934A-D40BB1D3914C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{ECB0DD5D-7A32-4720-934A-D40BB1D3914C}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

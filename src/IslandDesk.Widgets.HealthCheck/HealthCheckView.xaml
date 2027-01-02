@@ -1,0 +1,243 @@
+<UserControl
+    x:Class="IslandDesk.Widgets.HealthCheck.HealthCheckView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <UserControl.Resources>
+        <Style x:Key="HealthCardStyle" TargetType="Border">
+            <Setter Property="Background" Value="{ThemeResource IslandCardBrush}" />
+            <Setter Property="BorderBrush" Value="{ThemeResource IslandSpecularBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="16" />
+            <Setter Property="Padding" Value="16" />
+        </Style>
+
+        <Style x:Key="HealthLabelStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{ThemeResource IslandTextTertiaryBrush}" />
+        </Style>
+
+        <Style x:Key="HealthTitleStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{ThemeResource IslandTextPrimaryBrush}" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </Style>
+
+        <Style x:Key="HealthSubStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Foreground" Value="{ThemeResource IslandTextSecondaryBrush}" />
+            <Setter Property="Typography.NumeralAlignment" Value="Tabular" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </Style>
+
+        <Style x:Key="HealthActionBtnStyle" TargetType="Button">
+            <Setter Property="Background" Value="{ThemeResource IslandSubtleBrush}" />
+            <Setter Property="BorderBrush" Value="{ThemeResource IslandBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Foreground" Value="{ThemeResource IslandTextPrimaryBrush}" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="8,4" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+
+        <Style x:Key="DeductionChipStyle" TargetType="Border">
+            <Setter Property="Background" Value="{ThemeResource IslandSubtleBrush}" />
+            <Setter Property="BorderBrush" Value="{ThemeResource IslandBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="8,4" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid RowSpacing="8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Hero Score Card -->
+        <Border Grid.Row="0" Style="{StaticResource HealthCardStyle}">
+            <StackPanel Spacing="8">
+                <Grid ColumnSpacing="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0" Spacing="0">
+                        <TextBlock Text="PC HEALTH SCORE" Style="{StaticResource HealthLabelStyle}" />
+                        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Bottom">
+                            <TextBlock
+                                x:Name="ScoreText"
+                                Text="100"
+                                FontFamily="Segoe UI Variable Display"
+                                FontSize="28"
+                                FontWeight="SemiBold"
+                                Foreground="{ThemeResource IslandTextPrimaryBrush}"
+                                Typography.NumeralAlignment="Tabular" />
+                            <TextBlock
+                                Text="/100"
+                                FontSize="16"
+                                Foreground="{ThemeResource IslandTextTertiaryBrush}"
+                                Typography.NumeralAlignment="Tabular"
+                                Margin="0,0,0,4"
+                                VerticalAlignment="Bottom" />
+                            <Border Style="{StaticResource DeductionChipStyle}" Margin="0,0,0,4">
+                                <TextBlock
+                                    x:Name="StatusLabelText"
+                                    Text="Healthy"
+                                    FontSize="11"
+                                    FontWeight="SemiBold"
+                                    Foreground="{ThemeResource IslandAccentBrush}" />
+                            </Border>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Top">
+                        <Button
+                            x:Name="RefreshButton"
+                            Style="{StaticResource HealthActionBtnStyle}"
+                            Click="OnRefreshClick"
+                            ToolTipService.ToolTip="Refresh health check"
+                            AutomationProperties.Name="Refresh health check">
+                            <FontIcon Glyph="&#xE72C;" FontSize="11" />
+                        </Button>
+                        <Button
+                            x:Name="CopySummaryButton"
+                            Style="{StaticResource HealthActionBtnStyle}"
+                            Click="OnCopySummaryClick"
+                            ToolTipService.ToolTip="Copy health summary"
+                            AutomationProperties.Name="Copy health summary"
+                            Content="Copy Summary" />
+                    </StackPanel>
+                </Grid>
+
+                <Border
+                    x:Name="ScoreTrack"
+                    Height="8"
+                    CornerRadius="4"
+                    Background="{ThemeResource IslandSubtleBrush}"
+                    BorderBrush="{ThemeResource IslandBorderBrush}"
+                    BorderThickness="1">
+                    <Border
+                        x:Name="ScoreFill"
+                        HorizontalAlignment="Left"
+                        Height="6"
+                        CornerRadius="3"
+                        Background="{ThemeResource IslandAccentBrush}"
+                        Width="0" />
+                </Border>
+            </StackPanel>
+        </Border>
+
+        <!-- Itemized Deductions Card -->
+        <Border Grid.Row="1" Style="{StaticResource HealthCardStyle}">
+            <StackPanel Spacing="12">
+                <TextBlock Text="ITEMIZED BREAKDOWN" Style="{StaticResource HealthLabelStyle}" />
+
+                <!-- RAM Usage -->
+                <Grid ColumnSpacing="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <FontIcon Grid.Column="0" Glyph="&#xE964;" FontSize="16" Foreground="{ThemeResource IslandTextSecondaryBrush}" VerticalAlignment="Center" />
+                    <StackPanel Grid.Column="1" Spacing="0">
+                        <TextBlock Text="Memory Usage" Style="{StaticResource HealthTitleStyle}" />
+                        <TextBlock x:Name="RamDetailText" Text="Checking..." Style="{StaticResource HealthSubStyle}" />
+                    </StackPanel>
+                    <Border Grid.Column="2" Style="{StaticResource DeductionChipStyle}">
+                        <TextBlock x:Name="RamDeductionText" Text="OK" FontSize="11" FontWeight="SemiBold" Foreground="{ThemeResource IslandTextPrimaryBrush}" Typography.NumeralAlignment="Tabular" />
+                    </Border>
+                </Grid>
+
+                <!-- C: Drive Free Space -->
+                <Grid ColumnSpacing="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <FontIcon Grid.Column="0" Glyph="&#xEDA2;" FontSize="16" Foreground="{ThemeResource IslandTextSecondaryBrush}" VerticalAlignment="Center" />
+                    <StackPanel Grid.Column="1" Spacing="0">
+                        <TextBlock x:Name="DriveTitleText" Text="System Drive (C:)" Style="{StaticResource HealthTitleStyle}" />
+                        <TextBlock x:Name="DriveDetailText" Text="Checking..." Style="{StaticResource HealthSubStyle}" />
+                    </StackPanel>
+                    <Border Grid.Column="2" Style="{StaticResource DeductionChipStyle}">
+                        <TextBlock x:Name="DriveDeductionText" Text="OK" FontSize="11" FontWeight="SemiBold" Foreground="{ThemeResource IslandTextPrimaryBrush}" Typography.NumeralAlignment="Tabular" />
+                    </Border>
+                </Grid>
+
+                <!-- Uptime -->
+                <Grid ColumnSpacing="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <FontIcon Grid.Column="0" Glyph="&#xE916;" FontSize="16" Foreground="{ThemeResource IslandTextSecondaryBrush}" VerticalAlignment="Center" />
+                    <StackPanel Grid.Column="1" Spacing="0">
+                        <TextBlock Text="System Uptime" Style="{StaticResource HealthTitleStyle}" />
+                        <TextBlock x:Name="UptimeDetailText" Text="Checking..." Style="{StaticResource HealthSubStyle}" />
+                    </StackPanel>
+                    <Border Grid.Column="2" Style="{StaticResource DeductionChipStyle}">
+                        <TextBlock x:Name="UptimeDeductionText" Text="OK" FontSize="11" FontWeight="SemiBold" Foreground="{ThemeResource IslandTextPrimaryBrush}" Typography.NumeralAlignment="Tabular" />
+                    </Border>
+                </Grid>
+
+                <!-- %TEMP% Scan (Read-Only) -->
+                <Grid ColumnSpacing="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <FontIcon Grid.Column="0" Glyph="&#xE8B7;" FontSize="16" Foreground="{ThemeResource IslandTextSecondaryBrush}" VerticalAlignment="Center" />
+                    <StackPanel Grid.Column="1" Spacing="0">
+                        <TextBlock Text="Temp Files (%TEMP%)" Style="{StaticResource HealthTitleStyle}" />
+                        <TextBlock x:Name="TempDetailText" Text="Read-only preview · not scanned yet" Style="{StaticResource HealthSubStyle}" />
+                    </StackPanel>
+                    <Border Grid.Column="2" Style="{StaticResource DeductionChipStyle}">
+                        <TextBlock x:Name="TempDeductionText" Text="—" FontSize="11" FontWeight="SemiBold" Foreground="{ThemeResource IslandTextSecondaryBrush}" Typography.NumeralAlignment="Tabular" />
+                    </Border>
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <!-- Read-only Temp Scan Action Bar -->
+        <Border Grid.Row="2" Style="{StaticResource HealthCardStyle}" Padding="16,12">
+            <Grid ColumnSpacing="8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock
+                    Grid.Column="0"
+                    Text="Read-only scan — no files are ever deleted"
+                    Style="{StaticResource HealthSubStyle}"
+                    VerticalAlignment="Center"
+                    TextWrapping="Wrap" />
+                <Button
+                    x:Name="ScanTempButton"
+                    Grid.Column="1"
+                    Click="OnScanTempClick"
+                    Background="{ThemeResource IslandAccentBrush}"
+                    Foreground="{ThemeResource IslandOnAccentBrush}"
+                    BorderThickness="0"
+                    CornerRadius="8"
+                    Padding="16,8"
+                    FontSize="13"
+                    FontWeight="SemiBold"
+                    VerticalAlignment="Center"
+                    AutomationProperties.Name="Scan temp folder size read-only"
+                    Content="Scan %TEMP%" />
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

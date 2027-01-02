@@ -1,0 +1,242 @@
+<UserControl
+    x:Class="IslandDesk.Widgets.Companion.CompanionView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Loaded="OnLoaded"
+    Unloaded="OnUnloaded">
+
+    <Grid RowSpacing="16" Padding="0">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Pixel-Art Cat Stage Card -->
+        <Border
+            Grid.Row="0"
+            Background="{ThemeResource IslandCardBrush}"
+            BorderBrush="{ThemeResource IslandBorderBrush}"
+            BorderThickness="1"
+            CornerRadius="16"
+            Padding="16">
+            <StackPanel Spacing="12">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock
+                        Grid.Column="0"
+                        Text="COMPANION"
+                        FontSize="11"
+                        FontWeight="SemiBold"
+                        Foreground="{ThemeResource IslandTextTertiaryBrush}"
+                        VerticalAlignment="Center" />
+
+                    <Border
+                        Grid.Column="1"
+                        Background="{ThemeResource IslandSubtleBrush}"
+                        BorderBrush="{ThemeResource IslandBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Padding="8,2">
+                        <TextBlock
+                            x:Name="MoodBadgeText"
+                            Text="Idle"
+                            FontSize="11"
+                            FontWeight="SemiBold"
+                            Foreground="{ThemeResource IslandAccentBrush}" />
+                    </Border>
+                </Grid>
+
+                <!-- Crisp Semantic Pixel Grid Canvas -->
+                <Border
+                    Background="{ThemeResource IslandSubtleBrush}"
+                    BorderBrush="{ThemeResource IslandBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="12">
+                    <Viewbox MaxHeight="144" Stretch="Uniform" HorizontalAlignment="Center">
+                        <Canvas
+                            x:Name="PixelCanvas"
+                            Width="180"
+                            Height="140"
+                            AutomationProperties.Name="Pixel art cat companion" />
+                    </Viewbox>
+                </Border>
+
+                <TextBlock
+                    x:Name="ReactionText"
+                    Text="Ready for a calm session."
+                    FontSize="13"
+                    Foreground="{ThemeResource IslandTextSecondaryBrush}"
+                    HorizontalAlignment="Center"
+                    TextAlignment="Center"
+                    TextWrapping="Wrap" />
+            </StackPanel>
+        </Border>
+
+        <!-- Mood Selector -->
+        <Grid Grid.Row="1" ColumnSpacing="8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Button
+                x:Name="MoodIdleButton"
+                Grid.Column="0"
+                Content="Idle"
+                Tag="Idle"
+                HorizontalAlignment="Stretch"
+                Height="36"
+                CornerRadius="12"
+                FontSize="12"
+                FontWeight="SemiBold"
+                BorderThickness="1"
+                Click="MoodButton_Click"
+                AutomationProperties.Name="Set companion mood to Idle" />
+
+            <Button
+                x:Name="MoodSleepButton"
+                Grid.Column="1"
+                Content="Sleep"
+                Tag="Sleep"
+                HorizontalAlignment="Stretch"
+                Height="36"
+                CornerRadius="12"
+                FontSize="12"
+                FontWeight="SemiBold"
+                BorderThickness="1"
+                Click="MoodButton_Click"
+                AutomationProperties.Name="Set companion mood to Sleep" />
+
+            <Button
+                x:Name="MoodFocusButton"
+                Grid.Column="2"
+                Content="Focus"
+                Tag="Focus"
+                HorizontalAlignment="Stretch"
+                Height="36"
+                CornerRadius="12"
+                FontSize="12"
+                FontWeight="SemiBold"
+                BorderThickness="1"
+                Click="MoodButton_Click"
+                AutomationProperties.Name="Set companion mood to Focus" />
+
+            <Button
+                x:Name="MoodHappyButton"
+                Grid.Column="3"
+                Content="Happy"
+                Tag="Happy"
+                HorizontalAlignment="Stretch"
+                Height="36"
+                CornerRadius="12"
+                FontSize="12"
+                FontWeight="SemiBold"
+                BorderThickness="1"
+                Click="MoodButton_Click"
+                AutomationProperties.Name="Set companion mood to Happy" />
+        </Grid>
+
+        <!-- Pet Button + Counter -->
+        <Grid Grid.Row="2" ColumnSpacing="8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <Button
+                Grid.Column="0"
+                HorizontalAlignment="Stretch"
+                Height="40"
+                CornerRadius="12"
+                Background="{ThemeResource IslandAccentBrush}"
+                Foreground="{ThemeResource IslandOnAccentBrush}"
+                BorderBrush="{ThemeResource IslandBorderBrush}"
+                BorderThickness="1"
+                Click="PetButton_Click"
+                AutomationProperties.Name="Pet the cat">
+                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+                    <FontIcon Glyph="&#xEB51;" FontSize="14" />
+                    <TextBlock Text="Pet" FontSize="14" FontWeight="SemiBold" />
+                </StackPanel>
+            </Button>
+
+            <Border
+                Grid.Column="1"
+                Height="40"
+                CornerRadius="12"
+                Background="{ThemeResource IslandCardBrush}"
+                BorderBrush="{ThemeResource IslandBorderBrush}"
+                BorderThickness="1"
+                Padding="16,0"
+                AutomationProperties.Name="Total pets count">
+                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <FontIcon Glyph="&#xEB52;" FontSize="13" Foreground="{ThemeResource IslandAccentBrush}" />
+                    <TextBlock
+                        x:Name="PetCountText"
+                        Text="0"
+                        FontSize="13"
+                        FontWeight="SemiBold"
+                        Foreground="{ThemeResource IslandTextPrimaryBrush}"
+                        Typography.NumeralAlignment="Tabular" />
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- Focus Sprint Tip Card -->
+        <Border
+            Grid.Row="3"
+            Background="{ThemeResource IslandWarmCardBrush}"
+            BorderBrush="{ThemeResource IslandBorderBrush}"
+            BorderThickness="1"
+            CornerRadius="16"
+            Padding="16,12">
+            <StackPanel Spacing="8">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                        <FontIcon Glyph="&#xE823;" FontSize="12" Foreground="{ThemeResource IslandAccentBrush}" />
+                        <TextBlock
+                            Text="FOCUS SPRINT TIP"
+                            FontSize="11"
+                            FontWeight="SemiBold"
+                            Foreground="{ThemeResource IslandTextTertiaryBrush}" />
+                    </StackPanel>
+
+                    <Button
+                        Grid.Column="1"
+                        Width="28"
+                        Height="28"
+                        Padding="0"
+                        CornerRadius="8"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Foreground="{ThemeResource IslandTextSecondaryBrush}"
+                        Click="NextTipButton_Click"
+                        ToolTipService.ToolTip="Next focus tip"
+                        AutomationProperties.Name="Next focus sprint tip">
+                        <FontIcon Glyph="&#xE72C;" FontSize="12" />
+                    </Button>
+                </Grid>
+
+                <TextBlock
+                    x:Name="TipText"
+                    FontSize="13"
+                    Foreground="{ThemeResource IslandTextSecondaryBrush}"
+                    TextWrapping="Wrap" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

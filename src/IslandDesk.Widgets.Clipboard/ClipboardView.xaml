@@ -1,0 +1,333 @@
+<UserControl
+    x:Class="IslandDesk.Widgets.Clipboard.ClipboardView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:IslandDesk.Widgets.Clipboard">
+
+    <UserControl.Resources>
+        <Style x:Key="ClipboardActionButtonStyle" TargetType="Button">
+            <Setter Property="Width" Value="32" />
+            <Setter Property="Height" Value="32" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Foreground" Value="{ThemeResource IslandTextSecondaryBrush}" />
+        </Style>
+
+        <Style x:Key="ClipboardSubtlePillButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="{ThemeResource IslandSubtleBrush}" />
+            <Setter Property="Foreground" Value="{ThemeResource IslandTextPrimaryBrush}" />
+            <Setter Property="BorderBrush" Value="{ThemeResource IslandBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="16" />
+            <Setter Property="Padding" Value="16,8" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid RowSpacing="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Grid Grid.Row="0" ColumnSpacing="8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="4">
+                <TextBlock
+                    Text="Clipboard"
+                    FontSize="16"
+                    FontWeight="SemiBold"
+                    Foreground="{ThemeResource IslandTextPrimaryBrush}" />
+                <TextBlock
+                    x:Name="SummaryText"
+                    Text="0 / 200 · Local only"
+                    FontSize="11"
+                    Foreground="{ThemeResource IslandTextTertiaryBrush}" />
+            </StackPanel>
+
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <!-- Privacy Pause Capture Toggle -->
+                <Grid>
+                    <Border
+                        x:Name="PauseBackgroundNormal"
+                        IsHitTestVisible="False"
+                        Background="{ThemeResource IslandSubtleBrush}"
+                        BorderBrush="{ThemeResource IslandBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="16" />
+                    <Border
+                        x:Name="PauseBackgroundActive"
+                        IsHitTestVisible="False"
+                        Background="{ThemeResource IslandAccentBrush}"
+                        BorderBrush="{ThemeResource IslandBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="16"
+                        Opacity="0" />
+                    <Button
+                        x:Name="PauseCaptureButton"
+                        Click="OnTogglePauseClick"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        CornerRadius="16"
+                        Padding="16,8"
+                        AutomationProperties.Name="Pause clipboard capture"
+                        ToolTipService.ToolTip="Pause capturing new clipboard text">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Grid>
+                                <FontIcon
+                                    x:Name="PauseGlyphActive"
+                                    Glyph="&#xE769;"
+                                    FontSize="11"
+                                    Foreground="{ThemeResource IslandTextPrimaryBrush}" />
+                                <FontIcon
+                                    x:Name="PauseGlyphPaused"
+                                    Glyph="&#xE768;"
+                                    FontSize="11"
+                                    Foreground="{ThemeResource IslandOnAccentBrush}"
+                                    Visibility="Collapsed" />
+                            </Grid>
+                            <Grid>
+                                <TextBlock
+                                    x:Name="PauseLabelActive"
+                                    Text="Pause"
+                                    FontSize="11"
+                                    FontWeight="SemiBold"
+                                    Foreground="{ThemeResource IslandTextPrimaryBrush}" />
+                                <TextBlock
+                                    x:Name="PauseLabelPaused"
+                                    Text="Paused"
+                                    FontSize="11"
+                                    FontWeight="SemiBold"
+                                    Foreground="{ThemeResource IslandOnAccentBrush}"
+                                    Visibility="Collapsed" />
+                            </Grid>
+                        </StackPanel>
+                    </Button>
+                </Grid>
+
+                <Button
+                    x:Name="ClearUnpinnedButton"
+                    Content="Clear unpinned"
+                    IsEnabled="False"
+                    Style="{StaticResource ClipboardSubtlePillButtonStyle}"
+                    Click="OnClearUnpinnedClick"
+                    AutomationProperties.Name="Clear unpinned clipboard items"
+                    ToolTipService.ToolTip="Remove unpinned items while keeping pinned items" />
+            </StackPanel>
+        </Grid>
+
+        <!-- Search Filter -->
+        <Grid Grid.Row="1" ColumnSpacing="8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <TextBox
+                x:Name="SearchBox"
+                Grid.Column="0"
+                PlaceholderText="Search clipboard history..."
+                TextChanged="OnSearchTextChanged"
+                FontSize="13"
+                Background="{ThemeResource IslandCardBrush}"
+                BorderBrush="{ThemeResource IslandBorderBrush}"
+                BorderThickness="1"
+                Foreground="{ThemeResource IslandTextPrimaryBrush}"
+                CornerRadius="16"
+                Padding="16,8"
+                AutomationProperties.Name="Search clipboard history" />
+
+            <Button
+                x:Name="ClearSearchButton"
+                Grid.Column="1"
+                Visibility="Collapsed"
+                Style="{StaticResource ClipboardActionButtonStyle}"
+                Click="OnClearSearchClick"
+                VerticalAlignment="Center"
+                ToolTipService.ToolTip="Clear search"
+                AutomationProperties.Name="Clear search">
+                <FontIcon Glyph="&#xE711;" FontSize="11" />
+            </Button>
+        </Grid>
+
+        <!-- Privacy Paused Banner -->
+        <Border
+            x:Name="PausedBanner"
+            Grid.Row="2"
+            Visibility="Collapsed"
+            Background="{ThemeResource IslandSubtleBrush}"
+            BorderBrush="{ThemeResource IslandSpecularBorderBrush}"
+            BorderThickness="1"
+            CornerRadius="16"
+            Padding="16,8">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <FontIcon
+                    Glyph="&#xE72E;"
+                    FontSize="13"
+                    Foreground="{ThemeResource IslandAccentBrush}"
+                    VerticalAlignment="Center" />
+                <TextBlock
+                    Text="Capture paused — new copies are ignored for privacy."
+                    FontSize="11"
+                    Foreground="{ThemeResource IslandTextSecondaryBrush}"
+                    VerticalAlignment="Center"
+                    TextWrapping="Wrap" />
+            </StackPanel>
+        </Border>
+
+        <!-- Empty State -->
+        <Border
+            x:Name="EmptyStateCard"
+            Grid.Row="3"
+            Background="{ThemeResource IslandSubtleBrush}"
+            BorderBrush="{ThemeResource IslandSpecularBorderBrush}"
+            BorderThickness="1"
+            CornerRadius="16"
+            Padding="24">
+            <StackPanel
+                VerticalAlignment="Center"
+                HorizontalAlignment="Center"
+                Spacing="8">
+                <FontIcon
+                    Glyph="&#xE77F;"
+                    FontSize="28"
+                    Foreground="{ThemeResource IslandAccentBrush}"
+                    HorizontalAlignment="Center" />
+                <TextBlock
+                    x:Name="EmptyTitleText"
+                    Text="No clipboard history yet"
+                    FontSize="16"
+                    FontWeight="SemiBold"
+                    Foreground="{ThemeResource IslandTextPrimaryBrush}"
+                    TextAlignment="Center" />
+                <TextBlock
+                    x:Name="EmptySubtitleText"
+                    Text="Copy text anywhere on your PC. History stays strictly local in memory."
+                    FontSize="13"
+                    Foreground="{ThemeResource IslandTextSecondaryBrush}"
+                    TextWrapping="Wrap"
+                    TextAlignment="Center" />
+            </StackPanel>
+        </Border>
+
+        <!-- History List -->
+        <ListView
+            x:Name="HistoryListView"
+            Grid.Row="3"
+            SelectionMode="None"
+            Visibility="Collapsed">
+            <ListView.ItemContainerStyle>
+                <Style TargetType="ListViewItem">
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                    <Setter Property="Padding" Value="0" />
+                    <Setter Property="Margin" Value="0,0,0,8" />
+                    <Setter Property="MinHeight" Value="0" />
+                </Style>
+            </ListView.ItemContainerStyle>
+            <ListView.ItemTemplate>
+                <DataTemplate x:DataType="local:ClipboardHistoryItem">
+                    <Border
+                        Background="{ThemeResource IslandCardBrush}"
+                        BorderBrush="{ThemeResource IslandSpecularBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="16"
+                        Padding="16,8"
+                        ToolTipService.ToolTip="{x:Bind FullTextTooltip}">
+                        <Grid ColumnSpacing="8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0" Spacing="4" VerticalAlignment="Center">
+                                <TextBlock
+                                    Text="{x:Bind PreviewText}"
+                                    FontSize="13"
+                                    Foreground="{ThemeResource IslandTextPrimaryBrush}"
+                                    TextWrapping="Wrap"
+                                    TextTrimming="CharacterEllipsis"
+                                    MaxLines="2" />
+
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <TextBlock
+                                        Text="Pinned"
+                                        Visibility="{x:Bind PinnedVisibility}"
+                                        FontSize="11"
+                                        FontWeight="SemiBold"
+                                        Foreground="{ThemeResource IslandAccentBrush}" />
+                                    <TextBlock
+                                        Text="{x:Bind MetaText}"
+                                        FontSize="11"
+                                        Foreground="{ThemeResource IslandTextTertiaryBrush}"
+                                        Typography.NumeralAlignment="Tabular" />
+                                </StackPanel>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Spacing="4">
+                                <Button
+                                    Tag="{x:Bind Id}"
+                                    Style="{StaticResource ClipboardActionButtonStyle}"
+                                    Click="OnTogglePinClick"
+                                    ToolTipService.ToolTip="{x:Bind PinTooltip}"
+                                    AutomationProperties.Name="{x:Bind PinAutomationName}">
+                                    <Grid>
+                                        <FontIcon
+                                            Glyph="&#xE77A;"
+                                            FontSize="13"
+                                            Foreground="{ThemeResource IslandAccentBrush}"
+                                            Visibility="{x:Bind PinnedVisibility}" />
+                                        <FontIcon
+                                            Glyph="&#xE718;"
+                                            FontSize="13"
+                                            Foreground="{ThemeResource IslandTextSecondaryBrush}"
+                                            Visibility="{x:Bind UnpinnedVisibility}" />
+                                    </Grid>
+                                </Button>
+
+                                <Button
+                                    Tag="{x:Bind Id}"
+                                    Style="{StaticResource ClipboardActionButtonStyle}"
+                                    Click="OnCopyAgainClick"
+                                    ToolTipService.ToolTip="Copy again"
+                                    AutomationProperties.Name="Copy item again">
+                                    <FontIcon Glyph="&#xE8C8;" FontSize="13" />
+                                </Button>
+
+                                <Button
+                                    Tag="{x:Bind Id}"
+                                    Style="{StaticResource ClipboardActionButtonStyle}"
+                                    Click="OnDeleteItemClick"
+                                    ToolTipService.ToolTip="Delete item"
+                                    AutomationProperties.Name="Delete clipboard item">
+                                    <FontIcon Glyph="&#xE74D;" FontSize="13" />
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+        </ListView>
+
+        <!-- Inline Status -->
+        <TextBlock
+            x:Name="StatusText"
+            Grid.Row="4"
+            Visibility="Collapsed"
+            FontSize="11"
+            Foreground="{ThemeResource IslandTextSecondaryBrush}"
+            TextTrimming="CharacterEllipsis"
+            MaxLines="1" />
+    </Grid>
+</UserControl>

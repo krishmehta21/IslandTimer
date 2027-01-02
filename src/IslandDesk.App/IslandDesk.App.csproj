@@ -29,6 +29,13 @@
     <ProjectReference Include="..\IslandDesk.Widgets.Weather\IslandDesk.Widgets.Weather.csproj" />
     <ProjectReference Include="..\IslandDesk.Widgets.Calendar\IslandDesk.Widgets.Calendar.csproj" />
     <ProjectReference Include="..\IslandDesk.Widgets.System\IslandDesk.Widgets.System.csproj" />
+    <ProjectReference Include="..\IslandDesk.Widgets.QuickLaunch\IslandDesk.Widgets.QuickLaunch.csproj" />
+    <ProjectReference Include="..\IslandDesk.Widgets.Shelf\IslandDesk.Widgets.Shelf.csproj" />
+    <ProjectReference Include="..\IslandDesk.Widgets.Clipboard\IslandDesk.Widgets.Clipboard.csproj" />
+    <ProjectReference Include="..\IslandDesk.Widgets.Network\IslandDesk.Widgets.Network.csproj" />
+    <ProjectReference Include="..\IslandDesk.Widgets.HealthCheck\IslandDesk.Widgets.HealthCheck.csproj" />
+    <ProjectReference Include="..\IslandDesk.Widgets.Notifications\IslandDesk.Widgets.Notifications.csproj" />
+    <ProjectReference Include="..\IslandDesk.Widgets.Companion\IslandDesk.Widgets.Companion.csproj" />
     <ProjectReference Include="..\IslandDesk.Watchdog\IslandDesk.Watchdog.csproj" />
   </ItemGroup>
 

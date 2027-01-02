@@ -10,8 +10,15 @@ using IslandDesk.Storage;
 using IslandDesk.Theming;
 using IslandDesk.Widgets.Calculator;
 using IslandDesk.Widgets.Calendar;
+using IslandDesk.Widgets.Clipboard;
+using IslandDesk.Widgets.Companion;
+using IslandDesk.Widgets.HealthCheck;
+using IslandDesk.Widgets.Network;
 using IslandDesk.Widgets.NotesTasks;
+using IslandDesk.Widgets.Notifications;
 using IslandDesk.Widgets.NowPlaying;
+using IslandDesk.Widgets.QuickLaunch;
+using IslandDesk.Widgets.Shelf;
 using IslandDesk.Widgets.System;
 using IslandDesk.Widgets.Timer;
 using IslandDesk.Widgets.Weather;
@@ -77,6 +84,7 @@ public partial class App : Application
         var hotkeys = _services.GetRequiredService<HotkeyService>();
         hotkeys.RegisterCtrlAlt(VkW, () => shell.ToggleHub());
         hotkeys.RegisterCtrlAlt(VkH, () => shell.ToggleIsland());
+        hotkeys.Register(HotkeyService.ModAlt, HotkeyService.VkSpace, () => shell.ToggleLauncher());
         hotkeys.Start();
 
         var tray = _services.GetRequiredService<TrayIconService>();
@@ -110,6 +118,8 @@ public partial class App : Application
         {
             _services?.GetService<AppShellController>()?.Shutdown();
             _services?.GetService<SystemMessageWatcher>()?.Dispose();
+            _services?.GetService<LockKeyWatcher>()?.Dispose();
+            _services?.GetService<BluetoothWatcher>()?.Dispose();
             _services?.GetService<TrayIconService>()?.Dispose();
             _services?.GetService<HotkeyService>()?.Dispose();
             _services?.GetService<IReadingScheduler>()?.Dispose();
@@ -153,6 +163,8 @@ public partial class App : Application
         services.AddSingleton<StartupService>();
         services.AddSingleton<TrayIconService>();
         services.AddSingleton<SystemMessageWatcher>();
+        services.AddSingleton<LockKeyWatcher>();
+        services.AddSingleton<BluetoothWatcher>();
 
         // Reading providers
         services.AddSingleton<IIslandReadingProvider, MediaReadingProvider>();
@@ -169,6 +181,13 @@ public partial class App : Application
         services.AddSingleton<IWidget, WeatherWidget>();
         services.AddSingleton<IWidget, CalendarWidget>();
         services.AddSingleton<IWidget, SystemWidget>();
+        services.AddSingleton<IWidget, QuickLaunchWidget>();
+        services.AddSingleton<IWidget, ShelfWidget>();
+        services.AddSingleton<IWidget, ClipboardWidget>();
+        services.AddSingleton<IWidget, NetworkWidget>();
+        services.AddSingleton<IWidget, HealthCheckWidget>();
+        services.AddSingleton<IWidget, NotificationsWidget>();
+        services.AddSingleton<IWidget, CompanionWidget>();
 
         // Shell & Windows
         services.AddSingleton<AppShellController>();
@@ -176,6 +195,7 @@ public partial class App : Application
         services.AddTransient<DesktopCanvasWindow>();
         services.AddTransient<IslandWindow>();
         services.AddTransient<HubWindow>();
+        services.AddTransient<LauncherWindow>();
         services.AddTransient<SettingsWindow>();
 
         return services.BuildServiceProvider();

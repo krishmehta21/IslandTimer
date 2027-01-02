@@ -28,8 +28,15 @@ public sealed partial class HubWindow : Window
     private readonly AppWindow _appWindow;
     private readonly IntPtr _hwnd;
 
+    private const byte RestingHubAlpha = 238; // Subtle glass translucency so AuroraSilk shows through
+
     private IWidget? _activeWidget;
-    private int _hubAnimGen;
+    private bool _hubMorphActive;
+    private bool _hubMorphOpening;
+    private long _hubMorphStartTick;
+    private double _hubMorphDurationMs = 200;
+    private int _hubFullWidthPx = 975;
+    private int _hubFullHeightPx = 700;
     private bool _isDragging;
     private WindowHelper.PointInt32Native _dragStartCursor;
     private PointInt32 _dragStartWindowPos;
@@ -55,6 +62,7 @@ public sealed partial class HubWindow : Window
         _appWindow = WindowHelper.GetAppWindow(this);
         WindowHelper.ConfigureBorderless(_appWindow);
         WindowHelper.StripWin32Frame(_hwnd);
+        WindowHelper.SetWindowAlpha(_hwnd, RestingHubAlpha);
 
         var settings = _settingsService.Current;
         // Rely on semantic IslandSurfaceBrush (updated live on theme switch) to avoid
@@ -94,6 +102,7 @@ public sealed partial class HubWindow : Window
 
         Closed += (_, _) =>
         {
+            StopHubMorph();
             _outsideClickWatcher.OutsideClicked -= OnOutsideClicked;
             _outsideClickWatcher.Dispose();
             _activeWidget?.OnDeactivate();
@@ -124,30 +133,97 @@ public sealed partial class HubWindow : Window
 
     public void ShowHub()
     {
-        ++_hubAnimGen;
         _appWindow.Show(true);
         WindowHelper.StripWin32Frame(_hwnd);
-        WindowHelper.ApplyPillRegionFromWindowRect(_hwnd, 20);
         _activeWidget?.OnActivate();
         RefreshTopReadings();
         AttachOutsideClickWatcher();
-        WindowHelper.AnimateSpringMorphIn(HubRootBorder, _settingsService.Current.Theme.Motion, 40);
+
+        var motion = _settingsService.Current.Theme.Motion;
+        if (motion == MotionLevel.Off)
+        {
+            StopHubMorph();
+            WindowHelper.SetWindowAlpha(_hwnd, RestingHubAlpha);
+            WindowHelper.ApplyPillRegionFromWindowRect(_hwnd, 20);
+            return;
+        }
+
+        StartHubMorph(opening: true, motion);
     }
 
     public void HideHub()
     {
-        var gen = ++_hubAnimGen;
         _outsideClickWatcher.Stop();
-        WindowHelper.AnimateSpringMorphOut(HubRootBorder, _settingsService.Current.Theme.Motion, 40, () =>
+        var motion = _settingsService.Current.Theme.Motion;
+        if (motion == MotionLevel.Off)
         {
-            DispatcherQueue.TryEnqueue(() =>
+            StopHubMorph();
+            WindowHelper.SetWindowAlpha(_hwnd, 0);
+            _activeWidget?.OnDeactivate();
+            _appWindow.Hide();
+            ProcessOptimizer.TrimWorkingSet();
+            return;
+        }
+
+        StartHubMorph(opening: false, motion);
+    }
+
+    private void StartHubMorph(bool opening, MotionLevel motion)
+    {
+        _hubFullWidthPx = Math.Max(320, _appWindow.Size.Width);
+        _hubFullHeightPx = Math.Max(280, _appWindow.Size.Height);
+        _hubMorphOpening = opening;
+        _hubMorphDurationMs = motion switch
+        {
+            MotionLevel.Calm => opening ? 260 : 190,
+            MotionLevel.Lively => opening ? 145 : 115,
+            _ => opening ? 200 : 145
+        };
+        _hubMorphStartTick = System.Diagnostics.Stopwatch.GetTimestamp();
+        if (!_hubMorphActive)
+        {
+            _hubMorphActive = true;
+            Microsoft.UI.Xaml.Media.CompositionTarget.Rendering += OnHubMorphFrame;
+        }
+    }
+
+    private void StopHubMorph()
+    {
+        if (_hubMorphActive)
+        {
+            Microsoft.UI.Xaml.Media.CompositionTarget.Rendering -= OnHubMorphFrame;
+            _hubMorphActive = false;
+        }
+    }
+
+    private void OnHubMorphFrame(object? sender, object e)
+    {
+        var elapsedMs = System.Diagnostics.Stopwatch.GetElapsedTime(_hubMorphStartTick).TotalMilliseconds;
+        var rawT = Math.Clamp(elapsedMs / _hubMorphDurationMs, 0.0, 1.0);
+        var p = _hubMorphOpening
+            ? WindowHelper.SpringEaseOut(rawT)
+            : (1.0 - WindowHelper.EaseInCubic(rawT));
+
+        var r = (int)Math.Round(20 * WindowHelper.GetDpiScale(_hwnd));
+        WindowHelper.ApplyClippedRoundRectFromTopCenter(_hwnd, _hubFullWidthPx, _hubFullHeightPx, p, r);
+        WindowHelper.SetWindowAlpha(_hwnd, (byte)Math.Clamp((int)Math.Round(RestingHubAlpha * p), 0, RestingHubAlpha));
+
+        if (rawT >= 1.0)
+        {
+            StopHubMorph();
+            if (_hubMorphOpening)
             {
-                if (gen != _hubAnimGen) return;
+                WindowHelper.SetWindowAlpha(_hwnd, RestingHubAlpha);
+                WindowHelper.ApplyPillRegionFromWindowRect(_hwnd, 20);
+            }
+            else
+            {
+                WindowHelper.SetWindowAlpha(_hwnd, 0);
                 _activeWidget?.OnDeactivate();
                 _appWindow.Hide();
                 ProcessOptimizer.TrimWorkingSet();
-            });
-        });
+            }
+        }
     }
 
     private void AttachOutsideClickWatcher()

@@ -83,7 +83,7 @@ public sealed class ThemeService : IThemeService
             _ => (TimeSpan.FromMilliseconds(140), TimeSpan.FromMilliseconds(240))
         };
 
-        var accent = string.IsNullOrWhiteSpace(settings.AccentHex) ? "#FF7A59" : settings.AccentHex;
+        var accent = string.IsNullOrWhiteSpace(settings.AccentHex) ? "#E28A7C" : settings.AccentHex;
         var isTrueBlack = string.Equals(settings.ThemeId, "oled-black", StringComparison.OrdinalIgnoreCase);
         var isLight = string.Equals(settings.ThemeId, "light-glass", StringComparison.OrdinalIgnoreCase);
 
@@ -112,15 +112,15 @@ public sealed class ThemeService : IThemeService
         }
 
         return new ThemeTokens(
-            SurfaceHex: isTrueBlack ? "#EC050508" : "#CC191522",
-            PillSurfaceHex: isTrueBlack ? "#EE050508" : "#D414111B",
-            CardSurfaceHex: isTrueBlack ? "#1EFFFFFF" : "#20FFFFFF",
-            WarmCardHex: isTrueBlack ? "#28281A22" : "#2E3A202D",
-            ActiveRailHex: "#28FFFFFF",
-            SubtleSurfaceHex: "#14FFFFFF",
-            TrackHex: "#2BFFFFFF",
-            BorderHex: "#1FFFFFFF",
-            BorderTopHighlightHex: "#59FFFFFF",
+            SurfaceHex: isTrueBlack ? "#EC050508" : "#C41B1726",
+            PillSurfaceHex: isTrueBlack ? "#EE050508" : "#CC14111C",
+            CardSurfaceHex: isTrueBlack ? "#1EFFFFFF" : "#22FFFFFF",
+            WarmCardHex: isTrueBlack ? "#28281A22" : "#343B2432",
+            ActiveRailHex: "#2CFFFFFF",
+            SubtleSurfaceHex: "#16FFFFFF",
+            TrackHex: "#2EFFFFFF",
+            BorderHex: "#24FFFFFF",
+            BorderTopHighlightHex: "#66FFFFFF",
             TextPrimaryHex: "#FFFFFFFF",
             TextSecondaryHex: "#D1EAE4F4",
             AccentHex: accent,

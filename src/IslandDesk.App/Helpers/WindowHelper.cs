@@ -27,6 +27,8 @@ public static class WindowHelper
     private const int WsExWindowEdge = 0x00000100;
     private const int WsExClientEdge = 0x00000200;
     private const int WsExStaticEdge = 0x00020000;
+    private const int WsExLayered = 0x00080000;
+    private const uint LwaAlpha = 0x00000002;
     private const uint SwpNoSize = 0x0001;
     private const uint SwpNoMove = 0x0002;
     private const uint SwpNoZOrder = 0x0004;
@@ -79,6 +81,48 @@ public static class WindowHelper
 
     [DllImport("user32.dll")]
     private static extern bool GetWindowRect(IntPtr hWnd, out RectNative lpRect);
+
+    [DllImport("user32.dll")]
+    private static extern bool SetLayeredWindowAttributes(IntPtr hwnd, uint crKey, byte bAlpha, uint dwFlags);
+
+    public static void SetWindowAlpha(IntPtr hwnd, byte alpha)
+    {
+        if (hwnd == IntPtr.Zero) return;
+        var ex = GetWindowLong(hwnd, GwlExStyle);
+        if ((ex & WsExLayered) == 0)
+        {
+            _ = SetWindowLong(hwnd, GwlExStyle, ex | WsExLayered);
+        }
+        _ = SetLayeredWindowAttributes(hwnd, 0, alpha, LwaAlpha);
+    }
+
+    public static void ApplyClippedRoundRectFromTopCenter(IntPtr hwnd, int fullWidthPx, int fullHeightPx, double progress, int cornerRadiusPx)
+    {
+        if (hwnd == IntPtr.Zero || fullWidthPx <= 0 || fullHeightPx <= 0) return;
+        var clamped = Math.Clamp(progress, 0.01, 1.04);
+        var w = Math.Max(48, (int)Math.Round(fullWidthPx * (0.45 + 0.55 * Math.Min(1.0, clamped))));
+        var h = Math.Max(28, (int)Math.Round(fullHeightPx * Math.Clamp(clamped, 0.08, 1.0)));
+        var left = (fullWidthPx - w) / 2;
+        var d = Math.Clamp(cornerRadiusPx * 2, 2, Math.Min(w, h));
+        var rgn = CreateRoundRectRgn(left, 0, left + w + 1, h + 1, d, d);
+        if (rgn != IntPtr.Zero)
+        {
+            _ = SetWindowRgn(hwnd, rgn, true);
+        }
+    }
+
+    public static double SpringEaseOut(double t)
+    {
+        t = Math.Clamp(t, 0.0, 1.0);
+        // Smooth damped spring ease-out with subtle iOS Dynamic Island settle (no harsh bounce).
+        return 1.0 - Math.Pow(1.0 - t, 3.0) * Math.Cos(t * Math.PI * 0.45);
+    }
+
+    public static double EaseInCubic(double t)
+    {
+        t = Math.Clamp(t, 0.0, 1.0);
+        return t * t * t;
+    }
 
     [DllImport("gdi32.dll")]
     private static extern IntPtr CreateRoundRectRgn(int nLeftRect, int nTopRect, int nRightRect, int nBottomRect, int nWidthEllipse, int nHeightEllipse);

@@ -74,7 +74,14 @@ public sealed partial class DesktopCanvasWindow : Window
     private bool _isPlaying;
     private bool _updatingVolumeSlider;
     private string _activeQuickCardSection = "now-playing";
+    private const double QuickCardWidthDip = 352;
     private int _quickCardAnimGen;
+    private bool _quickCardMorphActive;
+    private bool _quickCardMorphOpening;
+    private double _quickCardMorphProgress;
+    private long _quickCardMorphStartTick;
+    private double _quickCardMorphDurationMs = 190;
+    private double _quickCardTargetHeightDip = 180;
     private double _islandLeftDip;
     private double _islandTopDip;
     private double _pillWidthDip = 260;
@@ -188,6 +195,7 @@ public sealed partial class DesktopCanvasWindow : Window
 
         Closed += (_, _) =>
         {
+            StopQuickCardMorph();
             _eqTimer.Stop();
             _fullscreenExitTimer.Stop();
             _toastHideTimer.Stop();
@@ -827,10 +835,10 @@ public sealed partial class DesktopCanvasWindow : Window
 
         var scale = WindowHelper.GetDpiScale(_hwnd);
         if (scale <= 0.1) scale = 1.0;
-        // Prefer XAML ActualWidth/ActualHeight (always exact DIPs for this window).
-        var monW = RootCanvas.ActualWidth > 100 ? RootCanvas.ActualWidth : _primaryMonitor.Width / scale;
-        var monH = RootCanvas.ActualHeight > 100 ? RootCanvas.ActualHeight : _primaryMonitor.Height / scale;
-        var containerW = _isQuickCardOpen ? Math.Max(_pillWidthDip, 340) : _pillWidthDip;
+        // Single exact center axis shared with HubWindow (derived from monitor bounds + DPI).
+        var monW = _primaryMonitor.Width / scale;
+        var monH = _primaryMonitor.Height / scale;
+        var containerW = (_isQuickCardOpen || _quickCardMorphActive) ? Math.Max(_pillWidthDip, QuickCardWidthDip) : _pillWidthDip;
 
         (_islandLeftDip, _islandTopDip) = _settingsService.Current.Island.Position switch
         {
@@ -839,7 +847,7 @@ public sealed partial class DesktopCanvasWindow : Window
             IslandPosition.BottomCenter => ((monW - containerW) / 2.0, monH - _pillHeightDip - 14),
             IslandPosition.LeftSide => (16, (monH - _pillHeightDip) / 2.0),
             IslandPosition.RightSide => (monW - containerW - 16, (monH - _pillHeightDip) / 2.0),
-            _ => ((monW - containerW) / 2.0, 10)
+            _ => (Math.Round((monW - containerW) / 2.0), 10)
         };
 
         Canvas.SetLeft(IslandContainer, _islandLeftDip);
@@ -853,7 +861,7 @@ public sealed partial class DesktopCanvasWindow : Window
 
         if (!_islandManualHidden && IslandContainer.Visibility == Visibility.Visible)
         {
-            var containerW = _isQuickCardOpen ? Math.Max(_pillWidthDip, 340) : _pillWidthDip;
+            var containerW = (_isQuickCardOpen || _quickCardMorphActive) ? Math.Max(_pillWidthDip, QuickCardWidthDip) : _pillWidthDip;
             var pillX = _islandLeftDip + (containerW - _pillWidthDip) / 2.0;
             rects.Add((
                 WindowHelper.ScaleDip(_hwnd, pillX),
@@ -862,22 +870,22 @@ public sealed partial class DesktopCanvasWindow : Window
                 WindowHelper.ScaleDip(_hwnd, _pillHeightDip),
                 WindowHelper.ScaleDip(_hwnd, _pillHeightDip / 2.0)));
 
-            if (_isQuickCardOpen)
+            if (_isQuickCardOpen || _quickCardMorphActive)
             {
-                QuickCardBorder.InvalidateMeasure();
-                QuickCardBorder.Measure(new Size(340, 600));
-                var cardH = Math.Ceiling(QuickCardBorder.DesiredSize.Height);
-                if (cardH < 60 && QuickCardBorder.ActualHeight >= 60)
-                    cardH = Math.Ceiling(QuickCardBorder.ActualHeight);
-                if (cardH < 60) cardH = 120;
-                var cardX = _islandLeftDip + (containerW - 340) / 2.0;
-                var cardY = _islandTopDip + _pillHeightDip + 8;
-                rects.Add((
-                    WindowHelper.ScaleDip(_hwnd, cardX),
-                    WindowHelper.ScaleDip(_hwnd, cardY),
-                    WindowHelper.ScaleDip(_hwnd, 340),
-                    WindowHelper.ScaleDip(_hwnd, cardH),
-                    WindowHelper.ScaleDip(_hwnd, 22)));
+                var p = _quickCardMorphActive ? Math.Clamp(_quickCardMorphProgress, 0.0, 1.0) : 1.0;
+                if (p > 0.02)
+                {
+                    var cardW = Math.Max(140, QuickCardWidthDip * (0.48 + 0.52 * p));
+                    var cardH = Math.Max(28, _quickCardTargetHeightDip * p);
+                    var cardX = _islandLeftDip + (containerW - cardW) / 2.0;
+                    var cardY = _islandTopDip + _pillHeightDip + 8 * p;
+                    rects.Add((
+                        WindowHelper.ScaleDip(_hwnd, cardX),
+                        WindowHelper.ScaleDip(_hwnd, cardY),
+                        WindowHelper.ScaleDip(_hwnd, cardW),
+                        WindowHelper.ScaleDip(_hwnd, cardH),
+                        WindowHelper.ScaleDip(_hwnd, Math.Min(20, cardH / 2.0))));
+                }
             }
         }
 
@@ -905,7 +913,7 @@ public sealed partial class DesktopCanvasWindow : Window
 
     private void SetQuickCardOpen(bool open, bool instant = false)
     {
-        var gen = ++_quickCardAnimGen;
+        ++_quickCardAnimGen;
         _isQuickCardOpen = open;
         var motion = instant ? MotionLevel.Off : EffectiveMotion();
 
@@ -915,32 +923,95 @@ public sealed partial class DesktopCanvasWindow : Window
             ApplyVolumeState(new VolumeChangedEvent(vol, muted));
             QuickCardBorder.Visibility = Visibility.Visible;
             QuickCardBorder.InvalidateMeasure();
+            QuickCardBorder.Measure(new Size(QuickCardWidthDip, 600));
+            _quickCardTargetHeightDip = Math.Max(120, Math.Ceiling(QuickCardBorder.DesiredSize.Height));
             QuickCardBorder.UpdateLayout();
-            UpdateIslandLayout();
             _outsideClickWatcher.Start(IsPointInsideQuickCardOrPill);
-            WindowHelper.AnimatePillSpringPulse(PillBorder, motion, 1.04f, 1.07f);
-            WindowHelper.AnimateSpringMorphIn(QuickCardBorder, motion, _pillHeightDip);
+            WindowHelper.AnimatePillSpringPulse(PillBorder, motion, 1.035f, 1.055f);
+
+            if (motion == MotionLevel.Off)
+            {
+                StopQuickCardMorph();
+                _quickCardMorphProgress = 1.0;
+                QuickCardBorder.Opacity = 1.0;
+                UpdateIslandLayout();
+                return;
+            }
+
+            StartQuickCardMorph(opening: true, motion);
             return;
         }
 
         _outsideClickWatcher.Stop();
         WindowHelper.AnimatePillSpringScale(PillBorder, motion, 1f, 1f);
 
-        if (QuickCardBorder.Visibility != Visibility.Visible)
+        if (motion == MotionLevel.Off || QuickCardBorder.Visibility != Visibility.Visible)
         {
+            StopQuickCardMorph();
+            _quickCardMorphProgress = 0.0;
+            QuickCardBorder.Visibility = Visibility.Collapsed;
+            QuickCardBorder.Opacity = 0.0;
             UpdateIslandLayout();
             return;
         }
 
-        WindowHelper.AnimateSpringMorphOut(QuickCardBorder, motion, _pillHeightDip, () =>
+        StartQuickCardMorph(opening: false, motion);
+    }
+
+    private void StartQuickCardMorph(bool opening, MotionLevel motion)
+    {
+        _quickCardMorphOpening = opening;
+        _quickCardMorphDurationMs = motion switch
         {
-            DispatcherQueue.TryEnqueue(() =>
+            MotionLevel.Calm => opening ? 260 : 190,
+            MotionLevel.Lively => opening ? 145 : 120,
+            _ => opening ? 195 : 145
+        };
+        _quickCardMorphStartTick = System.Diagnostics.Stopwatch.GetTimestamp();
+        if (!_quickCardMorphActive)
+        {
+            _quickCardMorphActive = true;
+            Microsoft.UI.Xaml.Media.CompositionTarget.Rendering += OnQuickCardMorphFrame;
+        }
+        UpdateIslandLayout();
+    }
+
+    private void StopQuickCardMorph()
+    {
+        if (_quickCardMorphActive)
+        {
+            Microsoft.UI.Xaml.Media.CompositionTarget.Rendering -= OnQuickCardMorphFrame;
+            _quickCardMorphActive = false;
+        }
+    }
+
+    private void OnQuickCardMorphFrame(object? sender, object e)
+    {
+        var elapsedMs = System.Diagnostics.Stopwatch.GetElapsedTime(_quickCardMorphStartTick).TotalMilliseconds;
+        var rawT = Math.Clamp(elapsedMs / _quickCardMorphDurationMs, 0.0, 1.0);
+        var p = _quickCardMorphOpening
+            ? WindowHelper.SpringEaseOut(rawT)
+            : (1.0 - WindowHelper.EaseInCubic(rawT));
+
+        _quickCardMorphProgress = p;
+        QuickCardBorder.Opacity = Math.Clamp(p * 1.15, 0.0, 1.0);
+        // Sync Win32 rounded HRGN on EVERY frame — zero black box can ever leak outside the card!
+        UpdateHitTestRegion();
+
+        if (rawT >= 1.0)
+        {
+            StopQuickCardMorph();
+            if (!_quickCardMorphOpening)
             {
-                if (gen != _quickCardAnimGen) return;
                 QuickCardBorder.Visibility = Visibility.Collapsed;
-                UpdateIslandLayout();
-            });
-        });
+                QuickCardBorder.Opacity = 0.0;
+            }
+            else
+            {
+                QuickCardBorder.Opacity = 1.0;
+            }
+            UpdateIslandLayout();
+        }
     }
 
     private bool IsPointInsideQuickCardOrPill(int screenX, int screenY)
@@ -950,7 +1021,7 @@ public sealed partial class DesktopCanvasWindow : Window
             return false;
         }
 
-        var containerW = _isQuickCardOpen ? Math.Max(_pillWidthDip, 340) : _pillWidthDip;
+        var containerW = _isQuickCardOpen ? Math.Max(_pillWidthDip, QuickCardWidthDip) : _pillWidthDip;
         var pillLeft = _primaryMonitor.Left + WindowHelper.ScaleDip(_hwnd, _islandLeftDip + (containerW - _pillWidthDip) / 2.0);
         var pillTop = _primaryMonitor.Top + WindowHelper.ScaleDip(_hwnd, _islandTopDip);
         var pillRight = pillLeft + WindowHelper.ScaleDip(_hwnd, _pillWidthDip);
@@ -963,9 +1034,9 @@ public sealed partial class DesktopCanvasWindow : Window
         if (_isQuickCardOpen)
         {
             var cardH = Math.Max(120, Math.Ceiling(QuickCardBorder.ActualHeight > 10 ? QuickCardBorder.ActualHeight : QuickCardBorder.DesiredSize.Height));
-            var cardLeft = _primaryMonitor.Left + WindowHelper.ScaleDip(_hwnd, _islandLeftDip + (containerW - 340) / 2.0);
+            var cardLeft = _primaryMonitor.Left + WindowHelper.ScaleDip(_hwnd, _islandLeftDip + (containerW - QuickCardWidthDip) / 2.0);
             var cardTop = _primaryMonitor.Top + WindowHelper.ScaleDip(_hwnd, _islandTopDip + _pillHeightDip + 8);
-            var cardRight = cardLeft + WindowHelper.ScaleDip(_hwnd, 340);
+            var cardRight = cardLeft + WindowHelper.ScaleDip(_hwnd, QuickCardWidthDip);
             var cardBottom = cardTop + WindowHelper.ScaleDip(_hwnd, cardH);
             if (screenX >= cardLeft && screenX < cardRight && screenY >= cardTop && screenY < cardBottom)
             {
